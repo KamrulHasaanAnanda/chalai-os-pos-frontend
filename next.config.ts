@@ -15,6 +15,7 @@ const demoAliases = {
   "@/actions/menu": "./src/demo/actions/menu.ts",
   "@/actions/orders": "./src/demo/actions/orders.ts",
   "@/actions/assistant": "./src/demo/actions/assistant.ts",
+  "@/actions/split": "./src/demo/actions/split.ts",
   "@/components/live-sync": "./src/demo/live-sync.tsx",
 };
 

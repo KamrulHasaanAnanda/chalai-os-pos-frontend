@@ -182,6 +182,7 @@ export function BillView({
             dueTaka={order.dueTaka}
             paidTaka={order.paidTaka}
             totalTaka={order.totalTaka}
+            items={lines.map((l) => ({ id: l.key, name: l.variant ? `${l.title} · ${l.variant}` : l.title, quantity: l.quantity }))}
             credit={canGiveCredit ? { customerName: order.customer?.name ?? null } : null}
           />
         ) : (

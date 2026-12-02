@@ -191,6 +191,12 @@ export function apiFor(token: string) {
       }),
     mergeOrder: (orderId: string, intoOrderId: string) =>
       post<Order>(`/pos/orders/${encodeURIComponent(orderId)}/merge`, { intoOrderId }),
+    /** What one guest owes for the units they took (by dish); the rest of the bill comes back as another part. */
+    splitByItems: (orderId: string, lines: { lineId: string; quantity: number }[]) =>
+      post<{ mode: "items"; parts: { label: number; payableTaka: number }[] }>(`/pos/orders/${encodeURIComponent(orderId)}/split`, {
+        mode: "items",
+        byItems: [{ lines }],
+      }),
     pay: (orderId: string, input: PaymentInput) =>
       post<Order>(`/pos/orders/${encodeURIComponent(orderId)}/payments`, input),
 

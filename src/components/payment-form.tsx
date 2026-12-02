@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type MouseEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { recordPayment } from "@/actions/orders";
+import { shareForItems } from "@/actions/split";
 import { PaymentMethodMark } from "@/components/bill/payment-method-tile";
 import { Icon } from "@/components/icons";
 import type { PaymentMethod } from "@/lib/api/types";
@@ -22,6 +23,15 @@ const KEY_METHOD: Record<string, PaymentMethod> = {
   F4: "card",
 };
 
+/** What the next guest pays when `due` is shared by `people`: an equal whole-taka share (the last one pays the rest). */
+const shareOf = (due: number, people: number) => (people <= 1 ? due : Math.floor(due / people));
+
+/** Every guest's share of `due`: equal whole taka, the last guest takes the remainder. */
+const sharesOf = (due: number, people: number) => {
+  const each = shareOf(due, people);
+  return Array.from({ length: people }, (_, i) => (i === people - 1 ? due - each * (people - 1) : each));
+};
+
 const toInt = (value: string) =>
   /^\d+$/.test(value.trim()) ? Number(value.trim()) : NaN;
 
@@ -30,12 +40,15 @@ export function PaymentForm({
   dueTaka,
   paidTaka,
   totalTaka: _totalTaka,
+  items = [],
   credit = null,
 }: {
   orderId: string;
   dueTaka: number;
   paidTaka: number;
   totalTaka: number;
+  /** The bill's dishes (line id, name, units), for splitting by dish. */
+  items?: { id: string; name: string; quantity: number }[];
   credit?: { customerName: string | null } | null;
 }) {
   const t = useTranslations("bill");
@@ -44,6 +57,13 @@ export function PaymentForm({
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [amount, setAmount] = useState(String(dueTaka));
   const [splitting, setSplitting] = useState(false);
+  const [people, setPeople] = useState(2);
+  // Splitting by dish: units already paid for by earlier guests, and what the guest at the till takes now.
+  const [byDish, setByDish] = useState(false);
+  const [taken, setTaken] = useState<Record<string, number>>({});
+  const [picked, setPicked] = useState<Record<string, number>>({});
+  const [shareError, setShareError] = useState(false);
+  const [calculating, setCalculating] = useState(false);
   const [tendered, setTendered] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [allowPartial, setAllowPartial] = useState(false);
@@ -84,7 +104,20 @@ export function PaymentForm({
   const [dueSeen, setDueSeen] = useState(dueTaka);
   if (dueSeen !== dueTaka) {
     setDueSeen(dueTaka);
-    setAmount(String(dueTaka));
+    // Splitting: one guest has paid, so the rest share what is still due.
+    if (splitting && byDish) {
+      setTaken((prev) => {
+        const next = { ...prev };
+        for (const [id, q] of Object.entries(picked)) next[id] = (next[id] ?? 0) + q;
+        return next;
+      });
+      setPicked({});
+      setAmount(String(dueTaka));
+    } else {
+      const left = splitting ? Math.max(1, people - 1) : 1;
+      if (splitting) setPeople(left);
+      setAmount(String(splitting ? shareOf(dueTaka, left) : dueTaka));
+    }
   }
 
   useEffect(() => {
@@ -187,7 +220,11 @@ export function PaymentForm({
             type="button"
             onClick={() => {
               setSplitting((v) => !v);
-              setAmount(String(dueTaka));
+              setByDish(false);
+              setTaken({});
+              setPicked({});
+              setPeople(2);
+              setAmount(String(splitting ? dueTaka : shareOf(dueTaka, 2)));
               setConfirming(false);
             }}
             className={cn(
@@ -198,6 +235,131 @@ export function PaymentForm({
             {splitting ? t("payInFull") : t("splitBill")}
           </button>
         </div>
+
+        {splitting && items.length > 0 ? (
+          <div className="mt-3 flex gap-1.5">
+            {[false, true].map((dish) => (
+              <button
+                key={String(dish)}
+                type="button"
+                onClick={() => {
+                  setByDish(dish);
+                  setPicked({});
+                  setShareError(false);
+                  setAmount(String(dish ? dueTaka : shareOf(dueTaka, people)));
+                }}
+                className={cn(
+                  "h-9 flex-1 rounded-lg border px-2 text-[13px] font-semibold",
+                  byDish === dish ? "border-select bg-select/10" : "border-zinc-200 bg-white",
+                )}
+              >
+                {dish ? t("splitByDish") : t("splitEqual")}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {splitting && byDish ? (
+          <div className="mt-3 space-y-2">
+            <p className="text-[12.5px] text-muted-foreground">{t("splitDishHint")}</p>
+            <ul className="space-y-1">
+              {items.map((item) => {
+                const free = item.quantity - (taken[item.id] ?? 0);
+                if (free <= 0) return null;
+                const mine = picked[item.id] ?? 0;
+                const change = (q: number) => {
+                  setPicked((prev) => ({ ...prev, [item.id]: q }));
+                  setShareError(false);
+                };
+                return (
+                  <li key={item.id} className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5">
+                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{item.name}</span>
+                    <span className="text-[12.5px] tabular-nums text-muted-foreground">{t("splitLeft", { n: free })}</span>
+                    <button type="button" aria-label="−" disabled={mine <= 0} onClick={() => change(mine - 1)} className="size-8 rounded-md border border-zinc-200 font-bold disabled:opacity-40">
+                      −
+                    </button>
+                    <span className="w-5 text-center font-bold tabular-nums">{mine}</span>
+                    <button type="button" aria-label="+" disabled={mine >= free} onClick={() => change(mine + 1)} className="size-8 rounded-md border border-zinc-200 font-bold disabled:opacity-40">
+                      +
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <button
+              type="button"
+              disabled={calculating || Object.values(picked).every((q) => !q)}
+              onClick={async () => {
+                setCalculating(true);
+                setShareError(false);
+                const left = items.reduce((n, i) => n + i.quantity - (taken[i.id] ?? 0), 0);
+                const chosen = Object.values(picked).reduce((n, q) => n + q, 0);
+                if (chosen >= left) {
+                  setAmount(String(dueTaka)); // the last guest pays what is left
+                } else {
+                  const lines = Object.entries(picked).map(([lineId, quantity]) => ({ lineId, quantity }));
+                  const result = await shareForItems(orderId, lines);
+                  if (result.ok) setAmount(String(Math.min(dueTaka, Math.max(1, Math.round(result.data)))));
+                  else setShareError(true);
+                }
+                setCalculating(false);
+              }}
+              className="h-10 w-full rounded-lg border border-zinc-200 bg-white text-[13.5px] font-semibold disabled:opacity-40"
+            >
+              {t("splitShowShare")}
+            </button>
+            {shareError ? <p className="text-[12.5px] font-semibold text-red-700">{t("splitShareFailed")}</p> : null}
+          </div>
+        ) : null}
+
+        {splitting && !byDish ? (
+          <div className="mt-3 space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="text-[13.5px] font-medium text-muted-foreground">{t("splitPeople")}</span>
+              <button
+                type="button"
+                aria-label="−"
+                disabled={people <= 1}
+                onClick={() => {
+                  setPeople(people - 1);
+                  setAmount(String(shareOf(dueTaka, people - 1)));
+                }}
+                className="size-9 rounded-lg border border-zinc-200 bg-white text-[18px] font-bold disabled:opacity-40"
+              >
+                −
+              </button>
+              <span className="w-8 text-center text-[18px] font-bold tabular-nums">{people}</span>
+              <button
+                type="button"
+                aria-label="+"
+                disabled={people >= 20 || dueTaka < people + 1}
+                onClick={() => {
+                  setPeople(people + 1);
+                  setAmount(String(shareOf(dueTaka, people + 1)));
+                }}
+                className="size-9 rounded-lg border border-zinc-200 bg-white text-[18px] font-bold disabled:opacity-40"
+              >
+                +
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {sharesOf(dueTaka, people).map((share, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setAmount(String(share))}
+                  className={cn(
+                    "rounded-lg border px-2.5 py-1.5 text-[13px] font-semibold tabular-nums",
+                    String(share) === amount ? "border-select bg-select/10" : "border-zinc-200 bg-white",
+                  )}
+                >
+                  {t("splitGuest", { n: i + 1 })} · {formatTaka(share)}
+                </button>
+              ))}
+            </div>
+            <p className="text-[12.5px] text-muted-foreground">{t("splitHint")}</p>
+          </div>
+        ) : null}
 
         {splitting ? (
           <div className="mt-3 space-y-1">

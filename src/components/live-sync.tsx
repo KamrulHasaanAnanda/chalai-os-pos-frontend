@@ -39,6 +39,8 @@ function ruleFor(path: string): Rule | null {
     return { events: ["floor.changed", "order.changed"], pollMs: 20_000 };
   if (path === "/kitchen")
     return { events: ["kitchen.changed"], pollMs: 15_000 };
+  if (path === "/incoming")
+    return { events: ["floor.changed", "order.changed"], pollMs: 20_000 };
   if (path === "/orders")
     return { events: ["order.changed", "floor.changed"], pollMs: 30_000 };
   if (path === "/menu") return { events: ["menu.changed"], pollMs: 30_000 };
