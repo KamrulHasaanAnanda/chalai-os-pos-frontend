@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { Kot, ReceiptWidth } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/format";
+import { tokenKind } from "@/lib/token-label";
 import { cn } from "@/lib/utils";
 
 /**
@@ -35,14 +36,14 @@ export function KotSlip({
       <header className="text-center">
         <p className="text-[11px] tracking-widest">{t("heading")}</p>
         <p className={cn("font-bold", narrow ? "text-[22px]" : "text-[28px]")}>
-          {kot.tableLabel ? tOrder("table", { table: kot.tableLabel }) : kot.tokenNo ? tOrder("pickup", { token: kot.tokenNo }) : tOrder("takeaway")}
+          {kot.tableLabel ? tOrder("table", { table: kot.tableLabel }) : kot.tokenNo ? tOrder(kot.eatIn ? "eatingIn" : tokenKind(kot.type), { token: kot.tokenNo }) : tOrder("takeaway")}
         </p>
         {kot.areaName && <p>{kot.areaName}</p>}
         <p className="font-semibold">
           {t("order", { number: kot.orderNumber })} · {t("round", { n: kot.roundNumber })}
         </p>
         <p>{formatDateTime(kot.sentAt, timeZone)}</p>
-        <p>{kot.source === "qr" ? (kot.sentBy ? `${t("fromQr")} · ${kot.sentBy}` : t("fromQr")) : t("sentBy", { name: kot.sentBy ?? "" })}</p>
+        <p>{kot.source === "pos" ? t("sentBy", { name: kot.sentBy ?? "" }) : [t(kot.source === "web" ? "fromWeb" : "fromQr"), kot.sentBy].filter(Boolean).join(" · ")}</p>
         {reprint && <p className="mt-1 font-bold">{t("reprint")}</p>}
       </header>
       <hr className="my-2 border-dashed border-black" />

@@ -29,6 +29,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           name="username"
           label={t("username")}
           defaultValue={error.param("username")}
+          type="tel"
+          inputMode="tel"
           autoComplete="username"
           autoCapitalize="none"
           autoCorrect="off"

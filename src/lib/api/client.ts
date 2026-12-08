@@ -24,6 +24,7 @@ import type { ClockState, StockGood, Reservation, ReservationDay, ReservationInp
   OrderSummary,
   Override,
   PaymentInput,
+  PaymentMethod,
   PrintPending,
   Receipt,
   RoundInput,
@@ -166,6 +167,8 @@ export function apiFor(token: string) {
         reason,
         ...withOverride(override),
       }),
+    refundOrder: (orderId: string, input: { method: PaymentMethod; reason: string; override?: Override }) =>
+      post<Order>(`/pos/orders/${encodeURIComponent(orderId)}/refund`, input),
     discount: (orderId: string, input: DiscountInput) =>
       post<Order>(`/pos/orders/${encodeURIComponent(orderId)}/discount`, input),
     spendPoints: (orderId: string, points: number) =>

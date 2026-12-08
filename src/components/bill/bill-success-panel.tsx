@@ -15,9 +15,8 @@ export function BillSuccessPanel({
   changeTaka: number;
 }) {
   const t = useTranslations("bill");
-  const lastCash = [...order.payments].reverse().find((p) => p.method === "cash");
-  const paid = lastCash?.amountTaka ?? order.payments[order.payments.length - 1]?.amountTaka ?? order.totalTaka;
-  const phone = order.guestPhone ?? order.customer?.phone;
+  // Everything taken for this bill, not just the last part of a split.
+  const paid = order.paidTaka;
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
@@ -44,16 +43,6 @@ export function BillSuccessPanel({
           <Icon name="printer" className="size-5" />
           {t("printReceipt")}
         </Link>
-        {phone ? (
-          <button
-            type="button"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border text-[14px] font-semibold"
-            disabled
-            title={t("smsComingSoon")}
-          >
-            {t("sendSmsReceipt")}
-          </button>
-        ) : null}
         <Link
           href="/floor"
           className="inline-flex h-11 items-center justify-center rounded-xl border text-[14px] font-semibold hover:bg-zinc-50"

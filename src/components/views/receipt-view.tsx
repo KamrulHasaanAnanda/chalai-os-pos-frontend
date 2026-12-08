@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Receipt } from "@/lib/api/types";
 import { formatDateTime, formatTaka } from "@/lib/format";
 import { orderHref } from "@/lib/paths";
+import { tokenKind } from "@/lib/token-label";
 import { cn } from "@/lib/utils";
 
 /** Same dish at the same price on one line, as the bill shows it. */
@@ -56,7 +57,7 @@ export function ReceiptView({ receipt, timeZone: tz }: { receipt: Receipt; timeZ
           {receipt.branchAddress && <p>{receipt.branchAddress}</p>}
           <p className="mt-1">{formatDateTime(receipt.closedAt ?? receipt.openedAt, tz)}</p>
           <p>
-            {t("order", { number: receipt.billNumber })} · {receipt.tableLabel ? tOrder("table", { table: receipt.tableLabel }) : receipt.tokenNo ? tOrder("pickup", { token: receipt.tokenNo }) : tOrder("takeaway")}
+            {t("order", { number: receipt.billNumber })} · {receipt.tableLabel ? tOrder("table", { table: receipt.tableLabel }) : receipt.tokenNo ? tOrder(tokenKind(receipt.type), { token: receipt.tokenNo }) : tOrder("takeaway")}
           </p>
           {receipt.guestName && <p>{receipt.guestName}</p>}
           {receipt.deliveryAddress && (

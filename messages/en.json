@@ -106,7 +106,7 @@
   "errors": {
     "required": "Please fill in both fields.",
     "session_expired": "You were logged out. Please log in again.",
-    "invalid_credentials": "That username and password don't match.",
+    "invalid_credentials": "That mobile number and PIN don't match.",
     "wrong_app": "This app is for restaurant staff. Super admins use the owner app at /admin.",
     "account_disabled": "This account has been turned off. Ask the owner to turn it back on.",
     "restaurant_suspended": "This restaurant's account is suspended. Please contact Chalai support.",
@@ -121,9 +121,9 @@
     "module_not_in_plan": "Your plan doesn't include this.",
     "table_busy": "That table already has an open order.",
     "item_unavailable": "A dish in this order is sold out or has fewer portions left. Change it and send again.",
-    "manager_approval_required": "A manager must approve this. Enter a manager's username and password.",
+    "manager_approval_required": "A manager must approve this. Enter a manager's mobile number and PIN.",
     "order_not_open": "This order is already closed.",
-    "pending_rounds": "A QR order is waiting for approval. Approve or reject it before taking payment.",
+    "pending_rounds": "A guest order is waiting for approval. Approve or reject it before taking payment.",
     "has_payments": "This order has payments, so it can't be cancelled.",
     "reason_required": "Please write a reason.",
     "discount_value": "Enter a discount in taka, or a percent from 0 to 100.",
@@ -138,7 +138,7 @@
     "bad_points": "Enter a whole number of points.",
     "loyalty_off": "Loyalty points are turned off. The owner turns them on in the owner app.",
     "not_enough_points": "The customer doesn't have that many points.",
-    "above_due": "That's more points than is still due.",
+    "above_due": "That's more than is still due.",
     "coupon_not_found": "There is no coupon with that code.",
     "coupon_off": "This coupon is turned off.",
     "coupon_not_started": "This coupon can't be used yet.",
@@ -156,17 +156,21 @@
     "source_has_payments": "This table has a payment or discount. Remove it before merging.",
     "not_dine_in": "Only dine-in tables can be merged.",
     "different_branch": "Both tables must be at this branch.",
-    "same_order": "Pick a different table."
+    "same_order": "Pick a different table.",
+    "already_refunded": "This order was already refunded.",
+    "credit_bill": "This bill was sold on credit, so it can't be refunded here.",
+    "nothing_paid": "No money was taken for this order.",
+    "order_not_paid": "Only a paid order can be refunded."
   },
   "login": {
     "title": "Staff log in",
     "body": "Waiters, cashiers, managers, kitchen and owners log in here.",
-    "username": "Username",
-    "password": "Password",
-    "showPassword": "Show password",
-    "hidePassword": "Hide password",
+    "username": "Mobile number",
+    "password": "PIN",
+    "showPassword": "Show PIN",
+    "hidePassword": "Hide PIN",
     "submit": "Log in",
-    "help": "Forgot your password? Ask the owner to reset it."
+    "help": "Forgot your PIN? Ask the owner to show it or give you a new one. Owners use their own password."
   },
   "password": {
     "title": "Choose your own password",
@@ -414,6 +418,7 @@
     "moveNotExpense": "No, just cash out"
   },
   "incoming": {
+    "parcel": "Takeaway #{token}",
     "title": "Incoming",
     "emptyTitle": "Nothing waiting",
     "emptyBody": "QR orders, online pickups and bill requests show up here.",
@@ -436,9 +441,13 @@
     "deliverAt": "Deliver by {time}",
     "payCash": "Cash on delivery",
     "payBkash": "Paid by bKash",
-    "deliverTo": "Deliver to"
+    "deliverTo": "Deliver to",
+    "coupon": "Coupon {code}",
+    "billTotal": "Total to pay",
+    "openOnline": "Open order"
   },
   "order": {
+    "parcel": "Takeaway #{token}",
     "title": "Order #{number}",
     "backToFloor": "Floor",
     "table": "Table {table}",
@@ -510,13 +519,16 @@
     "billAnyway": "Bill anyway",
     "sendFirst": "Send first",
     "printKotShort": "Print",
-    "removeItem": "Remove {name}"
+    "removeItem": "Remove {name}",
+    "pendingWeb": "Website order waiting for you",
+    "fromWeb": "Website",
+    "eatingIn": "Eating in #{token}"
   },
   "override": {
     "title": "Manager approval",
-    "body": "A manager or the owner types their username and password here.",
-    "username": "Manager username",
-    "password": "Manager password"
+    "body": "A manager types their mobile number and PIN here, or the owner their phone and password.",
+    "username": "Manager's mobile",
+    "password": "Manager's PIN"
   },
   "totals": {
     "subtotal": "Subtotal",
@@ -524,7 +536,10 @@
     "vat": "VAT ({percent}%)",
     "total": "Total",
     "paid": "Paid",
-    "due": "Due"
+    "due": "Due",
+    "serviceCharge": "Service charge ({percent}%)",
+    "deliveryFee": "Delivery fee",
+    "rounding": "Rounding"
   },
   "bill": {
     "title": "Bill #{number}",
@@ -533,7 +548,7 @@
     "printReceipt": "Print receipt",
     "alreadyPaid": "This order is paid and closed.",
     "cancelledOrder": "This order was cancelled.",
-    "pendingRounds": "A QR order is waiting for approval.",
+    "pendingRounds": "A guest order is waiting for approval.",
     "goApprove": "Approve or reject it first",
     "items": "Items",
     "noItems": "Nothing on the bill yet.",
@@ -581,7 +596,7 @@
     "customer": "Customer",
     "walkIn": "Walk-in customer",
     "noPhone": "No phone number",
-    "addCustomer": "Add name",
+    "addCustomer": "Add customer",
     "editCustomer": "Change",
     "optional": "Optional",
     "customerName": "Customer name",
@@ -605,7 +620,7 @@
     "backspace": "Delete last digit",
     "cardHint": "Type the number on the card machine's slip.",
     "walletHint": "Ask the guest for the transaction ID from their app message.",
-    "customerVisits": "{n, plural, =0 {Returning guest, first paid visit today} one {Returning guest · # visit} other {Returning guest · # visits}}",
+    "customerVisits": "{n, plural, =0 {New customer} one {Returning guest · # visit} other {Returning guest · # visits}}",
     "customerNew": "New customer: saved when you attach or pay.",
     "customerAttach": "Attach to bill",
     "customerRemove": "Remove",
@@ -628,7 +643,6 @@
     "creditNoCustomer": "Add the customer's phone on the bill first",
     "creditHint": "The amount goes on the customer's credit account. Any branch can collect it later.",
     "walkInCustomer": "Walk-in customer",
-    "addCustomer": "Add customer",
     "moreActions": "Bill menu",
     "preBillPrint": "Print pre-bill",
     "servedByMeta": "Waiter · {name}",
@@ -645,10 +659,9 @@
     "partialContinue": "Record payment",
     "paidSuccessTitle": "Payment recorded",
     "paidSuccessDetail": "Paid {paid} · Change {change}",
-    "sendSmsReceipt": "Send SMS receipt",
-    "smsComingSoon": "SMS receipts coming soon",
     "backToFloor": "Back to floor",
-    "newOrder": "New order"
+    "newOrder": "New order",
+    "removeDiscount": "Remove discount"
   },
   "picker": {
     "title": "Add items",
@@ -801,6 +814,8 @@
     "low": "{n} running low"
   },
   "orders": {
+    "parcel": "Takeaway #{token}",
+    "delivery": "Delivery #{token}",
     "title": "Orders",
     "titleToday": "Today's orders",
     "titleDate": "Orders on {date}",
@@ -888,7 +903,13 @@
     "overdue": "Open over an hour",
     "late": "Open over two hours",
     "noneInTab": "No {status} orders.",
-    "staleOpenFor": "open {h}h"
+    "staleOpenFor": "open {h}h",
+    "refund": "Refund",
+    "refundBy": "Give the money back by",
+    "refundReason": "Reason",
+    "confirmRefund": "Refund {amount}",
+    "refunded": "Refunded {amount} by {method}",
+    "refundedSub": "refunded"
   },
   "kitchen": {
     "title": "Kitchen",
@@ -946,7 +967,8 @@
     "pointsReturned": "Points given back.",
     "couponApplied": "Coupon applied.",
     "couponRemoved": "Coupon removed.",
-    "merged": "Tables merged. This is the combined bill, order #{number}."
+    "merged": "Tables merged. This is the combined bill, order #{number}.",
+    "refunded": "Order refunded."
   },
   "demo": {
     "button": "Demo",
@@ -976,7 +998,8 @@
     "print": "Print",
     "back": "Back",
     "printKot": "Print KOT",
-    "printing": "Printing kitchen ticket…"
+    "printing": "Printing kitchen ticket…",
+    "fromWeb": "Website order"
   },
   "offline": {
     "title": "Offline till",
@@ -1072,7 +1095,9 @@
     "seeIncoming": "Open Incoming",
     "ago": "{n} min ago",
     "justNow": "Just now",
-    "failed": "Couldn't load notifications."
+    "failed": "Couldn't load notifications.",
+    "approveOnline": "{place}: new website order to approve",
+    "delivery": "Delivery #{token}"
   },
   "credit": {
     "title": "Customer credit",
@@ -1124,6 +1149,7 @@
       "piece": "pcs",
       "packet": "packets",
       "bottle": "bottles",
+      "litre": "litres",
       "kg": "kg"
     },
     "errors": {

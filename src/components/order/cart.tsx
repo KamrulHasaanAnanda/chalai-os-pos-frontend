@@ -1,5 +1,5 @@
 "use client";
-// Client component: the dishes picked but not sent yet live in the browser until Send; the server action then
+// Client component: the dishes picked but not sent yet are held in the browser until Send; the server action then
 // creates one round with an idempotency key (clientRequestId). The menu grid, the topping sheet, the ticket's
 // "New" lines and the Send button all read this one cart.
 
@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { addRound, type AddRoundState } from "@/actions/orders";
+import { useHeldCart } from "@/components/order/held-cart";
 import { requestKotPrint } from "@/components/print/kot-printer";
 import type { MenuCategory, MenuItem } from "@/lib/api/types";
 import { modifierSetup, toppingNote, type ModifierSetup } from "@/lib/modifiers";
@@ -115,9 +116,11 @@ export function OrderCartProvider({
   menu: MenuCategory[];
   children: ReactNode;
 }) {
-  const [lines, setLines] = useState<Line[]>([]);
   // One key per cart: a retried or double-tapped send reuses it (the API ignores the repeat); any change makes a new one.
-  const [requestId, setRequestId] = useState(newId);
+  // It is held with the lines, so sending again after leaving the page can't send them twice.
+  const { lines, requestId: heldId, change } = useHeldCart<Line>(orderId);
+  const [emptyId] = useState(newId);
+  const requestId = heldId || emptyId;
   const [flash, setFlash] = useState<Flash | null>(null);
   const [sheetFor, setSheetFor] = useState<MenuItem | null>(null);
   const askToppings = useSyncExternalStore(subscribeAsk, readAsk, () => true);
@@ -125,8 +128,7 @@ export function OrderCartProvider({
     const result = await addRound(prev, formData);
     if (result?.ok) {
       if (result.printRoundId) requestKotPrint(result.printRoundId);
-      setLines([]);
-      setRequestId(newId());
+      change(() => [], "");
     }
     return result;
   }, null);
@@ -154,8 +156,7 @@ export function OrderCartProvider({
 
   // Every change builds on the latest lines (two quick taps both count) and makes a new request id.
   const changed = (update: (current: Line[]) => Line[]) => {
-    setLines(update);
-    setRequestId(newId());
+    change(update, newId());
   };
 
   const add = (menuItemId: string, toppings: string[] = [], note = "") => {

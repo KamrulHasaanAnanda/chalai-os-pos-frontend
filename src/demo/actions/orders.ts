@@ -103,6 +103,19 @@ export async function requestBill(formData: FormData) {
   done(path, "billRequested");
 }
 
+export async function refundOrder(formData: FormData) {
+  const orderId = str(formData, "orderId", 64);
+  const date = str(formData, "date", 10);
+  const path = withParams("/orders", { view: orderId, ...(date ? { date } : {}) });
+  const reason = str(formData, "reason", 80);
+  if (!reason) return fail(path, "reason_required", "refund");
+  const override = readOverride(formData);
+  const method = str(formData, "method", 8) as PaymentMethod;
+  const result = act(() => demoApi.refundOrder(orderId, { method, reason, ...(override ? { override } : {}) }));
+  if (!result.ok) return fail(path, result.error, "refund");
+  done(path, "refunded");
+}
+
 export async function applyDiscount(formData: FormData) {
   const path = orderPath(formData, "bill");
   const value = int(formData, "value");

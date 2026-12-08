@@ -56,7 +56,7 @@ export type ReservationInput = {
 export type StockGood = {
   id: string;
   name: string;
-  unit: "piece" | "packet" | "bottle" | "kg";
+  unit: "piece" | "packet" | "bottle" | "kg" | "litre";
   quantity: number;
   low: boolean;
   expiredQuantity: number;
@@ -296,7 +296,7 @@ export type OrderItem = {
 
 export type Round = {
   id: string;
-  source: "qr" | "pos";
+  source: "qr" | "pos" | "web";
   status: RoundStatus;
   note: string | null;
   createdAt: string;
@@ -323,6 +323,8 @@ export type Payment = {
 export type OrderDelivery = { address: string; feeTaka: number; payMethod: "cash" | "bkash" };
 
 export type Order = {
+  /** The money given back for a paid order; missing from an older API. */
+  refund?: { method: PaymentMethod; amountTaka: number; reason: string; by: string; at: string } | null;
   type?: "dine_in" | "pickup" | "parcel" | "delivery";
   pickupAt?: string | null;
   /** Delivery orders only; missing from an older API. */
@@ -354,6 +356,12 @@ export type Order = {
   coupon?: OrderCoupon | null;
   vatPercent: number;
   vatTaka: number;
+  /** Missing from an older API and in the demo. */
+  serviceChargePercent?: number;
+  serviceChargeTaka?: number;
+  roundingTaka?: number;
+  /** The till's own discount, apart from coupons and points. */
+  tillDiscount?: { percent: number | null; amountTaka: number | null; reason: string } | null;
   totalTaka: number;
   paidTaka: number;
   dueTaka: number;
@@ -361,6 +369,10 @@ export type Order = {
 };
 
 export type OrderSummary = {
+  /** Paid, then given back. Missing from an older API. */
+  refunded?: boolean;
+  /** dine_in, parcel, pickup or delivery. Missing from an older API. */
+  type?: string;
   id: string;
   number: number;
   /** The bill number the POS printed when it opened this order offline (`K7Q-0042`). */
@@ -527,6 +539,8 @@ export type ReceiptWidth = 58 | 80;
 
 /** GET /pos/print/tickets/:roundId: one kitchen slip. No prices. */
 export type Kot = {
+  /** dine_in, parcel, pickup or delivery. Missing from an older API. */
+  type?: string;
   roundId: string;
   orderId: string;
   orderNumber: number;
@@ -534,8 +548,10 @@ export type Kot = {
   tableLabel: string | null;
   /** Online pickup token; null for a table or counter order. */
   tokenNo?: number | null;
+  /** Missing from an older API. */
+  eatIn?: boolean;
   areaName: string | null;
-  source: "qr" | "pos";
+  source: "qr" | "pos" | "web";
   sentBy: string | null;
   sentAt: string;
   note: string | null;
@@ -553,6 +569,8 @@ export type PrintPending = {
 
 /** GET /pos/print/orders/:orderId: a receipt, totals from the API's bill calculation. */
 export type Receipt = {
+  /** dine_in, parcel, pickup or delivery. Missing from an older API. */
+  type?: string;
   orderId: string;
   billNumber: number;
   status: "open" | "paid" | "cancelled";

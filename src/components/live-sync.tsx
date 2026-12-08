@@ -35,7 +35,7 @@ const events = [
 
 /** Which events each page cares about, and how often it polls when the socket is disconnected. */
 function ruleFor(path: string): Rule | null {
-  if (path === "/floor")
+  if (path === "/floor" || path === "/tables")
     return { events: ["floor.changed", "order.changed"], pollMs: 20_000 };
   if (path === "/kitchen")
     return { events: ["kitchen.changed"], pollMs: 15_000 };

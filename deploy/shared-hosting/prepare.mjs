@@ -47,6 +47,7 @@ const actionSwap = {
   "src/actions/manage.ts": "src/demo/actions/manage.ts",
   "src/actions/reservations.ts": "src/demo/actions/reservations.ts",
   "src/actions/stock.ts": "src/demo/actions/stock.ts",
+  "src/actions/split.ts": "src/demo/actions/split.ts",
 };
 for (const [dest, src] of Object.entries(actionSwap)) {
   if (!existsSync(src)) {

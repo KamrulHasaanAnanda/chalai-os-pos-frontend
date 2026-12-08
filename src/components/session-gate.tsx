@@ -53,12 +53,12 @@ export function SessionGate({
     <SessionLocked.Provider value={true}>
       <div className="relative">
         {/* Centred on the screen (beside the sidebar), over the greyed-out page. */}
-        <div className="fixed inset-0 z-30 flex items-end justify-center bg-zinc-950/45 p-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-[2px] sm:items-center sm:p-4 md:left-64 md:pb-4">
+        <div className="fixed inset-0 z-30 flex items-end justify-center bg-zinc-950/45 p-3 pb-[calc(5rem+env(safe-area-inset-bottom))] backdrop-blur-[2px] sm:items-center sm:p-4 sm:pb-[calc(5rem+env(safe-area-inset-bottom))] md:left-64 md:pb-4">
           <section
             role="dialog"
             aria-modal="true"
             aria-labelledby="session-lock-title"
-            className="max-h-[min(90dvh,720px)] w-full max-w-[400px] overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-[0_24px_48px_-20px_rgb(0_0_0/0.4)]"
+            className="max-h-[min(100%,720px)] w-full max-w-[400px] overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-[0_24px_48px_-20px_rgb(0_0_0/0.4)]"
           >
             <h2 id="session-lock-title" className="text-[22px] leading-tight font-semibold tracking-tight">
               {stale ? t("staleTitle") : t("lockTitle")}

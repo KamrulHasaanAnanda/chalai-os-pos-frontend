@@ -34,7 +34,7 @@ export function BillHeaderMenu({ orderId }: { orderId: string }) {
       {open ? (
         <ul
           role="menu"
-          className="absolute top-11 right-0 z-20 min-w-[11rem] overflow-hidden rounded-lg border bg-white py-1 shadow-lg"
+          className="absolute top-11 left-0 z-20 min-w-[11rem] overflow-hidden rounded-lg border bg-white py-1 shadow-lg"
         >
           <li>
             <Link

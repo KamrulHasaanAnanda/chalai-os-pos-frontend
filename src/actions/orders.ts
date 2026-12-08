@@ -134,9 +134,9 @@ export async function requestBill(formData: FormData) {
 export async function applyDiscount(formData: FormData) {
   await requireStaff({ roles: billRoles });
   const path = `${orderPath(formData)}/bill`;
-  const value = int(formData, "value");
+  const value = str(formData, "remove", 1) ? 0 : int(formData, "value");
   const kind = str(formData, "kind", 10) === "percent" ? "percent" : "amount";
-  const reason = str(formData, "reason", 300);
+  const reason = str(formData, "reason", 80);
   if (Number.isNaN(value) || (kind === "percent" && value > 100))
     fail(path, "discount_value", "discount");
   if (!reason && value > 0) fail(path, "reason_required", "discount");
@@ -151,6 +151,22 @@ export async function applyDiscount(formData: FormData) {
   );
   if (!result.ok) fail(path, result.error, "discount");
   done(path, value > 0 ? "discount" : "discountCleared");
+}
+
+/** Gives a paid order's money back, from its drawer on the Orders page; returns to that drawer. */
+export async function refundOrder(formData: FormData) {
+  await requireStaff({ roles: billRoles });
+  const orderId = str(formData, "orderId", 64);
+  const date = str(formData, "date", 10);
+  const view: Record<string, string> = { view: orderId, ...(date ? { date } : {}) };
+  const failed = (code: string) => redirect(`/orders?${new URLSearchParams({ ...view, error: code, form: "refund", at: String(Date.now()) })}`);
+  const reason = str(formData, "reason", 80);
+  if (!reason) failed("reason_required");
+  const override = readOverride(formData);
+  const method = str(formData, "method", 8) as PaymentMethod;
+  const result = await act((api) => api.refundOrder(orderId, { method, reason, ...(override ? { override } : {}) }));
+  if (!result.ok) failed(result.error.code);
+  done("/orders", "refunded", view);
 }
 
 /** Spends the attached customer's loyalty points on the bill (one point = ৳1 off). */
@@ -214,7 +230,7 @@ const couponPath = (formData: FormData) =>
     ? `${orderPath(formData)}/bill`
     : orderPath(formData);
 
-const methods: PaymentMethod[] = ["cash", "bkash", "nagad", "card"];
+const methods: PaymentMethod[] = ["cash", "bkash", "nagad", "card", "credit"];
 
 export async function recordPayment(formData: FormData) {
   await requireStaff({ roles: billRoles });

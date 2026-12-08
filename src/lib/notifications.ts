@@ -10,6 +10,7 @@ export type Notification = {
   /** A table label, or a pickup token, for "Table 5" / "Pickup #3". */
   table?: string;
   token?: number;
+  delivery?: boolean;
   href: string;
   /** When it started, for calls ("3 min ago") and bookings (their time). */
   at?: string;
@@ -63,6 +64,7 @@ export function notificationsFrom(
           id: `${kind}:${p.id}`,
           kind,
           token: p.tokenNo,
+          delivery: p.type === "delivery",
           href: href(p.id),
         });
   };

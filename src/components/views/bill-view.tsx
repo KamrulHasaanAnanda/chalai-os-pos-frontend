@@ -14,6 +14,7 @@ import { billDetailLines } from "@/lib/bill-display";
 import type { ErrorReader } from "@/lib/error-reader";
 import { formatTaka, formatTime } from "@/lib/format";
 import { orderHref } from "@/lib/paths";
+import { tokenKind } from "@/lib/token-label";
 import { cn } from "@/lib/utils";
 
 const panel =
@@ -49,7 +50,7 @@ export function BillView({
   const tableTitle = order.tableLabel
     ? tOrder("table", { table: order.tableLabel })
     : order.tokenNo
-      ? tOrder("pickup", { token: order.tokenNo })
+      ? tOrder(tokenKind(order.type), { token: order.tokenNo })
       : tOrder("takeaway");
 
   const metaParts = [

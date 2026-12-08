@@ -13,6 +13,7 @@ import { formatTaka, formatTime } from "@/lib/format";
 import type { Incoming, IncomingRound } from "@/lib/incoming";
 import { orderHref } from "@/lib/paths";
 import { billRoles } from "@/lib/roles";
+import { tokenKind } from "@/lib/token-label";
 import { cn } from "@/lib/utils";
 
 /**
@@ -124,9 +125,7 @@ export function IncomingView({
 function where(order: Order, t: ReturnType<typeof useTranslations<"incoming">>) {
   if (order.tableLabel) return t("table", { table: order.tableLabel });
   if (!order.tokenNo) return t("takeaway");
-  return order.type === "delivery"
-    ? t("delivery", { token: order.tokenNo })
-    : t("pickup", { token: order.tokenNo });
+  return t(tokenKind(order.type), { token: order.tokenNo });
 }
 
 function RoundCard({
@@ -149,6 +148,7 @@ function RoundCard({
   const timed =
     (order.type === "pickup" || order.type === "delivery") && order.pickupAt;
   const delivery = order.type === "delivery" ? order.delivery : null;
+  const online = order.type === "pickup" || order.type === "delivery";
   const meta = [
     order.areaName,
     order.guestName,
@@ -218,15 +218,26 @@ function RoundCard({
               </td>
             </tr>
           ))}
+          {online && order.coupon && (
+            <tr className="border-b border-zinc-100 text-[13px]">
+              <td colSpan={2} className="py-2 pl-4 font-medium text-zinc-500 sm:pl-5">
+                {t("coupon", { code: order.coupon.code })}
+              </td>
+              <td className="py-2 pr-4 text-right font-semibold tabular-nums text-ok sm:pr-5">
+                −{formatTaka(order.coupon.discountTaka)}
+              </td>
+            </tr>
+          )}
           <tr className="border-t border-zinc-300">
             <td
               colSpan={2}
               className="py-3 pl-4 text-[13px] font-medium tracking-wide text-zinc-500 uppercase sm:pl-5"
             >
-              {t("roundTotal")}
+              {t(online ? "billTotal" : "roundTotal")}
             </td>
             <td className="py-3 pr-4 text-right text-[17px] font-semibold tabular-nums sm:pr-5">
-              {formatTaka(total)}
+              {/* A website order was quoted the whole bill (VAT, charges, coupon), so show that. */}
+              {formatTaka(online ? order.totalTaka : total)}
             </td>
           </tr>
         </tbody>
@@ -289,7 +300,7 @@ function RoundCard({
             href={orderHref(order.id)}
             className="inline-flex h-10 items-center justify-center text-[13.5px] font-semibold text-zinc-500 underline-offset-2 hover:text-zinc-900 hover:underline sm:ml-auto"
           >
-            {t("openOrder")}
+            {t(order.tableLabel ? "openOrder" : "openOnline")}
           </Link>
         </div>
       </div>

@@ -32,7 +32,8 @@ export function BillAdjustmentsBar({
   );
 
   const coupon = order.coupon;
-  const hasDiscount = order.discountTaka > 0;
+  // Only the till's own discount: coupons and points have their own chips.
+  const given = order.tillDiscount ?? null;
   const loyalty = order.loyalty;
 
   return (
@@ -64,9 +65,9 @@ export function BillAdjustmentsBar({
           {t("couponBtn")}
         </button>
       )}
-      {hasDiscount ? (
+      {given ? (
         <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-violet-100 px-2.5 text-[12.5px] font-semibold text-violet-900">
-          {t("discountApplied", { amount: formatTaka(order.discountTaka) })}
+          {t("discountApplied", { amount: given.percent != null ? `${given.percent}%` : formatTaka(given.amountTaka ?? 0) })}
           <button
             type="button"
             onClick={() => setPanel("discount")}
@@ -115,20 +116,26 @@ export function BillAdjustmentsBar({
             <fieldset className="flex rounded-lg bg-zinc-100 p-1">
               {(["amount", "percent"] as const).map((kind) => (
                 <label key={kind}>
-                  <input type="radio" name="kind" value={kind} defaultChecked={kind === "amount"} className="peer sr-only" />
+                  <input type="radio" name="kind" value={kind} defaultChecked={kind === (given?.percent != null ? "percent" : "amount")} className="peer sr-only" />
                   <span className="flex h-10 min-w-12 cursor-pointer items-center justify-center rounded-md px-3 text-[16px] font-bold text-zinc-500 peer-checked:bg-select peer-checked:text-white">
                     {kind === "amount" ? "৳" : "%"}
                   </span>
                 </label>
               ))}
             </fieldset>
-            <input name="value" inputMode="numeric" pattern="[0-9]*" required defaultValue={order.discountTaka || ""} className={cn(inputClass, "font-bold tabular-nums")} aria-label={t("discountValue")} />
+            <input name="value" inputMode="numeric" pattern="[0-9]*" required defaultValue={given?.percent ?? given?.amountTaka ?? ""} className={cn(inputClass, "font-bold tabular-nums")} aria-label={t("discountValue")} />
           </div>
-          <input name="reason" maxLength={200} defaultValue={order.discountReason ?? ""} placeholder={t("discountPlaceholder")} className={inputClass} aria-label={t("discountReason")} />
+          <input name="reason" maxLength={80} defaultValue={given?.reason ?? ""} placeholder={t("discountPlaceholder")} className={inputClass} aria-label={t("discountReason")} />
           <OverrideFields role={user.role} idPrefix="discount" />
           <button type="submit" className="h-11 w-full rounded-lg bg-primary text-[14px] font-semibold text-primary-foreground">
             {t("applyDiscount")}
           </button>
+          {given ? (
+            // Zero takes the discount off; formNoValidate skips the empty-field check.
+            <button type="submit" name="remove" value="1" formNoValidate className="h-10 w-full rounded-lg text-[13.5px] font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50">
+              {t("removeDiscount")}
+            </button>
+          ) : null}
         </form>
       ) : null}
 

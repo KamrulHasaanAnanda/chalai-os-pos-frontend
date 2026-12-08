@@ -28,6 +28,7 @@ import { formatTaka, formatTime } from "@/lib/format";
 import { nestToppings } from "@/lib/modifiers";
 import { orderHref } from "@/lib/paths";
 import { billRoles, managerRoles } from "@/lib/roles";
+import { tokenKind } from "@/lib/token-label";
 import { cn } from "@/lib/utils";
 
 const fieldClass = cn(inputClass, "mt-1.5");
@@ -82,9 +83,7 @@ export function OrderView({
   const title = order.tableLabel
     ? t("table", { table: order.tableLabel })
     : order.tokenNo
-      ? order.type === "delivery"
-        ? t("delivery", { token: order.tokenNo })
-        : t("pickup", { token: order.tokenNo })
+      ? t(tokenKind(order.type), { token: order.tokenNo })
       : t("takeaway");
 
   const moreActions: MoreAction[] = [];
@@ -180,7 +179,7 @@ export function OrderView({
           <article key={round.id} className="overflow-hidden rounded-xl border-2 border-orange-400 bg-card">
             <p className="flex items-center gap-2 bg-orange-500 px-3 py-1.5 text-[13px] font-bold text-white">
               <Icon name="bell" className="size-4 animate-pulse motion-reduce:animate-none" />
-              {t("pendingTitle", { n: 1 })}
+              {t(round.source === "web" ? "pendingWeb" : "pendingTitle", { n: 1 })}
             </p>
             <div className="p-3">
               <RoundHeader round={round} index={roundNumber.get(round.id) ?? 0} tz={tz} />
@@ -401,7 +400,7 @@ function RoundHeader({ round, index, tz }: { round: Round; index: number; tz: st
       <div className="flex items-center gap-2">
         <h3 className="shrink-0 text-[13px] font-semibold text-zinc-800">{t("round", { n: index })}</h3>
         <span className="min-w-0 truncate text-[12.5px] text-muted-foreground">
-          {[round.source === "qr" ? t("fromQr") : t("fromPos"), formatTime(round.createdAt, tz), round.createdBy?.name]
+          {[round.source === "qr" ? t("fromQr") : round.source === "web" ? t("fromWeb") : t("fromPos"), formatTime(round.createdAt, tz), round.createdBy?.name]
             .filter(Boolean)
             .join(" · ")}
         </span>

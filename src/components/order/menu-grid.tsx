@@ -15,6 +15,14 @@ import { ToppingSheet } from "./topping-sheet";
 
 const LONG_PRESS_MS = 450;
 
+/** How well a name matches a search: the dish itself, then names starting with it, then a word, then anywhere. */
+function matchRank(name: string, q: string): number {
+  const n = name.toLowerCase();
+  if (n === q) return 0;
+  if (n.startsWith(q)) return 1;
+  return n.includes(` ${q}`) ? 2 : 3;
+}
+
 export function MenuPicker() {
   const t = useTranslations("picker");
   const { menu, modifiers, tap, askToppings, setAskToppings } = useCart();
@@ -27,8 +35,13 @@ export function MenuPicker() {
   const categories = menu.filter((c) => !modifiers.groupIds.has(c.id) && c.items.length > 0);
   const q = query.trim().toLowerCase();
   const sections = categories
-    .map((c) => ({ ...c, items: q ? c.items.filter((item) => item.name.toLowerCase().includes(q)) : c.items }))
-    .filter((c) => c.items.length > 0);
+    .map((c) => ({
+      ...c,
+      items: q ? c.items.filter((item) => item.name.toLowerCase().includes(q)).sort((a, b) => matchRank(a.name, q) - matchRank(b.name, q)) : c.items,
+    }))
+    .filter((c) => c.items.length > 0)
+    // While searching, the category holding the best match comes first, so Enter adds the dish that was typed.
+    .sort((a, b) => (q ? matchRank(a.items[0].name, q) - matchRank(b.items[0].name, q) : 0));
   const first = sections.flatMap((c) => c.items).find((item) => item.isAvailable);
   const current = active ?? sections[0]?.id ?? null;
 

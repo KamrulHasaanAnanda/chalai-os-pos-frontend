@@ -6,6 +6,7 @@ import type {
   Order,
   Override,
   PaymentInput,
+  PaymentMethod,
   Role,
   RoundInput,
 } from "@/lib/api/types";
@@ -290,6 +291,17 @@ export const demoApi = {
             : { amountTaka: input.amountTaka }
           : null;
       order.discountReason = value > 0 ? input.reason : null;
+      return result(s, orderId);
+    }),
+
+  refundOrder: (orderId: string, input: { method: PaymentMethod; reason: string; override?: Override }) =>
+    update((s) => {
+      const user = signedIn(s, billRoles);
+      const order = s.orders.find((o) => o.id === orderId);
+      if (!order || order.status !== "paid") throw new DemoApiError(409, "order_not_paid");
+      if (order.refund) throw new DemoApiError(409, "already_refunded");
+      checkOverride(s, user, input.override);
+      order.refund = { method: input.method, amountTaka: order.paidTaka, reason: input.reason, by: user.name, at: nowIso() };
       return result(s, orderId);
     }),
 

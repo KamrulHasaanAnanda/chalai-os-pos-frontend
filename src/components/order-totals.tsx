@@ -3,7 +3,7 @@ import type { Order } from "@/lib/api/types";
 import { formatTaka } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/** Subtotal → discount → VAT → total → paid → due, exactly as the API computed them. */
+/** Subtotal → discount → service charge → VAT → total → paid → due, exactly as the API computed them. */
 export function OrderTotals({
   order,
   large = false,
@@ -50,11 +50,36 @@ export function OrderTotals({
           </dd>
         </div>
       )}
+      {(order.serviceChargeTaka ?? 0) > 0 && (
+        <div className={row}>
+          <dt>{t("serviceCharge", { percent: order.serviceChargePercent ?? 0 })}</dt>
+          <dd className="font-semibold tabular-nums">
+            {formatTaka(order.serviceChargeTaka!)}
+          </dd>
+        </div>
+      )}
+      {(order.delivery?.feeTaka ?? 0) > 0 && (
+        <div className={row}>
+          <dt>{t("deliveryFee")}</dt>
+          <dd className="font-semibold tabular-nums">
+            {formatTaka(order.delivery!.feeTaka)}
+          </dd>
+        </div>
+      )}
       {(!billSummary || order.vatTaka > 0) && (
         <div className={row}>
           <dt>{t("vat", { percent: order.vatPercent })}</dt>
           <dd className="font-semibold tabular-nums">
             {formatTaka(order.vatTaka)}
+          </dd>
+        </div>
+      )}
+      {!!order.roundingTaka && (
+        <div className={row}>
+          <dt>{t("rounding")}</dt>
+          <dd className="font-semibold tabular-nums">
+            {order.roundingTaka < 0 ? "−" : "+"}
+            {formatTaka(Math.abs(order.roundingTaka))}
           </dd>
         </div>
       )}

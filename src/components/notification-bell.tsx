@@ -104,7 +104,7 @@ export function NotificationBell() {
 
   const place = (n: Notification) =>
     n.token !== undefined
-      ? t("pickup", { token: n.token })
+      ? t(n.delivery ? "delivery" : "pickup", { token: n.token })
       : t("table", { label: n.table ?? "" });
   const clock = (iso: string) =>
     new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", {
@@ -119,7 +119,7 @@ export function NotificationBell() {
           name: n.name ?? "",
           n: n.partySize ?? 0,
         })
-      : t(n.kind, { place: place(n) });
+      : t(n.kind === "approve" && n.token !== undefined ? "approveOnline" : n.kind, { place: place(n) });
   const detail = (n: Notification) => {
     if (n.kind === "booking")
       return n.table

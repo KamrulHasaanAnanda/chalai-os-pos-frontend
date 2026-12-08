@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { cancelOrder } from "@/actions/orders";
+import { cancelOrder, refundOrder } from "@/actions/orders";
 import { inputClass, Notice } from "@/components/app/field";
 import { Icon } from "@/components/icons";
 import { OrderDrawer } from "@/components/orders/order-drawer";
@@ -17,6 +17,7 @@ import { businessDate, formatTaka, formatTime, minutesSince } from "@/lib/format
 import { nestToppings } from "@/lib/modifiers";
 import { orderHref } from "@/lib/paths";
 import { billRoles } from "@/lib/roles";
+import { tokenKind } from "@/lib/token-label";
 import { cn } from "@/lib/utils";
 
 export const orderStatuses: OrderStatus[] = ["open", "paid", "cancelled"];
@@ -81,7 +82,7 @@ export function OrdersView({
   const stale = orders.filter((o) => o.status === "open" && minutesSince(o.openedAt) >= staleHours * 60);
   const list = orders.filter((o) => !stale.includes(o));
   // The day's numbers count only orders opened on that day.
-  const counted = list.filter((o) => o.status !== "cancelled" && businessDate(tz, new Date(o.openedAt)) === date);
+  const counted = list.filter((o) => o.status !== "cancelled" && !o.refunded && businessDate(tz, new Date(o.openedAt)) === date);
   const sales = counted.reduce((sum, o) => sum + o.totalTaka, 0);
   const due = counted.reduce((sum, o) => sum + o.dueTaka, 0);
   const avg = counted.length ? Math.round(sales / counted.length) : 0;
@@ -276,7 +277,7 @@ export function OrdersView({
           {viewed === "error" ? (
             <p className="p-5 text-[14px] text-muted-foreground">{t("notFound")}</p>
           ) : (
-            <DrawerBody order={viewed} tz={tz} canBill={canBill} />
+            <DrawerBody order={viewed} tz={tz} canBill={canBill} role={user.role} date={isToday ? "" : date} refundError={error.forForm("refund")} />
           )}
         </OrderDrawer>
       )}
@@ -290,7 +291,7 @@ function where(o: OrderSummary, t: T) {
   return o.tableLabel
     ? t("table", { table: o.tableLabel })
     : o.tokenNo
-      ? t("pickup", { token: o.tokenNo })
+      ? t(tokenKind(o.type), { token: o.tokenNo })
       : t("takeaway");
 }
 
@@ -298,12 +299,26 @@ function whereOrder(o: Order, t: T) {
   return o.tableLabel
     ? t("table", { table: o.tableLabel })
     : o.tokenNo
-      ? t("pickup", { token: o.tokenNo })
+      ? t(tokenKind(o.type), { token: o.tokenNo })
       : t("takeaway");
 }
 
 /** The drawer: what was ordered, the totals, payments, and the way on (open, bill, receipt). */
-function DrawerBody({ order, tz, canBill }: { order: Order; tz: string; canBill: boolean }) {
+function DrawerBody({
+  order,
+  tz,
+  canBill,
+  role,
+  date,
+  refundError,
+}: {
+  order: Order;
+  tz: string;
+  canBill: boolean;
+  role: User["role"];
+  date: string;
+  refundError?: string | null;
+}) {
   const t = useTranslations("orders");
   const tMethod = useTranslations("paymentMethod");
   const tOrder = useTranslations("order");
@@ -395,6 +410,47 @@ function DrawerBody({ order, tz, canBill }: { order: Order; tz: string; canBill:
               ))}
             </ul>
           </section>
+        )}
+
+        {order.refund && (
+          <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-[13.5px] text-red-800">
+            <strong>{t("refunded", { amount: formatTaka(order.refund.amountTaka), method: tMethod(order.refund.method) })}</strong>
+            <span className="block">
+              {order.refund.reason} · {t("by", { name: order.refund.by })} · <span className="tabular-nums">{formatTime(order.refund.at, tz)}</span>
+            </span>
+          </p>
+        )}
+
+        {/* A credit sale took no money, so there is nothing to hand back here. */}
+        {order.status === "paid" && canBill && !order.refund && order.paidTaka > 0 && !order.payments.some((p) => p.method === "credit") && (
+          <details open={!!refundError}>
+            <summary className="inline-flex h-10 cursor-pointer list-none items-center rounded-lg border border-red-200 bg-card px-3.5 text-[13.5px] font-semibold text-red-700 hover:bg-red-50 [&::-webkit-details-marker]:hidden">
+              {t("refund")}
+            </summary>
+            <form action={refundOrder} className="mt-3 grid gap-2 rounded-lg bg-red-50/60 p-3 ring-1 ring-red-100">
+              <input type="hidden" name="orderId" value={order.id} />
+              <input type="hidden" name="date" value={date} />
+              {refundError && <Notice>{refundError}</Notice>}
+              <label className="text-[13.5px] font-semibold">
+                {t("refundBy")}
+                <select name="method" defaultValue={order.payments[0]?.method} className={cn(inputClass, "mt-1.5")}>
+                  {(["cash", "bkash", "nagad", "card"] as const).map((m) => (
+                    <option key={m} value={m}>
+                      {tMethod(m)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-[13.5px] font-semibold">
+                {t("refundReason")}
+                <input name="reason" required maxLength={80} className={cn(inputClass, "mt-1.5")} />
+              </label>
+              <OverrideFields role={role} idPrefix="refund" />
+              <button type="submit" className="h-10 rounded-lg bg-red-600 px-4 text-[13.5px] font-semibold text-white hover:bg-red-500">
+                {t("confirmRefund", { amount: formatTaka(order.paidTaka) })}
+              </button>
+            </form>
+          </details>
         )}
       </div>
 

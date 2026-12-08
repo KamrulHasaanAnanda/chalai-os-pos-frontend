@@ -13,6 +13,7 @@ import { useNow } from "@/lib/clock";
 import { formatTaka, formatTime } from "@/lib/format";
 import { orderNo } from "@/lib/order-no";
 import { orderHref } from "@/lib/paths";
+import { tokenKind } from "@/lib/token-label";
 import { cn } from "@/lib/utils";
 
 const STATUSES: OrderStatus[] = ["open", "paid", "cancelled"];
@@ -143,7 +144,7 @@ export function OrdersBoard({
   };
   const stop = (e: MouseEvent | KeyboardEvent) => e.stopPropagation();
   const where = (o: OrderSummary) =>
-    o.tableLabel ? o.tableLabel : o.tokenNo ? t("pickup", { token: o.tokenNo }) : t("takeaway");
+    o.tableLabel ? o.tableLabel : o.tokenNo ? t(tokenKind(o.type), { token: o.tokenNo }) : t("takeaway");
   const rowLabel = (o: OrderSummary) =>
     t("rowLabel", {
       where: o.tableLabel ? t("table", { table: o.tableLabel }) : where(o),
@@ -210,8 +211,11 @@ export function OrdersBoard({
     );
 
   const amount = (o: OrderSummary) =>
-    o.status === "cancelled" ? (
-      <span className="text-zinc-400 line-through">{formatTaka(o.totalTaka)}</span>
+    o.status === "cancelled" || o.refunded ? (
+      <span className="flex flex-col items-end leading-tight">
+        <span className="text-zinc-400 line-through">{formatTaka(o.totalTaka)}</span>
+        {o.refunded && <span className="text-[11.5px] font-medium text-red-700">{t("refundedSub")}</span>}
+      </span>
     ) : (
       <span className="flex flex-col items-end leading-tight">
         <span className="font-bold text-zinc-900">{formatTaka(o.status === "open" ? o.dueTaka : o.totalTaka)}</span>
