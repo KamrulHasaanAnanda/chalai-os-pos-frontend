@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useTablesCardsPrefs } from "@/components/tables/tables-cards-context";
 import { type TableDensity, type TableSort } from "@/lib/table-card-config";
-import { cn } from "@/lib/utils";
+import { SEGMENTED, segmentItem } from "@/components/tables/segmented";
 
 export function TablesToolbarControls() {
   const t = useTranslations("floor.tableCard");
@@ -12,19 +12,11 @@ export function TablesToolbarControls() {
   const pickDensity = (next: TableDensity) => setDensity(next);
   const pickSort = (next: TableSort) => setSort(next);
 
-  const segment = (active: boolean) =>
-    cn(
-      "flex h-8 min-h-11 items-center rounded-md px-2.5 text-[12.5px] font-semibold whitespace-nowrap transition-colors sm:min-h-8",
-      active
-        ? "bg-white text-zinc-900 shadow-sm ring-1 ring-black/5"
-        : "text-zinc-600 hover:text-zinc-900",
-    );
-
   return (
   <>
       <nav
         aria-label={t("densityLabel")}
-        className="flex gap-1 rounded-lg bg-zinc-100 p-1"
+        className={SEGMENTED}
       >
         {(
           [
@@ -37,7 +29,7 @@ export function TablesToolbarControls() {
             key={value}
             type="button"
             aria-pressed={density === value}
-            className={segment(density === value)}
+            className={segmentItem(density === value)}
             onClick={() => pickDensity(value)}
           >
             {text}
@@ -46,7 +38,7 @@ export function TablesToolbarControls() {
       </nav>
       <nav
         aria-label={t("sortLabel")}
-        className="flex gap-1 rounded-lg bg-zinc-100 p-1"
+        className={SEGMENTED}
       >
         {(
           [
@@ -58,7 +50,7 @@ export function TablesToolbarControls() {
             key={value}
             type="button"
             aria-pressed={sort === value}
-            className={segment(sort === value)}
+            className={segmentItem(sort === value)}
             onClick={() => pickSort(value)}
           >
             {text}

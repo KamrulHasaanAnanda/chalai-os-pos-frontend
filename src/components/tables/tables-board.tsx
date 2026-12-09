@@ -17,13 +17,17 @@ const MAX_TILES = 240;
 
 type Show = "all" | "busy" | "free";
 
+/** One status, set from the stat strip. */
+type Status = FloorTable["status"] | null;
+
 type AreaSlice = { id: string; name: string; tables: FloorTable[] };
 
-function filterTables(tables: FloorTable[], query: string, show: Show) {
+function filterTables(tables: FloorTable[], query: string, show: Show, status: Status) {
   const q = query.trim().toLowerCase();
   return tables.filter(
     (table) =>
       (!q || table.label.toLowerCase().includes(q)) &&
+      (!status || table.status === status) &&
       (show === "all" ||
         (show === "busy" ? table.status !== "free" : table.status === "free")),
   );
@@ -49,11 +53,13 @@ export function TablesBoard({
   areas,
   query,
   show,
+  status = null,
   scrollToAreaId,
 }: {
   areas: AreaSlice[];
   query: string;
   show: Show;
+  status?: Status;
   scrollToAreaId?: string | null;
 }) {
   const t = useTranslations("floor");
@@ -65,13 +71,13 @@ export function TablesBoard({
     const out: { area: AreaSlice; matches: ReturnType<typeof sortTables>; shown: ReturnType<typeof sortTables> }[] = [];
     let remaining = MAX_TILES;
     for (const area of areas) {
-      const matches = sortTables(filterTables(area.tables, query, show), sort);
+      const matches = sortTables(filterTables(area.tables, query, show, status), sort);
       const shown = matches.slice(0, remaining);
       remaining -= shown.length;
       if (shown.length > 0 || matches.length > 0) out.push({ area, matches, shown });
     }
     return out;
-  }, [areas, query, show, sort, density]);
+  }, [areas, query, show, status, sort, density]);
 
   const totalMatches = sections.reduce((n, s) => n + s.matches.length, 0);
   const totalShown = sections.reduce((n, s) => n + s.shown.length, 0);
@@ -111,7 +117,7 @@ export function TablesBoard({
             ) : null}
             <ul
               className={cn(
-                "grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6",
+                "grid grid-cols-2 gap-3.5",
               )}
               style={gridStyle}
             >
@@ -124,6 +130,7 @@ export function TablesBoard({
                   >
                     <TableCard
                       table={table}
+                      density={density}
                       variant={busyCard ? "large" : "compact"}
                       nowMs={nowMs}
                       back="/tables"

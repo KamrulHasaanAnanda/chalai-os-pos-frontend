@@ -2,7 +2,7 @@
 // The work-session strip at the top of the Floor. Starting the day is a button on the strip, not a dialog. Ending it
 // asks for the cash counted in the drawer, then shows the shift report the API made.
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,18 +40,8 @@ export function useDuration() {
 const money = (taka: number) =>
   `৳${new Intl.NumberFormat("en-IN", { minimumFractionDigits: Number.isInteger(taka) ? 0 : 2, maximumFractionDigits: 2 }).format(taka)}`;
 
-export function SessionBar({
-  userId,
-  inGate = false,
-  canRecordExpense = false,
-}: {
-  userId: string;
-  userName: string;
-  inGate?: boolean;
-  /** Owner and managers may file a cash-out as an expense (expenses-and-profit spec). */
-  canRecordExpense?: boolean;
-}) {
-  const lockedPage = useSessionLocked();
+/** Shift start, cash, the X-report and end-session. The Floor dashboard and the lock gate share it. */
+export function useSessionControls(userId: string, canRecordExpense = false) {
   const t = useTranslations("session");
   const session = useWorkSession(userId);
   const minutes = useSessionMinutes(session);
@@ -69,16 +59,6 @@ export function SessionBar({
     openingValue !== null &&
     (!Number.isFinite(openingValue) || openingValue < 0);
 
-  // On a locked page the lock card shows the bar; the page's own copy would be a second one.
-  if (lockedPage && !inGate) return null;
-  if (session === "pending")
-    return (
-      <div
-        className="h-[58px] animate-pulse rounded-xl bg-white shadow-xs ring-1 ring-zinc-200"
-        aria-hidden
-      />
-    );
-
   async function start() {
     if (openingInvalid) return;
     setStarting(true);
@@ -95,6 +75,99 @@ export function SessionBar({
     if (result.ok) setSoFar(result.data);
     else setSoFarError(true);
   }
+
+  const dialogs: ReactNode = (
+    <>
+      {session && session !== "pending" && (
+        <EndSessionDialog
+          open={ending}
+          session={session}
+          minutes={minutes}
+          title={t("endTitle")}
+          body={t("endBody")}
+          confirm={t("end")}
+          onCancel={() => setEnding(false)}
+          onConfirm={async (counted) => {
+            const result = await endWorkSession(userId, counted);
+            if ("error" in result) return result.error;
+            setEnding(false);
+            setReport(result.report);
+            return null;
+          }}
+        />
+      )}
+      <ShiftReportDialog
+        report={report}
+        closeLabel={t("done")}
+        onClose={() => setReport(null)}
+      />
+      <ShiftReportDialog
+        report={soFar}
+        soFar
+        closeLabel={t("done")}
+        onClose={() => setSoFar(null)}
+      />
+      <CashMoveDialog open={moving} canRecordExpense={canRecordExpense} onClose={() => setMoving(false)} />
+    </>
+  );
+
+  return {
+    session,
+    minutes,
+    duration,
+    starting,
+    startError,
+    soFarError,
+    opening,
+    setOpening,
+    openingInvalid,
+    start,
+    showSoFar,
+    openEnd: () => setEnding(true),
+    openCash: () => setMoving(true),
+    dialogs,
+  };
+}
+
+export function SessionBar({
+  userId,
+  inGate = false,
+  canRecordExpense = false,
+}: {
+  userId: string;
+  userName: string;
+  inGate?: boolean;
+  /** Owner and managers may file a cash-out as an expense (expenses-and-profit spec). */
+  canRecordExpense?: boolean;
+}) {
+  const lockedPage = useSessionLocked();
+  const t = useTranslations("session");
+  const {
+    session,
+    minutes,
+    duration,
+    starting,
+    startError,
+    soFarError,
+    opening,
+    setOpening,
+    openingInvalid,
+    start,
+    showSoFar,
+    openEnd,
+    openCash,
+    dialogs,
+  } = useSessionControls(userId, canRecordExpense);
+
+  // On a locked page the lock card shows the bar; the page's own copy would be a second one.
+  if (lockedPage && !inGate) return null;
+  if (session === "pending")
+    return (
+      <div
+        className="h-[58px] animate-pulse rounded-xl bg-white shadow-xs ring-1 ring-zinc-200"
+        aria-hidden
+      />
+    );
 
   const actionBtn =
     "h-11 rounded-xl px-4 text-[14px] font-semibold [&_svg]:size-[18px]";
@@ -175,7 +248,7 @@ export function SessionBar({
           >
             <Button
               variant="outline"
-              onClick={() => setMoving(true)}
+              onClick={openCash}
               size="sm"
               className={cn(actionBtn, inGate && "w-full")}
             >
@@ -194,7 +267,7 @@ export function SessionBar({
             <Button
               variant="destructive"
               size="sm"
-              onClick={() => setEnding(true)}
+              onClick={openEnd}
               className={cn(actionBtn, inGate && "w-full")}
             >
               <Icon name="power" />
@@ -259,37 +332,7 @@ export function SessionBar({
           </form>
         )}
       </div>
-
-      {session && (
-        <EndSessionDialog
-          open={ending}
-          session={session}
-          minutes={minutes}
-          title={t("endTitle")}
-          body={t("endBody")}
-          confirm={t("end")}
-          onCancel={() => setEnding(false)}
-          onConfirm={async (counted) => {
-            const result = await endWorkSession(userId, counted);
-            if ("error" in result) return result.error;
-            setEnding(false);
-            setReport(result.report);
-            return null;
-          }}
-        />
-      )}
-      <ShiftReportDialog
-        report={report}
-        closeLabel={t("done")}
-        onClose={() => setReport(null)}
-      />
-      <ShiftReportDialog
-        report={soFar}
-        soFar
-        closeLabel={t("done")}
-        onClose={() => setSoFar(null)}
-      />
-      <CashMoveDialog open={moving} canRecordExpense={canRecordExpense} onClose={() => setMoving(false)} />
+      {dialogs}
     </>
   );
 }

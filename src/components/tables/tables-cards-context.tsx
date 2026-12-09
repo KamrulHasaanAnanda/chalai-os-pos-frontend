@@ -25,9 +25,9 @@ type Ctx = {
 const TablesCardsContext = createContext<Ctx | null>(null);
 
 function readDensity(): TableDensity {
-  if (typeof window === "undefined") return "comfortable";
+  if (typeof window === "undefined") return "large";
   const v = localStorage.getItem(TABLE_DENSITY_KEY);
-  return v === "compact" || v === "large" ? v : "comfortable";
+  return v === "compact" || v === "comfortable" ? v : "large";
 }
 
 function readSort(): TableSort {
@@ -37,7 +37,7 @@ function readSort(): TableSort {
 }
 
 export function TablesCardsProvider({ children }: { children: ReactNode }) {
-  const [density, setDensityState] = useState<TableDensity>("comfortable");
+  const [density, setDensityState] = useState<TableDensity>("large");
   const [sort, setSortState] = useState<TableSort>("busy");
 
   // The saved choice lives in this browser's storage, which the server can't see: read it after hydration.

@@ -225,6 +225,33 @@
   "floor": {
     "title": "Floor",
     "lead": "Overview of your floor operations",
+    "subtitle": "{name} ({role}) · {when}",
+    "clock": "Current time",
+    "mapTitle": "Floor map",
+    "mapEmpty": "No tables match this filter.",
+    "guests": "{n, plural, one {# guest} other {# guests}}",
+    "staff": "Staff",
+    "actions": {
+      "dineIn": "New dine-in",
+      "dineInHint": "Pick a table",
+      "takeawayHint": "No table",
+      "orders": "Orders",
+      "ordersHint": "{n, plural, one {# open bill} other {# open bills}}",
+      "cash": "Cash in / out",
+      "cashHint": "Drawer",
+      "report": "Report",
+      "reportHint": "So far today",
+      "reservations": "Reservations",
+      "reservationsHint": "{n, plural, one {# today} other {# today}}"
+    },
+    "filters": {
+      "label": "Filter tables",
+      "all": "All",
+      "free": "Free",
+      "busy": "Busy",
+      "foodReady": "Food ready",
+      "billAsked": "Bill asked"
+    },
     "welcome": "Logged in as {name} ({role}).",
     "paid": "Order #{number} is paid and closed.",
     "paidTable": "Order #{number} is paid. Table {table} is free now.",
@@ -258,6 +285,10 @@
     "summary": "{busy} of {total} tables busy.",
     "printLast": "Print last receipt",
     "legend": "Table colours",
+    "tableStats": {
+      "label": "Filter tables by status",
+      "seatsFree": "· {n, plural, one {# seat} other {# seats}} free"
+    },
     "noTablesTitle": "No tables yet",
     "pickups": {
       "title": "Online orders",
@@ -275,7 +306,8 @@
       "people": "{n, plural, one {# guest} other {# guests}}",
       "noTable": "No table yet",
       "now": "Now",
-      "all": "All bookings"
+      "all": "All bookings",
+      "allShort": "All"
     },
     "attention": "Needs attention",
     "search": "Find a table",
@@ -297,6 +329,7 @@
     "scene3d": "3D view",
     "sceneTop": "Top view",
     "tableCard": {
+      "eyebrow": "Table",
       "aria": "Table {table}: {status}",
       "minutes": "{n} min",
       "hours": "{h}h {m}m",
@@ -348,6 +381,8 @@
     "closed": "Session not started",
     "closedDetail": "Start your session at the beginning of the day. End it before you log out.",
     "open": "Session started at {time}",
+    "liveSince": "Session live since {time}",
+    "endShort": "End",
     "openDetail": "Open for {duration} · {name}",
     "start": "Start session",
     "end": "End session",
@@ -784,6 +819,20 @@
     "badPrep": "Prep time must be between 5 and 180 minutes."
   },
   "menu": {
+    "search": "Search dishes",
+    "searchPlaceholder": "Search dishes",
+    "noMatch": "No dishes match.",
+    "filterLabel": "Show dishes",
+    "filterAll": "All",
+    "filterOn": "Available",
+    "filterOff": "Sold out",
+    "pillOn": "available",
+    "pillOff": "sold out",
+    "pillLow": "running low",
+    "turnAllOff": "Turn all off",
+    "turnAllOn": "Turn all on",
+    "confirmAgain": "Tap again to confirm",
+    "bulkAria": "{action}: {category}",
     "title": "Menu availability",
     "body": "{n, plural, =0 {Everything is available.} one {# dish is sold out.} other {# dishes are sold out.}} Tap to change; guests and waiters see it at once.",
     "empty": "No dishes yet. The owner adds the menu in the Chalai owner app.",
@@ -943,6 +992,8 @@
     "waitingPickup": "Waiting for pickup"
   },
   "toast": {
+    "categoryOn": "{number} dishes turned on.",
+    "categoryOff": "{number} dishes turned off.",
     "saved": "Saved.",
     "opened": "Order opened. Add the first dishes.",
     "approved": "Approved and sent to the kitchen.",
@@ -1166,6 +1217,8 @@
     "inLate": "Clocked in at {time} ({minutes} min late)",
     "out": "Clocked out, {hours} h {minutes} min today",
     "notIn": "Not clocked in today",
+    "notInBanner": "You're not clocked in today",
+    "staffTitle": "Staff",
     "ownerHint": "Staff clock in and out here.",
     "someoneElse": "Clock someone else",
     "otherTitle": "Clock in or out",

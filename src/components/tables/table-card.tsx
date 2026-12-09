@@ -14,6 +14,7 @@ import {
   TABLE_STATUS_STRIP,
   TABLE_STALE_ORDER_HOURS,
 } from "@/lib/table-card-config";
+import type { TableDensity } from "@/lib/table-card-config";
 import { cn } from "@/lib/utils";
 
 const PILL: Record<TableStatus, string> = {
@@ -33,12 +34,21 @@ const ICON: Record<TableStatus, IconName> = {
 };
 
 const SURFACE: Record<TableStatus, string> = {
-  free: "border-zinc-200 bg-white text-zinc-900 shadow-xs hover:border-orange-400 hover:shadow-md",
+  free: "border-[#ececf0] bg-white text-zinc-900 shadow-xs hover:border-orange-300",
   occupied: "border-zinc-900 bg-zinc-900 text-white shadow-sm",
   needs_approval: "border-orange-300 bg-orange-50 text-zinc-900 shadow-sm",
   food_ready: "border-emerald-400 bg-emerald-50 text-zinc-900 shadow-sm",
   bill_requested: "border-blue-400 bg-blue-50 text-zinc-900 shadow-sm",
 };
+
+/** Size per density. Compact drops the eyebrow and the seat row. */
+const DENSITY = {
+  large: { min: "min-h-44", pad: "p-[18px] pb-3.5", number: "text-[46px]", seat: "size-[15px]", eyebrow: true, seats: true },
+  comfortable: { min: "min-h-36", pad: "p-4 pb-3", number: "text-[34px]", seat: "size-3", eyebrow: true, seats: true },
+  compact: { min: "min-h-28", pad: "p-3 pb-2.5", number: "text-[26px]", seat: "size-3", eyebrow: false, seats: false },
+} as const;
+
+const MAX_SEATS = 16;
 
 type Variant = "compact" | "large";
 
@@ -59,11 +69,13 @@ function primaryAction(
 export function TableCard({
   table,
   variant,
+  density = "large",
   nowMs,
   back = "/tables",
 }: {
   table: FloorTable;
   variant: Variant;
+  density?: TableDensity;
   nowMs: number;
   back?: "/floor" | "/tables";
 }) {
@@ -97,13 +109,14 @@ export function TableCard({
   const action = order ? primaryAction(table.status, order.id) : null;
 
   const label = t("aria", { table: table.label, status: tStatus(table.status) });
-  const pad = large ? "p-4 pt-5" : "p-2.5 pt-4";
+  const dim = DENSITY[density];
+  const filled = busy ? Math.min(table.seats, guestCount ?? table.seats) : 0;
 
   const body = (
     <CardSurface
       large={large}
       table={table}
-      pad={pad}
+      dim={dim}
       ariaLabel={label}
       interactive={!large}
       orderId={order?.id}
@@ -115,11 +128,13 @@ export function TableCard({
         tStatus={tStatus}
         guestCount={guestCount}
         waiter={waiter}
+        dim={dim}
+        seatsFilled={filled}
         linkTable={large && !!order}
         orderId={order?.id}
       />
       {order ? (
-        <div className={cn("relative z-10 mt-auto space-y-2", large ? "pt-3" : "pt-1.5")}>
+        <div className={cn("relative z-10 space-y-2 pt-3")}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span
               className={cn(
@@ -168,18 +183,25 @@ export function TableCard({
           ) : null}
           {large && order ? <OverflowMenu orderId={order.id} /> : null}
         </div>
-      ) : (
-        <p className="mt-auto flex items-center justify-between text-[13px] font-medium text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Icon name="seat" className="size-3.5" />
-            {t("seats", { n: table.seats })}
-          </span>
+      ) : null}
+      <p
+        className={cn(
+          "relative z-10 mt-auto flex items-center justify-between border-t border-dashed pt-2.5 text-[14px] font-semibold",
+          table.status === "occupied" ? "border-white/20 text-zinc-300" : "border-[#ececf0] text-zinc-600",
+          order ? "mt-3" : "pt-2.5",
+        )}
+      >
+        <span className="flex items-center gap-1.5">
+          <Icon name="seat" className="size-3.5" />
+          {t("seats", { n: table.seats })}
+        </span>
+        {!order ? (
           <span className="flex items-center gap-0.5 font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
             <Icon name="plus" className="size-3.5" />
             {t("open")}
           </span>
-        </p>
-      )}
+        ) : null}
+      </p>
     </CardSurface>
   );
 
@@ -188,7 +210,7 @@ export function TableCard({
       <Link
         href={orderHref(order.id)}
         aria-label={label}
-        className="block min-h-11 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/30"
+        className="block min-h-11 rounded-[20px] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/30"
       >
         {body}
       </Link>
@@ -203,7 +225,7 @@ export function TableCard({
       <button
         type="submit"
         aria-label={label}
-        className="block w-full min-h-11 text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/30"
+        className="block w-full min-h-11 rounded-[20px] text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/30"
       >
         {body}
       </button>
@@ -215,7 +237,7 @@ function CardSurface({
   children,
   table,
   large,
-  pad,
+  dim,
   ariaLabel,
   interactive,
   orderId,
@@ -223,7 +245,7 @@ function CardSurface({
   children: ReactNode;
   table: FloorTable;
   large: boolean;
-  pad: string;
+  dim: (typeof DENSITY)[TableDensity];
   ariaLabel: string;
   interactive: boolean;
   orderId?: string;
@@ -231,21 +253,30 @@ function CardSurface({
   return (
     <div
       className={cn(
-        "group relative flex w-full flex-col overflow-hidden rounded-xl border text-left transition-[border-color,box-shadow] duration-150",
+        "group relative flex w-full flex-col overflow-hidden rounded-[20px] border-[1.5px] text-left",
+        "transition-[transform,box-shadow,border-color] duration-150 motion-reduce:transition-none",
+        "hover:-translate-y-[3px] hover:shadow-[0_14px_28px_-12px_rgba(226,83,31,.35)] motion-reduce:hover:translate-y-0",
+        !large && "active:scale-[.98] motion-reduce:active:scale-100",
         SURFACE[table.status],
-        large ? "min-h-[11.5rem]" : "min-h-[5.5rem]",
-        pad,
+        dim.min,
+        dim.pad,
       )}
     >
+      {/* A soft highlight in the top-right corner. */}
       <span
         aria-hidden
-        className={cn("absolute inset-x-0 top-0 h-1.5", TABLE_STATUS_STRIP[table.status])}
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_100%_0%,rgba(255,122,61,.10),transparent_55%)]"
+      />
+      {/* The status bar: inset from both sides, rounded at the bottom. */}
+      <span
+        aria-hidden
+        className={cn("absolute inset-x-[18px] top-0 h-[5px] rounded-b-full", TABLE_STATUS_STRIP[table.status])}
       />
       {interactive && orderId ? (
         <Link
           href={orderHref(orderId)}
           aria-label={ariaLabel}
-          className="absolute inset-0 z-0 rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/30"
+          className="absolute inset-0 z-0 rounded-[20px] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/30"
         />
       ) : null}
       {children}
@@ -260,6 +291,8 @@ function CardHeader({
   tStatus,
   guestCount,
   waiter,
+  dim,
+  seatsFilled,
   linkTable,
   orderId,
 }: {
@@ -269,6 +302,8 @@ function CardHeader({
   tStatus: (s: TableStatus) => string;
   guestCount: number | null;
   waiter: string | null;
+  dim: (typeof DENSITY)[TableDensity];
+  seatsFilled: number;
   linkTable: boolean;
   orderId?: string;
 }) {
@@ -279,8 +314,9 @@ function CardHeader({
   const number = (
     <span
       className={cn(
-        "min-w-0 truncate font-bold tabular-nums leading-none",
-        large ? "text-[28px]" : "text-[22px]",
+        "min-w-0 truncate tabular-nums leading-none",
+        dim.number,
+        "font-extrabold tracking-[-.04em]",
         dark ? "text-white" : "text-zinc-900",
       )}
       title={table.label}
@@ -290,18 +326,25 @@ function CardHeader({
   );
 
   return (
-    <div className="relative z-10 flex flex-col gap-1 pt-0.5">
+    <div className="relative z-10 flex flex-col gap-1.5 pt-1.5">
       <div className="flex items-start justify-between gap-2">
-        {linkTable && orderId ? (
-          <Link href={orderHref(orderId)} className="min-w-0 hover:underline">
-            {number}
-          </Link>
-        ) : (
-          number
-        )}
+        <div className="min-w-0">
+          {dim.eyebrow ? (
+            <span className={cn("mb-1 block text-[10px] font-bold tracking-[.14em] uppercase", dark ? "text-zinc-400" : "text-zinc-400")}>
+              {t("eyebrow")}
+            </span>
+          ) : null}
+          {linkTable && orderId ? (
+            <Link href={orderHref(orderId)} className="block min-w-0 hover:underline">
+              {number}
+            </Link>
+          ) : (
+            number
+          )}
+        </div>
         <span
           className={cn(
-            "inline-flex min-h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-semibold",
+            "inline-flex min-h-[26px] shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-semibold",
             PILL[table.status],
             pulse && "animate-pulse",
           )}
@@ -329,6 +372,31 @@ function CardHeader({
           ) : null}
         </div>
       ) : null}
+      {dim.seats ? <SeatRow seats={table.seats} filled={seatsFilled} size={dim.seat} dark={dark} /> : null}
+    </div>
+  );
+}
+
+/** One box per seat (up to 16): orange where someone sits, grey where it is free. */
+function SeatRow({ seats, filled, size, dark }: { seats: number; filled: number; size: string; dark: boolean }) {
+  const shown = Math.min(seats, MAX_SEATS);
+  return (
+    <div aria-hidden className="mt-2 flex flex-wrap items-center gap-1">
+      {Array.from({ length: shown }, (_, i) => (
+        <span
+          key={i}
+          className={cn(
+            size,
+            "rounded-[5px] border",
+            i < filled
+              ? "border-orange-500 bg-orange-500"
+              : dark
+                ? "border-white/25 bg-white/10"
+                : "border-[#dedee3] bg-[#f4f4f6]",
+          )}
+        />
+      ))}
+      {seats > MAX_SEATS ? <span className="ml-0.5 text-[11px] font-semibold text-zinc-400">+{seats - MAX_SEATS}</span> : null}
     </div>
   );
 }

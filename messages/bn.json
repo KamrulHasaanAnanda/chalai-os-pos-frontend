@@ -225,6 +225,33 @@
   "floor": {
     "title": "ফ্লোর",
     "lead": "আপনার ফ্লোরের এক নজরে অবস্থা",
+    "subtitle": "{name} ({role}) · {when}",
+    "clock": "এখনকার সময়",
+    "mapTitle": "ফ্লোর ম্যাপ",
+    "mapEmpty": "এই ফিল্টারে কোনো টেবিল নেই।",
+    "guests": "{n}জন অতিথি",
+    "staff": "স্টাফ",
+    "actions": {
+      "dineIn": "নতুন ডাইন-ইন",
+      "dineInHint": "টেবিল বেছে নিন",
+      "takeawayHint": "টেবিল ছাড়া",
+      "orders": "অর্ডার",
+      "ordersHint": "{n}টি খোলা বিল",
+      "cash": "ক্যাশ ইন / আউট",
+      "cashHint": "ড্রয়ার",
+      "report": "রিপোর্ট",
+      "reportHint": "আজ এ পর্যন্ত",
+      "reservations": "রিজার্ভেশন",
+      "reservationsHint": "আজ {n}টি"
+    },
+    "filters": {
+      "label": "টেবিল ফিল্টার",
+      "all": "সব",
+      "free": "খালি",
+      "busy": "ব্যস্ত",
+      "foodReady": "খাবার রেডি",
+      "billAsked": "বিল চেয়েছে"
+    },
     "welcome": "{name} ({role}) হিসেবে লগ ইন।",
     "paid": "অর্ডার #{number} পরিশোধ হয়ে বন্ধ হয়েছে।",
     "paidTable": "অর্ডার #{number} পরিশোধ হয়েছে। টেবিল {table} এখন খালি।",
@@ -258,6 +285,10 @@
     "summary": "{total}টি টেবিলের মধ্যে {busy}টি চালু।",
     "printLast": "শেষ রসিদ প্রিন্ট",
     "legend": "টেবিলের রং",
+    "tableStats": {
+      "label": "অবস্থা অনুযায়ী টেবিল ছাঁকুন",
+      "seatsFree": "· {n, plural, one {# সিট} other {# সিট}} খালি"
+    },
     "noTablesTitle": "এখনো কোনো টেবিল নেই",
     "pickups": {
       "title": "অনলাইন অর্ডার",
@@ -275,7 +306,8 @@
       "people": "{n}জন অতিথি",
       "noTable": "টেবিল দেওয়া হয়নি",
       "now": "এখন",
-      "all": "সব বুকিং"
+      "all": "সব বুকিং",
+      "allShort": "সব"
     },
     "attention": "মনোযোগ দরকার",
     "search": "টেবিল খুঁজুন",
@@ -297,6 +329,7 @@
     "scene3d": "3D ভিউ",
     "sceneTop": "টপ ভিউ",
     "tableCard": {
+      "eyebrow": "টেবিল",
       "aria": "টেবিল {table}: {status}",
       "minutes": "{n} মিনিট",
       "hours": "{h}ঘ {m}মি",
@@ -348,6 +381,8 @@
     "closed": "সেশন শুরু হয়নি",
     "closedDetail": "দিনের শুরুতে সেশন শুরু করুন। লগ আউটের আগে শেষ করুন।",
     "open": "সেশন শুরু {time}-এ",
+    "liveSince": "{time} থেকে সেশন চালু",
+    "endShort": "শেষ",
     "openDetail": "{duration} ধরে চালু · {name}",
     "start": "সেশন শুরু",
     "end": "সেশন শেষ",
@@ -784,6 +819,20 @@
     "badPrep": "প্রস্তুতির সময় ৫ থেকে ১৮০ মিনিটের মধ্যে হতে হবে।"
   },
   "menu": {
+    "search": "খাবার খুঁজুন",
+    "searchPlaceholder": "খাবার খুঁজুন",
+    "noMatch": "কোনো খাবার মেলেনি।",
+    "filterLabel": "খাবার দেখান",
+    "filterAll": "সব",
+    "filterOn": "আছে",
+    "filterOff": "শেষ",
+    "pillOn": "আছে",
+    "pillOff": "শেষ",
+    "pillLow": "কমে আসছে",
+    "turnAllOff": "সব বন্ধ করুন",
+    "turnAllOn": "সব চালু করুন",
+    "confirmAgain": "নিশ্চিত করতে আবার চাপুন",
+    "bulkAria": "{action}: {category}",
     "title": "মেনুতে কী আছে",
     "body": "{n, plural, =0 {সব খাবার আছে।} other {#টি খাবার শেষ।}} বদলাতে চাপুন; অতিথি আর ওয়েটাররা সঙ্গে সঙ্গে দেখবেন।",
     "empty": "এখনো কোনো খাবার নেই। মালিক চালাই মালিকের অ্যাপে মেনু যোগ করবেন।",
@@ -943,6 +992,8 @@
     "waitingPickup": "নিয়ে যাওয়ার অপেক্ষায়"
   },
   "toast": {
+    "categoryOn": "{number}টি খাবার চালু হয়েছে।",
+    "categoryOff": "{number}টি খাবার বন্ধ হয়েছে।",
     "saved": "সেভ হয়েছে।",
     "opened": "অর্ডার খোলা হয়েছে। প্রথম খাবার যোগ করুন।",
     "approved": "অনুমোদন হয়ে কিচেনে গেছে।",
@@ -1166,6 +1217,8 @@
     "inLate": "{time}-এ হাজিরা ({minutes} মিনিট দেরি)",
     "out": "ছুটি নিয়েছেন, আজ {hours} ঘণ্টা {minutes} মিনিট",
     "notIn": "আজ হাজিরা দেননি",
+    "notInBanner": "আজ আপনি হাজিরা দেননি",
+    "staffTitle": "স্টাফ",
     "ownerHint": "স্টাফরা এখানে হাজিরা দেন ও ছুটি নেন।",
     "someoneElse": "অন্য কারো হাজিরা",
     "otherTitle": "হাজিরা বা ছুটি",

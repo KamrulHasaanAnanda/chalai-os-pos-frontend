@@ -25,7 +25,7 @@ export const TABLE_SORT_KEY = "chalai_tables_sort";
 export const DENSITY_MIN: Record<TableDensity, string> = {
   compact: "minmax(7.5rem, 1fr)",
   comfortable: "minmax(9.25rem, 1fr)",
-  large: "minmax(10.5rem, 1fr)",
+  large: "minmax(210px, 1fr)",
 };
 
 export const STATUS_SORT: Record<import("@/lib/api/types").TableStatus, number> = {

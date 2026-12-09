@@ -20,6 +20,24 @@ export async function setAvailability(formData: FormData) {
   );
 }
 
+/** Turns a list of dishes (one category) on or off. Only the dishes that need changing are sent. */
+export async function setCategoryAvailability(formData: FormData) {
+  await requireStaff({ roles: managerRoles });
+  const ids = String(formData.get("itemIds") ?? "")
+    .split(",")
+    .map((id) => id.trim().slice(0, 64))
+    .filter(Boolean)
+    .slice(0, 200);
+  const isAvailable = formData.get("isAvailable") === "true";
+  const at = Date.now();
+  for (const itemId of ids) {
+    const result = await act((api) => api.setAvailability(itemId, isAvailable));
+    if (!result.ok)
+      redirect(`/menu?error=${result.error.code}&form=item-${itemId}&at=${at}`);
+  }
+  redirect(`/menu?ok=${isAvailable ? "categoryOn" : "categoryOff"}&n=${ids.length}&at=${at}`);
+}
+
 /** Portions left for a dish. Blank (or "clear") stops counting. */
 export async function setStock(formData: FormData) {
   await requireStaff({ roles: managerRoles });

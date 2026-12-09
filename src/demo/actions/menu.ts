@@ -14,6 +14,22 @@ export async function setAvailability(formData: FormData) {
   );
 }
 
+export async function setCategoryAvailability(formData: FormData) {
+  const ids = String(formData.get("itemIds") ?? "")
+    .split(",")
+    .map((id) => id.trim().slice(0, 64))
+    .filter(Boolean)
+    .slice(0, 200);
+  const isAvailable = formData.get("isAvailable") === "true";
+  const at = Date.now();
+  for (const itemId of ids) {
+    const result = act(() => demoApi.setAvailability(itemId, isAvailable));
+    if (!result.ok)
+      return go(`/menu?error=${result.error.code}&form=item-${itemId}&at=${at}`);
+  }
+  go(`/menu?ok=${isAvailable ? "categoryOn" : "categoryOff"}&n=${ids.length}&at=${at}`);
+}
+
 export async function setStock(formData: FormData) {
   const itemId = String(formData.get("itemId") ?? "").slice(0, 64);
   const raw = String(formData.get("stockLeft") ?? "").trim();

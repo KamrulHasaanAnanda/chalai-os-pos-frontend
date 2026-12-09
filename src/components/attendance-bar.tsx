@@ -4,7 +4,7 @@
 // from the drawer here.
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { advanceStaffAction, clockAction, giveAdvanceAction, myAttendance } from "@/actions/attendance";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,18 @@ import { Input } from "@/components/ui/input";
 import type { ClockState } from "@/lib/api/types";
 import { formatTime } from "@/lib/format";
 
-export function AttendanceBar({ isStaff, canGiveAdvance, timeZone }: { isStaff: boolean; canGiveAdvance: boolean; timeZone: string }) {
+export function AttendanceBar({
+  isStaff,
+  canGiveAdvance,
+  timeZone,
+  render,
+}: {
+  isStaff: boolean;
+  canGiveAdvance: boolean;
+  timeZone: string;
+  /** Floor rail: clock-in banner and the staff card, with the same dialogs. */
+  render?: (slots: { banner: ReactNode; staff: ReactNode }) => ReactNode;
+}) {
   const t = useTranslations("attendance");
   const [state, setState] = useState<ClockState | null>(null);
   const [pending, start] = useTransition();
@@ -49,6 +60,78 @@ export function AttendanceBar({ isStaff, canGiveAdvance, timeZone }: { isStaff: 
     });
   }
 
+  const banner =
+    isStaff && state && !state.clockedIn ? (
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-orange-200 bg-[#fff7f3] px-4 py-3">
+        <p className="min-w-0 flex-1 text-[14px] font-semibold text-zinc-900">{t("notInBanner")}</p>
+        <Button size="sm" disabled={pending} onClick={clockSelf} className="h-11 rounded-xl px-4 text-[14px] font-semibold">
+          <Icon name="clockIn" />
+          {t("clockIn")}
+        </Button>
+      </div>
+    ) : null;
+
+  const staff = (
+    <section aria-labelledby="floor-staff-title" className="rounded-2xl border border-[#ececf0] bg-white p-4">
+      <h2 id="floor-staff-title" className="text-[15px] font-extrabold tracking-tight text-zinc-900">
+        {t("staffTitle")}
+      </h2>
+      {isStaff && state?.clockedIn && (
+        <p className="mt-1 text-[13px] text-zinc-500" role="status">
+          {summary(state)}
+        </p>
+      )}
+      {!isStaff && !flash && <p className="mt-1 text-[13px] text-zinc-500">{t("ownerHint")}</p>}
+      {(flash || error) && (
+        <p className={`mt-1 text-[13px] font-medium ${error ? "text-red-700" : "text-emerald-700"}`} role={error ? "alert" : "status"}>
+          {error ?? flash}
+        </p>
+      )}
+      <div className="mt-3 grid gap-2">
+        {isStaff && state?.clockedIn && (
+          <Button type="button" variant="outline" disabled={pending} onClick={clockSelf} className="h-11 w-full justify-start rounded-xl border-[#ececf0] bg-zinc-50 text-[14px] font-semibold">
+            <Icon name="clockIn" />
+            {t("clockOut")}
+          </Button>
+        )}
+        <Button type="button" variant="outline" onClick={() => setOther(true)} className="h-11 w-full justify-start rounded-xl border-[#ececf0] bg-zinc-50 text-[14px] font-semibold">
+          <Icon name="user" />
+          {t("someoneElse")}
+        </Button>
+        {canGiveAdvance && (
+          <Button type="button" variant="outline" onClick={() => setAdvance(true)} className="h-11 w-full justify-start rounded-xl border-[#ececf0] bg-zinc-50 text-[14px] font-semibold">
+            <Icon name="wallet" />
+            {t("advance")}
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+
+  const dialogs = (
+    <>
+      <OtherDialog
+        open={other}
+        onClose={(message) => {
+          setOther(false);
+          if (message) setFlash(message);
+        }}
+        summary={summary}
+      />
+      {canGiveAdvance && (
+        <AdvanceDialog
+          open={advance}
+          onClose={(message) => {
+            setAdvance(false);
+            if (message) setFlash(message);
+          }}
+        />
+      )}
+    </>
+  );
+
+  if (render) return <>{render({ banner, staff })}{dialogs}</>;
+
   return (
     <div className="flex flex-wrap items-center gap-2.5 rounded-xl bg-gradient-to-r from-orange-50/80 via-white to-white px-4 py-3 shadow-xs ring-1 ring-orange-100 sm:px-5">
       {isStaff && (
@@ -80,23 +163,7 @@ export function AttendanceBar({ isStaff, canGiveAdvance, timeZone }: { isStaff: 
         </p>
       )}
       {isStaff && flash && <p className="w-full text-[13px] font-medium text-emerald-700">{flash}</p>}
-      <OtherDialog
-        open={other}
-        onClose={(message) => {
-          setOther(false);
-          if (message) setFlash(message);
-        }}
-        summary={summary}
-      />
-      {canGiveAdvance && (
-        <AdvanceDialog
-          open={advance}
-          onClose={(message) => {
-            setAdvance(false);
-            if (message) setFlash(message);
-          }}
-        />
-      )}
+      {dialogs}
     </div>
   );
 }

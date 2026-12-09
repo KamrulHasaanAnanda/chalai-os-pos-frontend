@@ -1,26 +1,23 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { AttendanceBar } from "@/components/attendance-bar";
 import { openOrder } from "@/actions/orders";
 import { Icon, type IconName } from "@/components/icons";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/app/empty-state";
 import { Notice } from "@/components/app/field";
-import { SubmitButton } from "@/components/app/submit-button";
-import { SessionBar } from "@/components/session-bar";
+import { FloorDashboard } from "@/components/floor/floor-dashboard";
 import { FullscreenButton } from "@/components/fullscreen-button";
 import type {
   Floor,
-  FloorReservation,
   FloorTable,
   TableStatus,
   User,
 } from "@/lib/api/types";
 import type { ErrorReader } from "@/lib/error-reader";
-import { formatTaka, formatTime, hasStarted, minutesSince } from "@/lib/format";
+import { formatTaka, formatTime, minutesSince } from "@/lib/format";
 import { orderHref } from "@/lib/paths";
 import { TableSceneView } from "@/components/views/table-scene-view";
 import { TablesBoard } from "@/components/tables/tables-board";
+import { SEGMENTED, segmentItem } from "@/components/tables/segmented";
 import { TablesCardsProvider } from "@/components/tables/tables-cards-context";
 import { TablesToolbarControls } from "@/components/tables/tables-toolbar-controls";
 import { billRoles } from "@/lib/roles";
@@ -30,6 +27,16 @@ import { cn } from "@/lib/utils";
 const MAX_TILES = 240;
 type Show = "all" | "busy" | "free";
 type Layout = "cards" | "3d";
+const STATUSES: TableStatus[] = ["free", "occupied", "needs_approval", "food_ready", "bill_requested"];
+
+/** The stat strip: one card per status, with its icon and dot colour. */
+const STAT_DOT: Record<TableStatus, { dot: string; ring: string; chip: string }> = {
+  free: { dot: "bg-zinc-300", ring: "ring-zinc-200", chip: "bg-zinc-50" },
+  occupied: { dot: "bg-zinc-900", ring: "ring-zinc-900/15", chip: "bg-zinc-100" },
+  needs_approval: { dot: "bg-orange-500", ring: "ring-orange-500/20", chip: "bg-orange-50" },
+  food_ready: { dot: "bg-emerald-600", ring: "ring-emerald-600/20", chip: "bg-emerald-50" },
+  bill_requested: { dot: "bg-blue-600", ring: "ring-blue-600/20", chip: "bg-blue-50" },
+};
 
 /** One look per table state: the card, its status pill and the legend swatch. */
 const TONES: Record<
@@ -68,17 +75,6 @@ const TONES: Record<
   },
 };
 
-/** "Needs attention" pills: each keeps its colour even at zero, so they're found by colour at a glance. */
-const ATTENTION = {
-  needs_approval: { icon: "shieldAlert", tile: "text-red-600", count: "text-orange-600", ring: "ring-orange-400" },
-  food_ready: { icon: "checkCircle", tile: "text-emerald-600", count: "text-emerald-600", ring: "ring-emerald-500" },
-  bill_requested: { icon: "receipt", tile: "bg-blue-50 text-blue-600", count: "text-blue-600", ring: "ring-blue-500" },
-} satisfies Partial<Record<TableStatus, { icon: IconName; tile: string; count: string; ring: string }>>;
-
-/** "All tables →" and "All bookings →" in section heads. */
-const sectionLink =
-  "-my-1 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[14px] font-semibold text-primary hover:bg-orange-50 focus-visible:ring-3 focus-visible:ring-primary/25 focus-visible:outline-none";
-
 /** The floor plan: one tile per table, coloured by status. A free table opens an order, a busy one goes to it. */
 export function FloorView({
   floor,
@@ -93,221 +89,18 @@ export function FloorView({
   error: ErrorReader;
 }) {
   const t = useTranslations("floor");
-  const tRoles = useTranslations("roles");
-  const receipt = billRoles.includes(user.role)
-    ? error.param("receipt")
-    : undefined;
-
-  const all = floor.areas.flatMap((a) => a.tables);
-  const count = (status: TableStatus) =>
-    all.filter((table) => table.status === status).length;
-  const busy = all.filter((table) => table.status !== "free");
-  const openTaka = busy.reduce(
-    (sum, table) => sum + (table.order?.totalTaka ?? 0),
-    0,
-  );
-  const seatsUsed = busy.reduce((sum, table) => sum + table.seats, 0);
-  const seatsAll = all.reduce((sum, table) => sum + table.seats, 0);
-  const reservations = floor.reservations ?? [];
-  const bookedSeats = reservations.reduce((sum, r) => sum + r.partySize, 0);
-  const busyShare = all.length
-    ? Math.round((busy.length / all.length) * 100)
-    : 0;
-  // One decimal under 10% so a big floor doesn't read 0% with a table seated.
-  const seatShare = seatsAll ? (seatsUsed / seatsAll) * 100 : 0;
-  const seatShareText = seatShare > 0 && seatShare < 10 ? seatShare.toFixed(1) : String(Math.round(seatShare));
-
-  const counters: { status: TableStatus; label: string; hint: string }[] = [
-    {
-      status: "needs_approval",
-      label: t("counters.needsApproval"),
-      hint: t("counters.needsApprovalHint"),
-    },
-    {
-      status: "food_ready",
-      label: t("counters.foodReady"),
-      hint: t("counters.foodReadyHint"),
-    },
-    {
-      status: "bill_requested",
-      label: t("counters.billRequested"),
-      hint: t("counters.billRequestedHint"),
-    },
-  ];
+  const receipt = billRoles.includes(user.role) ? error.param("receipt") : undefined;
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-5">
-      {/* Title row like the owner app: icon tile, title and summary; actions on the right. */}
-      <header className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-4">
-          <span
-            aria-hidden
-            className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-b from-orange-500 to-primary text-white shadow-[0_6px_16px_-6px_rgb(201_67_26/0.55)]"
-          >
-            <Icon name="grid" className="size-7" />
-          </span>
-          <div className="min-w-0">
-            <h1 className="text-[24px] leading-tight font-bold tracking-tight sm:text-[28px]">
-              {t("title")}
-            </h1>
-            <p className="mt-0.5 text-[14px] text-muted-foreground">
-              {error.param("welcome") === "1"
-                ? t("welcome", { name: user.name, role: tRoles(user.role) })
-                : t("lead")}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {receipt && (
-            <Button
-              asChild
-              variant="outline"
-              className="h-10 rounded-lg px-4 font-semibold"
-            >
-              <Link href={orderHref(receipt, "receipt")}>
-                <Icon name="printer" />
-                {t("printLast")}
-              </Link>
-            </Button>
-          )}
-          <form action={openOrder}>
-            <SubmitButton className="h-11 rounded-xl bg-primary px-5 text-[14.5px] font-semibold text-primary-foreground shadow-[0_6px_16px_-8px_rgb(201_67_26/0.7)] hover:bg-primary/90">
-              <Icon name="bag" className="size-4" />
-              {t("takeaway")}
-            </SubmitButton>
-          </form>
-        </div>
-      </header>
+    <div className="mx-auto max-w-[1400px] space-y-5">
+      <FloorDashboard
+        floor={floor}
+        user={user}
+        timeZone={timeZone}
+        errorMessage={error.message || undefined}
+        receipt={receipt}
+      />
 
-      <SessionBar userId={user.id} userName={user.name} canRecordExpense={user.role === "owner" || user.role === "manager"} />
-      {timeZone && <AttendanceBar isStaff={user.role !== "owner"} canGiveAdvance={user.role === "owner" || user.role === "manager"} timeZone={timeZone} />}
-
-      {error.message && <Notice>{error.message}</Notice>}
-
-      {/* How full the floor is: four big numbers. */}
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi
-          icon="seat"
-          tone="bg-violet-50 text-violet-600"
-          label={t("stats.busy")}
-          value={`${busy.length}/${all.length}`}
-          note={t("stats.busyHint", { n: busyShare })}
-        >
-          <span className="mt-3.5 block h-1.5 overflow-hidden rounded-full bg-zinc-100">
-            <span
-              className="block h-full rounded-full bg-violet-500"
-              style={{ width: `${Math.max(busyShare, busy.length ? 4 : 0)}%` }}
-            />
-          </span>
-        </Kpi>
-        <Kpi
-          icon="cash"
-          tone="bg-emerald-50 text-emerald-600"
-          label={t("stats.open")}
-          value={formatTaka(openTaka)}
-          note={t("stats.openHint", { n: busy.filter((x) => x.order).length })}
-        />
-        <Kpi
-          icon="users"
-          tone="bg-blue-50 text-blue-600"
-          label={t("stats.seats")}
-          value={`${seatsUsed}/${seatsAll}`}
-          note={t("stats.busyHint", { n: seatShareText })}
-        />
-        <Kpi
-          icon="clock"
-          tone="bg-sky-50 text-sky-600"
-          label={t("stats.booked")}
-          value={String(bookedSeats)}
-          note={t("stats.bookedHint", { n: reservations.length })}
-        />
-      </dl>
-
-      {/* What needs someone now: quiet when nothing is waiting, coloured when something is. */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <span className="mr-2 text-[14px] font-semibold text-zinc-900">
-          {t("attention")}
-        </span>
-        {counters.map(({ status, label }) => {
-          const n = count(status);
-          const look = ATTENTION[status as keyof typeof ATTENTION];
-          const pill = cn(
-            "inline-flex h-10 items-center gap-2.5 rounded-lg border bg-card px-3 text-[13.5px] font-medium text-zinc-700 shadow-xs transition-colors",
-            n > 0 && cn("font-semibold text-zinc-900 ring-2 ring-inset", look.ring),
-          );
-          const body = (
-            <>
-              <span
-                aria-hidden
-                className={cn("flex size-6 items-center justify-center rounded-md", look.tile)}
-              >
-                <Icon name={look.icon} className="size-4" />
-              </span>
-              {label}
-              <span className={cn("ml-1 font-bold tabular-nums", look.count)}>{n}</span>
-            </>
-          );
-          return n > 0 && status !== "food_ready" ? (
-            <Link
-              key={status}
-              href="/incoming"
-              className={cn(pill, "hover:bg-zinc-50")}
-            >
-              {body}
-            </Link>
-          ) : (
-            <span key={status} className={pill}>
-              {body}
-            </span>
-          );
-        })}
-      </div>
-
-      {/* Floor shows only the busy tables; every table is on the Tables tab. */}
-      <section
-        aria-labelledby="busy-title"
-        className="rounded-2xl border bg-card shadow-xs"
-      >
-        <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-1 sm:px-5">
-          <div className="flex items-center gap-3">
-            <span
-              aria-hidden
-              className="flex size-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600"
-            >
-              <Icon name="grid" className="size-5" />
-            </span>
-            <div>
-              <h2 id="busy-title" className="text-[16px] font-bold">
-                {t("busyTitle")}
-              </h2>
-              <p className="text-[12.5px] text-muted-foreground tabular-nums">
-                {t("summary", { busy: busy.length, total: all.length })}
-              </p>
-            </div>
-          </div>
-          <Link href="/tables" className={sectionLink}>
-            {t("allTables")}
-            <Icon name="arrow" className="size-4" />
-          </Link>
-        </header>
-        <div className="p-3 sm:p-4">
-          {busy.length === 0 ? (
-            <p className="text-[13.5px] text-muted-foreground">
-              {t("noneBusy")}
-            </p>
-          ) : (
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] sm:gap-4 xl:grid-cols-4">
-              {busy.slice(0, MAX_TILES).map((table) => (
-                <li key={table.id}>
-                  <BoardCard table={table} back="/floor" wide />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-
-      <Reservations reservations={reservations} />
 
       {(floor.parcels?.length ?? 0) > 0 && (
         <section
@@ -437,6 +230,7 @@ export function TablesSection({
   const query = error.param("q") ?? "";
   const show: Show =
     (["busy", "free"] as const).find((v) => v === error.param("show")) ?? "all";
+  const status = STATUSES.find((v) => v === error.param("status")) ?? null;
   const view: Layout = error.param("view") === "3d" || error.param("view") === "room" ? "3d" : "cards";
   const areaId = floor.areas.length > 1 ? (area?.id ?? null) : null;
   const tables = area?.tables ?? [];
@@ -450,14 +244,17 @@ export function TablesSection({
     ? floor.areas.flatMap((a) => a.tables)
     : tables;
   const busyCount = countTables.filter((table) => table.status !== "free").length;
-  const href = (next: { area?: string; show?: Show; view?: Layout }) => {
+  const href = (next: { area?: string; show?: Show; view?: Layout; status?: TableStatus | null }) => {
     const params = new URLSearchParams();
     const a = next.area ?? areaId;
     if (a) params.set("area", a);
     // A new area starts fresh; a new filter keeps the search.
     if (!next.area && query.trim()) params.set("q", query.trim());
-    const sh = next.show ?? (next.area ? "all" : show);
+    const sh = "status" in next ? "all" : (next.show ?? (next.area ? "all" : show));
     if (sh !== "all") params.set("show", sh);
+    // A stat card sets one status and clears the busy/free filter; a new busy/free filter or area clears the status.
+    const st = "status" in next ? next.status : next.show || next.area ? null : status;
+    if (st) params.set("status", st);
     const layout = next.view ?? view;
     if (layout === "3d") params.set("view", "3d");
     const qs = params.toString();
@@ -465,22 +262,15 @@ export function TablesSection({
   };
   const areaTabHref = (id: string) =>
     multiAreaCards ? `${href({ show, view })}#area-${id}` : href({ area: id });
-  const segment = (active: boolean) =>
-    cn(
-      "flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] font-semibold whitespace-nowrap tabular-nums transition-colors",
-      active
-        ? "bg-white text-zinc-900 shadow-sm ring-1 ring-black/5"
-        : "text-zinc-600 hover:text-zinc-900",
-    );
-
   const inner = (
     <>
       {/* One toolbar: area, search, busy/free, full screen. Stays on top while the cards scroll. */}
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b bg-card px-3 py-3 sm:px-4">
+      <div className="sticky top-14 z-10 in-[:fullscreen]:top-0 space-y-3 border-b border-[#ececf0] bg-white/90 px-[18px] py-3.5 backdrop-blur">
+      <div className="flex flex-wrap items-center gap-2">
         {floor.areas.length > 1 && (
           <nav
             aria-label={t("areas")}
-            className="flex max-w-full gap-1 overflow-x-auto rounded-lg bg-zinc-100 p-1"
+            className={SEGMENTED}
           >
             {floor.areas.map((a) => {
               const active = a.id === area?.id;
@@ -493,7 +283,7 @@ export function TablesSection({
                   href={areaTabHref(a.id)}
                   scroll={multiAreaCards ? true : false}
                   aria-current={active ? "page" : undefined}
-                  className={segment(active)}
+                  className={segmentItem(active)}
                 >
                   {a.name}
                   <span
@@ -511,13 +301,14 @@ export function TablesSection({
         )}
         <form
           action="/tables"
-          className="relative w-full sm:w-52"
+          className="relative w-full flex-1 sm:min-w-52"
           role="search"
         >
           {!multiAreaCards && areaId && (
             <input type="hidden" name="area" value={areaId} />
           )}
           {show !== "all" && <input type="hidden" name="show" value={show} />}
+          {status && <input type="hidden" name="status" value={status} />}
           {view === "3d" && <input type="hidden" name="view" value="3d" />}
           <Icon
             name="search"
@@ -532,12 +323,12 @@ export function TablesSection({
             name="q"
             defaultValue={query}
             placeholder={t("searchPlaceholder")}
-            className="h-10 w-full rounded-lg border border-input bg-white pr-3 pl-9 text-[14px] shadow-xs outline-none focus:border-select focus:ring-3 focus:ring-select/15"
+            className="h-[42px] w-full rounded-xl border border-transparent bg-[#f6f6f8] pr-3 pl-9 text-[14px] outline-none placeholder:text-zinc-500 focus:border-orange-500 focus:bg-white focus:ring-3 focus:ring-orange-500/15"
           />
         </form>
         <nav
           aria-label={t("showLabel")}
-          className="flex gap-1 rounded-lg bg-zinc-100 p-1"
+          className={SEGMENTED}
         >
           {(
             [
@@ -550,18 +341,19 @@ export function TablesSection({
               key={value}
               href={href({ show: value })}
               scroll={false}
-              aria-current={show === value ? "page" : undefined}
-              className={segment(show === value)}
+              aria-current={show === value && !status ? "page" : undefined}
+              className={segmentItem(show === value && !status, true)}
             >
               {text}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
           {view === "cards" ? <TablesToolbarControls /> : null}
           <nav
             aria-label={t("layout.label")}
-            className="flex gap-1 rounded-lg bg-zinc-100 p-1"
+            className={SEGMENTED}
           >
             {(
               [
@@ -574,17 +366,20 @@ export function TablesSection({
                 href={href({ view: value })}
                 scroll={false}
                 aria-current={view === value ? "page" : undefined}
-                className={segment(view === value)}
+                className={segmentItem(view === value)}
               >
                 {text}
               </Link>
             ))}
           </nav>
-          <FullscreenButton targetId="tables-board" />
-        </div>
+          <FullscreenButton
+            targetId="tables-board"
+            className="ml-auto h-10 rounded-xl border-[#0f1115] bg-[#0f1115] text-white shadow-none hover:bg-zinc-800 max-sm:min-h-11"
+          />
+      </div>
       </div>
 
-      <div className="p-3 sm:p-4">
+      <div className="p-[18px]">
         {!area ? (
           <EmptyState
             icon="grid"
@@ -592,12 +387,13 @@ export function TablesSection({
             body={t("noTables")}
           />
         ) : view === "3d" ? (
-          <SceneBoard tables={tables} query={query} show={show} />
+          <SceneBoard tables={tables} query={query} show={show} status={status} />
         ) : boardAreas.length > 0 ? (
           <TablesBoard
             areas={boardAreas}
             query={query}
             show={show}
+            status={status}
             scrollToAreaId={multiAreaCards ? areaId : null}
           />
         ) : null}
@@ -605,18 +401,53 @@ export function TablesSection({
     </>
   );
 
+  const counts = Object.fromEntries(STATUSES.map((st) => [st, countTables.filter((x) => x.status === st).length])) as Record<TableStatus, number>;
+  const seatsFree = countTables.filter((x) => x.status === "free").reduce((n, x) => n + x.seats, 0);
+  const tStatus = useTranslations("tableStatus");
+  const tStats = useTranslations("floor.tableStats");
+
   return (
-    <section
-      id="tables-board"
-      aria-label={t("tablesTitle")}
-      className="overflow-hidden rounded-2xl border bg-card shadow-xs fullscreen:overflow-y-auto fullscreen:rounded-none fullscreen:border-0 fullscreen:bg-background"
-    >
-      {view === "cards" ? (
-        <TablesCardsProvider>{inner}</TablesCardsProvider>
-      ) : (
-        inner
-      )}
-    </section>
+    <div className="space-y-5">
+      <ul aria-label={tStats("label")} className="grid grid-cols-3 gap-3 md:grid-cols-5">
+        {STATUSES.map((st) => {
+          const active = status === st;
+          const dot = STAT_DOT[st];
+          return (
+            <li key={st}>
+              <Link
+                href={href({ status: active ? null : st })}
+                scroll={false}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-full min-h-11 flex-col gap-2 rounded-2xl border bg-white p-3.5 transition-colors hover:border-zinc-300 focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none sm:p-4",
+                  active ? "border-orange-500 ring-2 ring-orange-500/20" : "border-[#ececf0]",
+                )}
+              >
+                <span aria-hidden className={cn("flex size-9 items-center justify-center rounded-xl", dot.chip)}>
+                  <span className={cn("size-3 rounded-full ring-4", dot.dot, dot.ring)} />
+                </span>
+                <span className="text-2xl leading-none font-extrabold tabular-nums">{counts[st]}</span>
+                <span className="text-[11.5px] font-medium text-zinc-600">
+                  {tStatus(st)}
+                  {st === "free" ? <span className="ml-1 text-zinc-500">{tStats("seatsFree", { n: seatsFree })}</span> : null}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <section
+        id="tables-board"
+        aria-label={t("tablesTitle")}
+        className="overflow-clip rounded-2xl border border-[#ececf0] bg-[#f6f6f8] fullscreen:overflow-y-auto fullscreen:rounded-none fullscreen:border-0"
+      >
+        {view === "cards" ? (
+          <TablesCardsProvider>{inner}</TablesCardsProvider>
+        ) : (
+          inner
+        )}
+      </section>
+    </div>
   );
 }
 
@@ -633,17 +464,18 @@ export function TablesView({
   const all = floor.areas.flatMap((a) => a.tables);
   const busy = all.filter((table) => table.status !== "free").length;
   return (
+    <div className="-mx-4 -mt-6 -mb-28 bg-[#f6f6f8] px-4 pt-6 pb-28 sm:-mx-6 sm:px-6 md:-mb-10 md:pb-10 lg:-mx-8 lg:px-8">
     <div className="mx-auto max-w-[1280px] space-y-5">
-      <header className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3.5">
           <span
             aria-hidden
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-primary"
+            className="flex size-[52px] shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#e2531f] to-[#ff7a3d] text-white shadow-[0_8px_20px_-8px_rgba(226,83,31,.6)]"
           >
-            <Icon name="seat" className="size-5" />
+            <Icon name="seat" className="size-6" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-[22px] leading-tight font-bold tracking-tight sm:text-[24px]">
+            <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">
               {tNav("tables")}
             </h1>
             <p className="mt-0.5 text-[14px] text-muted-foreground">
@@ -658,145 +490,10 @@ export function TablesView({
       {error.message && <Notice>{error.message}</Notice>}
       <TablesSection floor={floor} error={error} />
     </div>
-  );
-}
-
-function Kpi({
-  icon,
-  tone,
-  label,
-  value,
-  note,
-  children,
-}: {
-  icon: IconName;
-  tone: string;
-  label: string;
-  value: string;
-  note?: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className="min-w-0 rounded-2xl border bg-card p-4 shadow-xs sm:p-5">
-      <div className="flex items-start gap-2.5 sm:gap-3.5">
-        <span
-          aria-hidden
-          className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-11",
-            tone,
-          )}
-        >
-          <Icon name={icon} className="size-[18px] sm:size-[22px]" />
-        </span>
-        <div className="min-w-0">
-          <dt className="text-[13px] leading-snug font-medium text-zinc-600 sm:text-[13.5px]">
-            {label}
-          </dt>
-          <dd className="truncate text-[22px] leading-tight font-bold tracking-tight tabular-nums sm:text-[28px]">
-            {value}
-          </dd>
-        </div>
-      </div>
-      {children}
-      {note && (
-        <p className="mt-2.5 truncate text-[13px] text-muted-foreground">
-          {note}
-        </p>
-      )}
     </div>
   );
 }
 
-/** Today's bookings in time order: who, how many, which table. A booking with no table is waiting for one. */
-function Reservations({ reservations }: { reservations: FloorReservation[] }) {
-  const t = useTranslations("floor.reservations");
-  return (
-    <section
-      aria-labelledby="reservations-title"
-      className="overflow-hidden rounded-2xl border bg-card shadow-xs"
-    >
-      <header className="flex items-center gap-3 px-4 pt-4 pb-2 sm:px-5">
-        <span
-          aria-hidden
-          className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600"
-        >
-          <Icon name="calendarDays" className="size-5" />
-        </span>
-        <h2
-          id="reservations-title"
-          className="flex-1 text-[16px] font-bold"
-        >
-          {t("title")}
-        </h2>
-        {reservations.length > 0 && (
-          <span className="rounded-full bg-cyan-100 px-2 py-0.5 text-[12px] font-semibold text-cyan-800 tabular-nums">
-            {reservations.length}
-          </span>
-        )}
-        <Link href="/reservations" className={sectionLink}>
-          {t("all")}
-          <Icon name="arrow" className="size-4" />
-        </Link>
-      </header>
-      {reservations.length === 0 ? (
-        <p className="px-4 pt-1 pb-4 text-[14px] text-muted-foreground sm:px-5">
-          {t("empty")}{" "}
-          {t.rich("emptyHint", {
-            link: (chunks) => (
-              <Link href="/reservations" className="font-semibold text-primary underline-offset-2 hover:underline">
-                {chunks}
-              </Link>
-            ),
-          })}
-        </p>
-      ) : (
-        <ul className="grid divide-y border-t sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3 [&>li]:sm:border-b [&>li]:sm:border-r">
-          {reservations.map((r) => {
-            const started = hasStarted(r.at);
-            return (
-              <li
-                key={r.id}
-                className={cn(
-                  "flex items-center gap-3 px-4 py-3",
-                  started && "bg-cyan-50/70",
-                )}
-              >
-                <span className="w-16 shrink-0">
-                  <span className="block text-[14.5px] font-bold tabular-nums">
-                    {formatTime(r.at, "Asia/Dhaka")}
-                  </span>
-                  {started && (
-                    <span className="text-[11.5px] font-semibold text-cyan-700">
-                      {t("now")}
-                    </span>
-                  )}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-semibold">
-                    {r.name}
-                  </span>
-                  <span className="flex items-center gap-1 text-[12.5px] text-muted-foreground">
-                    <Icon name="users" aria-hidden className="size-3.5" />
-                    {t("people", { n: r.partySize })}
-                  </span>
-                </span>
-                {r.tableLabel ? (
-                  <span className="shrink-0 rounded-lg bg-primary px-2.5 py-1 text-[13px] font-bold text-primary-foreground">
-                    {r.tableLabel}
-                  </span>
-                ) : (
-                  <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-semibold text-amber-800 ring-1 ring-amber-200">
-                    {t("noTable")}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
-  );
-}
 
 function Legend() {
   const t = useTranslations("floor");
@@ -811,13 +508,13 @@ function Legend() {
   return (
     <ul
       aria-label={t("legend")}
-      className="flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] font-medium text-zinc-600"
+      className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-full border border-[#ececf0] bg-white px-3.5 py-2 text-[12.5px] font-medium text-zinc-600"
     >
       {order.map((status) => (
         <li key={status} className="flex items-center gap-1.5">
           <span
             aria-hidden
-            className={cn("size-3 rounded-[4px]", TONES[status].swatch)}
+            className={cn("size-2.5 rounded-full", TONES[status].swatch)}
           />
           {tStatus(status)}
         </li>
@@ -827,12 +524,13 @@ function Legend() {
 }
 
 /** Tables that match the search and the busy/free filter, in table-number order. */
-function matchingTables(tables: FloorTable[], query: string, show: Show) {
+function matchingTables(tables: FloorTable[], query: string, show: Show, status: TableStatus | null = null) {
   const q = query.trim().toLowerCase();
   return tables
     .filter(
       (table) =>
         (!q || table.label.toLowerCase().includes(q)) &&
+        (!status || table.status === status) &&
         (show === "all" ||
           (show === "busy"
             ? table.status !== "free"
@@ -885,13 +583,15 @@ function SceneBoard({
   tables,
   query,
   show,
+  status,
 }: {
   tables: FloorTable[];
   query: string;
   show: Show;
+  status: TableStatus | null;
 }) {
   const t = useTranslations("floor");
-  const matches = matchingTables(tables, query, show);
+  const matches = matchingTables(tables, query, show, status);
   const shown = matches.slice(0, MAX_TILES);
   if (shown.length === 0)
     return (
