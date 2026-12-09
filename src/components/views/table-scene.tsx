@@ -163,7 +163,7 @@ function qrTexture() {
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, 0, 128, 28);
     ctx.fillStyle = "#f59e0b";
-    ctx.font = "bold 14px sans-serif";
+    ctx.font = "bold 14px Poppins, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("SCAN QR", 64, 19);
     ctx.fillStyle = "#0f172a";
@@ -191,11 +191,11 @@ function badgeTexture(label: string, status: string, color: string, vip: boolean
     ctx.fillStyle = color;
     ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 28px sans-serif";
+    ctx.font = "bold 28px Poppins, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(`${label}${vip ? " ★" : ""}`.slice(0, 12), 68, 52);
     ctx.fillStyle = color;
-    ctx.font = "600 20px sans-serif";
+    ctx.font = "600 20px Poppins, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(status.slice(0, 16), 128, 86);
   }, 256, 112);
@@ -387,11 +387,11 @@ function Restaurant({
         ctx.fillStyle = "#f59e0b";
         ctx.fillRect(0, 108, 512, 8);
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 48px sans-serif";
+        ctx.font = "bold 48px Poppins, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("কিচেন", 256, 58);
         ctx.fillStyle = "#f59e0b";
-        ctx.font = "600 18px sans-serif";
+        ctx.font = "600 18px Poppins, sans-serif";
         ctx.fillText("LIVE OPEN PASS", 256, 92);
       }, 512, 128),
     [],
@@ -402,10 +402,10 @@ function Restaurant({
         ctx.fillStyle = "#1e293b";
         ctx.fillRect(0, 0, 256, 128);
         ctx.fillStyle = "#10b981";
-        ctx.font = "bold 42px sans-serif";
+        ctx.font = "bold 42px Poppins, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("স্বাগতম", 128, 58);
-        ctx.font = "600 16px sans-serif";
+        ctx.font = "600 16px Poppins, sans-serif";
         ctx.fillText("ENTRANCE", 128, 88);
       }, 256, 128),
     [],
