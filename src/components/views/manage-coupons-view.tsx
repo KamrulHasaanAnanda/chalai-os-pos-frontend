@@ -21,6 +21,7 @@ export function ManageCouponsView({ coupons }: { coupons: ManageCoupon[] }) {
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [percent, setPercent] = useState("10");
+  const [confirmId, setConfirmId] = useState<string | null>(null);
 
   function refresh() {
     router.refresh();
@@ -50,7 +51,7 @@ export function ManageCouponsView({ coupons }: { coupons: ManageCoupon[] }) {
   }
 
   return (
-    <div className="mx-auto max-w-[640px]">
+    <div className="mx-auto max-w-[960px]">
       <header className="mb-5 border-b border-zinc-200 pb-4">
         <h1 className="text-[22px] font-semibold tracking-tight text-zinc-900">
           {t("title")}
@@ -59,7 +60,7 @@ export function ManageCouponsView({ coupons }: { coupons: ManageCoupon[] }) {
       </header>
 
       <form
-        className="mb-6 border-b border-zinc-200 pb-5"
+        className="mb-3.5 border-b border-zinc-200 pb-5"
         onSubmit={(ev) => {
           ev.preventDefault();
           add();
@@ -113,63 +114,82 @@ export function ManageCouponsView({ coupons }: { coupons: ManageCoupon[] }) {
           className="border border-dashed border-zinc-300 bg-transparent py-14"
         />
       ) : (
-        <ul className="divide-y divide-zinc-200 border-y border-zinc-200">
-          {coupons.map((c) => (
-            <li
-              key={c.id}
-              className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="font-mono text-[15px] font-semibold tracking-wide text-zinc-900">
-                  {c.code}
-                </p>
-                <p className="mt-0.5 text-[13px] text-zinc-500">
-                  {c.kind === "percent"
-                    ? t("percentOff", { n: String(c.percent ?? 0) })
-                    : t("amountOff", {
-                        amount: formatTaka(c.amountTaka ?? 0),
-                      })}
-                  <span className="text-zinc-300"> · </span>
-                  {t("uses", { n: String(c.uses) })}
-                </p>
-              </div>
-              <span
+        <ul className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
+          {coupons.map((c) => {
+            const armed = confirmId === c.id;
+            return (
+              <li
+                key={c.id}
                 className={cn(
-                  "text-[12.5px] font-medium",
-                  c.active ? "text-emerald-700" : "text-zinc-400",
+                  "group relative overflow-hidden rounded-2xl border border-[#ececef] p-4 shadow-xs transition-[transform,box-shadow] duration-150",
+                  "hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-16px_rgba(16,16,20,.25)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+                  c.active ? "bg-white" : "bg-[#fbfbfb]",
                 )}
               >
-                {c.active ? t("on") : t("off")}
-              </span>
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() =>
-                  start(async () => {
-                    await updateCouponAction(c.id, { active: !c.active });
-                    refresh();
-                  })
-                }
-                className="h-8 rounded-md px-2.5 text-[13px] font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50"
-              >
-                {c.active ? t("turnOff") : t("turnOn")}
-              </button>
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() =>
-                  start(async () => {
-                    await removeCouponAction(c.id);
-                    refresh();
-                  })
-                }
-                className="flex size-8 items-center justify-center rounded-md text-zinc-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                aria-label={t("remove")}
-              >
-                <Icon name="x" className="size-4" />
-              </button>
-            </li>
-          ))}
+                <span aria-hidden className={cn("absolute inset-x-0 top-0 h-[3px]", c.active ? "bg-[#e2531f]" : "bg-zinc-200")} />
+                <div className="flex items-baseline gap-1.5 pr-14">
+                  <span className={cn("text-[32px] leading-none font-extrabold tracking-[-.03em] tabular-nums", c.active ? "text-zinc-900" : "text-zinc-400")}>
+                    {c.kind === "percent" ? `${c.percent ?? 0}%` : formatTaka(c.amountTaka ?? 0)}
+                  </span>
+                  <span className={cn("text-[12px] font-semibold tracking-[.12em] uppercase", c.active ? "text-[#e2531f]" : "text-zinc-400")}>
+                    {t("offWord")}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={c.active}
+                  aria-label={t("toggle", { code: c.code })}
+                  title={c.active ? t("turnOff") : t("turnOn")}
+                  disabled={pending}
+                  onClick={() =>
+                    start(async () => {
+                      await updateCouponAction(c.id, { active: !c.active });
+                      refresh();
+                    })
+                  }
+                  className={cn(
+                    "absolute top-4 right-4 block h-6 w-[42px] rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50",
+                    c.active ? "bg-[#e2531f]" : "bg-zinc-200 hover:bg-zinc-300",
+                  )}
+                >
+                  <span aria-hidden className={cn("absolute top-[3px] left-[3px] size-[18px] rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none", c.active && "translate-x-[18px]")} />
+                </button>
+                <p className="mt-2.5 inline-block rounded-lg border border-dashed border-[#d9d9de] bg-[#f6f6f8] px-2.5 py-1 font-mono text-[14px] font-semibold tracking-[.1em] text-zinc-900">
+                  {c.code}
+                </p>
+                <div className="mt-3 flex items-end justify-between gap-2">
+                  <p className="text-[12.5px] text-zinc-500">{t("uses", { n: c.uses })}</p>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    aria-label={armed ? t("confirmRemove") : t("remove")}
+                    title={armed ? t("confirmRemove") : t("remove")}
+                    onClick={() => {
+                      if (!armed) {
+                        setConfirmId(c.id);
+                        setTimeout(() => setConfirmId((cur) => (cur === c.id ? null : cur)), 4000);
+                        return;
+                      }
+                      setConfirmId(null);
+                      start(async () => {
+                        await removeCouponAction(c.id);
+                        refresh();
+                      });
+                    }}
+                    onBlur={() => setConfirmId((cur) => (cur === c.id ? null : cur))}
+                    className={cn(
+                      "flex size-[30px] shrink-0 items-center justify-center rounded-lg transition-[opacity,background-color,color] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none disabled:opacity-50",
+                      "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100",
+                      armed ? "bg-red-600 text-white opacity-100" : "text-zinc-400 hover:bg-red-50 hover:text-red-600",
+                    )}
+                  >
+                    <Icon name={armed ? "check" : "trash"} className="size-4" />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

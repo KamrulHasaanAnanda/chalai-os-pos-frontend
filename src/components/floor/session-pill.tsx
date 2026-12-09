@@ -5,7 +5,7 @@ import { clockTime, type WorkSession } from "@/lib/work-session";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
-/** Dark live-session chip, or the existing start form when the shift has not begun. */
+/** Light live-session chip, or the existing start form when the shift has not begun. */
 export function SessionPill({
   session,
   duration,
@@ -68,14 +68,14 @@ export function SessionPill({
     );
   }
   return (
-    <div className="flex max-w-full items-center gap-3 rounded-2xl bg-[#0f1115] px-3.5 py-2.5 text-white">
+    <div className="flex max-w-full items-center gap-3 rounded-2xl border border-[#ececf0] bg-white px-3.5 py-2.5 text-zinc-900">
       <span className="relative flex size-2.5 shrink-0">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-        <span className="relative inline-flex size-2.5 rounded-full bg-emerald-400" />
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-70" />
+        <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-[13.5px] font-bold">{t("liveSince", { time: clockTime(session.startedAt) })}</span>
-        <span className="block truncate text-[12px] text-white/70">
+        <span className="block truncate text-[13.5px] font-bold text-zinc-900">{t("liveSince", { time: clockTime(session.startedAt) })}</span>
+        <span className="block truncate text-[12px] text-zinc-500">
           {t("openDetail", { duration: duration(minutes), name: session.by })}
         </span>
       </span>
@@ -83,8 +83,8 @@ export function SessionPill({
         type="button"
         onClick={onEnd}
         className={cn(
-          "h-11 shrink-0 rounded-xl bg-red-500/15 px-3 text-[13px] font-semibold text-red-200",
-          "hover:bg-red-500/25 focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:outline-none",
+          "h-11 shrink-0 rounded-xl bg-red-50 px-3 text-[13px] font-semibold text-red-600",
+          "hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:outline-none",
         )}
       >
         {t("endShort")}

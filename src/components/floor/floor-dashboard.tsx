@@ -4,21 +4,18 @@ import { openOrder } from "@/actions/orders";
 import { AttendanceBar } from "@/components/attendance-bar";
 import { Notice } from "@/components/app/field";
 import { ActionTile } from "@/components/floor/action-tile";
-import { AttentionList } from "@/components/floor/attention-list";
-import { FloorMap, type FloorFilter } from "@/components/floor/floor-map";
+import { LiveBoard } from "@/components/floor/live-board";
 import { KpiRing } from "@/components/floor/kpi-ring";
 import { LiveClock, useTodayLabel } from "@/components/floor/live-clock";
 import { SessionPill } from "@/components/floor/session-pill";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useSessionControls } from "@/components/session-bar";
-import type { Floor, FloorReservation, User } from "@/lib/api/types";
-import { formatTaka, formatTime, hasStarted } from "@/lib/format";
+import type { Floor, User } from "@/lib/api/types";
+import { formatTaka } from "@/lib/format";
 import { orderHref } from "@/lib/paths";
-import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState } from "react";
 
 /** The Floor screen: same floor payload, session and attendance actions, new layout. */
 export function FloorDashboard({
@@ -39,12 +36,10 @@ export function FloorDashboard({
   const tRoles = useTranslations("roles");
   const zone = timeZone ?? "Asia/Dhaka";
   const today = useTodayLabel(zone);
-  const [filter, setFilter] = useState<FloorFilter>("all");
   const session = useSessionControls(user.id, user.role === "owner" || user.role === "manager");
   const live = session.session && session.session !== "pending" ? session.session : null;
 
   const all = floor.areas.flatMap((area) => area.tables);
-  const count = (status: string) => all.filter((table) => table.status === status).length;
   const busy = all.filter((table) => table.status !== "free");
   const openOrders = busy.filter((table) => table.order);
   const openBills = openOrders.length + (floor.parcels?.length ?? 0) + (floor.pickups?.length ?? 0);
@@ -149,140 +144,16 @@ export function FloorDashboard({
         <KpiRing label={t("stats.booked")} value={String(bookedSeats)} center={String(reservations.length)} percent={bookShare} color="#7c3aed" />
       </div>
 
-      <div className="flex flex-col gap-4 min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,1fr)_340px] min-[1100px]:items-start">
-        <div className="order-2 min-[1100px]:order-1">
-          <FloorMap areas={floor.areas} filter={filter} onFilter={setFilter} />
-        </div>
-        <div className="order-1 flex flex-col gap-3 min-[1100px]:order-2">
-          {timeZone ? (
-            <AttendanceBar
-              isStaff={user.role !== "owner"}
-              canGiveAdvance={user.role === "owner" || user.role === "manager"}
-              timeZone={timeZone}
-              render={({ banner, staff }) => (
-                <>
-                  {banner}
-                  <AttentionList
-                    title={t("attention")}
-                    onPick={(key) => {
-                      if (key === "food_ready" || key === "bill_requested") {
-                        setFilter(key);
-                        document.getElementById("floor-map")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                      }
-                    }}
-                    items={[
-                      {
-                        key: "needs_approval",
-                        label: t("counters.needsApproval"),
-                        count: count("needs_approval"),
-                        icon: "shieldAlert",
-                        href: "/incoming",
-                        chip: "bg-red-50 text-red-600",
-                      },
-                      {
-                        key: "food_ready",
-                        label: t("counters.foodReady"),
-                        count: count("food_ready"),
-                        icon: "checkCircle",
-                        chip: "bg-emerald-50 text-emerald-700",
-                      },
-                      {
-                        key: "bill_requested",
-                        label: t("counters.billRequested"),
-                        count: count("bill_requested"),
-                        icon: "receipt",
-                        chip: "bg-blue-50 text-blue-700",
-                      },
-                    ]}
-                  />
-                  <Reservations reservations={reservations} />
-                  {staff}
-                </>
-              )}
-            />
-          ) : (
-            <>
-              <AttentionList
-                title={t("attention")}
-                onPick={(key) => {
-                  if (key === "food_ready" || key === "bill_requested") setFilter(key);
-                }}
-                items={[
-                  {
-                    key: "needs_approval",
-                    label: t("counters.needsApproval"),
-                    count: count("needs_approval"),
-                    icon: "shieldAlert",
-                    href: "/incoming",
-                    chip: "bg-red-50 text-red-600",
-                  },
-                  {
-                    key: "food_ready",
-                    label: t("counters.foodReady"),
-                    count: count("food_ready"),
-                    icon: "checkCircle",
-                    chip: "bg-emerald-50 text-emerald-700",
-                  },
-                  {
-                    key: "bill_requested",
-                    label: t("counters.billRequested"),
-                    count: count("bill_requested"),
-                    icon: "receipt",
-                    chip: "bg-blue-50 text-blue-700",
-                  },
-                ]}
-              />
-              <Reservations reservations={reservations} />
-            </>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
+      {timeZone ? (
+        <AttendanceBar
+          isStaff={user.role !== "owner"}
+          canGiveAdvance={user.role === "owner" || user.role === "manager"}
+          timeZone={timeZone}
+          render={({ banner }) => <>{banner}</>}
+        />
+      ) : null}
 
-function Reservations({ reservations }: { reservations: FloorReservation[] }) {
-  const t = useTranslations("floor.reservations");
-  return (
-    <section aria-labelledby="reservations-title" className="rounded-2xl border border-[#ececf0] bg-white p-4">
-      <header className="mb-3 flex items-center gap-2">
-        <h2 id="reservations-title" className="flex-1 text-[15px] font-extrabold tracking-tight text-zinc-950">
-          {t("title")}
-        </h2>
-        <Link
-          href="/reservations"
-          className="inline-flex h-11 items-center gap-1 rounded-lg px-2 text-[13.5px] font-semibold text-[#e2531f] focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none"
-        >
-          {t("allShort")}
-          <Icon name="arrow" className="size-4" />
-        </Link>
-      </header>
-      {reservations.length === 0 ? (
-        <div className="flex flex-col items-center px-3 py-6 text-center">
-          <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-zinc-100 text-zinc-500">
-            <Icon name="calendarDays" className="size-5" />
-          </span>
-          <p className="mt-2 text-[13.5px] text-zinc-500">{t("empty")}</p>
-        </div>
-      ) : (
-        <ol className="space-y-2">
-          {reservations.map((row) => {
-            const started = hasStarted(row.at);
-            return (
-              <li key={row.id} className={cn("flex min-h-11 items-center gap-2.5 rounded-xl px-1", started && "bg-cyan-50")}>
-                <span className="w-16 shrink-0 text-[13px] font-bold text-zinc-900 tabular-nums">{formatTime(row.at, "Asia/Dhaka")}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13.5px] font-semibold text-zinc-900">{row.name}</span>
-                  <span className="text-[12px] text-zinc-500">{t("people", { n: row.partySize })}</span>
-                </span>
-                <span className={cn("shrink-0 rounded-lg px-2 py-1 text-[12px] font-bold", row.tableLabel ? "bg-zinc-950 text-white" : "bg-amber-50 text-amber-800")}>
-                  {row.tableLabel ?? t("noTable")}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-    </section>
+      <LiveBoard floor={floor} />
+    </div>
   );
 }

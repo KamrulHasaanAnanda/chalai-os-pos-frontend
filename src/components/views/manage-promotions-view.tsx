@@ -12,6 +12,27 @@ import type { Bilingual, DishFeedback, MenuCategory, Promotion, PromotionInput, 
 import { formatTaka } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+type PromoStatus = "running" | "scheduled" | "ended" | "paused";
+
+/** Today in the restaurant's time zone, as YYYY-MM-DD (the same shape the promotion dates use). */
+const todayDhaka = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+
+function statusOf(p: Promotion, today: string): PromoStatus {
+  if (p.endsOn && today > p.endsOn) return "ended";
+  if (!p.active) return "paused";
+  if (p.startsOn && today < p.startsOn) return "scheduled";
+  return "running";
+}
+
+const STATUS_STYLE: Record<PromoStatus, { chip: string; dot: string; bar: string }> = {
+  running: { chip: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-500", bar: "bg-[#e2531f]" },
+  scheduled: { chip: "bg-blue-50 text-blue-700", dot: "bg-blue-500", bar: "bg-[#93c5fd]" },
+  ended: { chip: "bg-red-50 text-red-700", dot: "bg-red-500", bar: "bg-[#fca5a5]" },
+  paused: { chip: "bg-zinc-100 text-zinc-500", dot: "bg-zinc-400", bar: "bg-zinc-200" },
+};
+
+const CHIP = "inline-flex h-[26px] items-center gap-1.5 rounded-lg bg-[#f6f6f8] px-2 text-[12px] text-zinc-600 [&_svg]:size-[13px]";
+
 const KINDS: PromotionKind[] = ["dish", "package", "offer", "trial"];
 
 type Form = {
@@ -73,6 +94,7 @@ export function ManagePromotionsView({
   const [form, setForm] = useState<Form>(blank());
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const today = todayDhaka();
 
   // The guest's language first; the other when only that one was written.
   const pick = (text: Bilingual) => (locale === "bn" ? text.bn || text.en : text.en || text.bn);
@@ -189,7 +211,11 @@ export function ManagePromotionsView({
   }
 
   function remove(id: string) {
-    if (confirmDelete !== id) return setConfirmDelete(id);
+    if (confirmDelete !== id) {
+      setConfirmDelete(id);
+      setTimeout(() => setConfirmDelete((cur) => (cur === id ? null : cur)), 4000);
+      return;
+    }
     start(async () => {
       const result = await removePromotionAction(id);
       setConfirmDelete(null);
@@ -197,13 +223,11 @@ export function ManagePromotionsView({
     });
   }
 
-  const schedule = (p: Promotion) => {
-    const parts: string[] = [];
-    if (p.startsOn || p.endsOn) parts.push(`${p.startsOn ?? "…"} – ${p.endsOn ?? "…"}`);
-    if (p.fromTime && p.toTime) parts.push(`${p.fromTime}–${p.toTime}`);
-    return parts.length ? parts.join(" · ") : t("always");
-  };
-  const where = (p: Promotion) => [p.showOnMenu ? t("whereMenu") : null, p.showOnSite && p.kind !== "trial" ? t("whereSite") : null].filter(Boolean).join(" · ");
+  // "30 Nov – 2 Dec"; an open end shows as "…".
+  const shortDate = (iso: string) =>
+    new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const dateRange = (p: Promotion) => (p.startsOn || p.endsOn ? `${p.startsOn ? shortDate(p.startsOn) : "…"} – ${p.endsOn ? shortDate(p.endsOn) : "…"}` : null);
+  const timeRange = (p: Promotion) => (p.fromTime && p.toTime ? `${p.fromTime}–${p.toTime}` : null);
   const detail = (p: Promotion) => {
     const d = dish(p.itemId);
     if (p.kind === "dish") return `${d?.name ?? "—"} · ${p.priceTaka === null ? "" : formatTaka(p.priceTaka)}${d ? ` (${t("was", { price: formatTaka(d.price) })})` : ""}`;
@@ -222,17 +246,18 @@ export function ManagePromotionsView({
   const formOpen = editing !== null;
 
   return (
-    <div className="mx-auto max-w-[760px]">
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-zinc-200 pb-4">
+    <div className="-mx-4 -mt-6 -mb-28 bg-[#f7f7f8] px-4 pt-6 pb-28 sm:-mx-6 sm:px-6 md:-mb-10 md:pb-10 lg:-mx-8 lg:px-8">
+    <div className="mx-auto max-w-[1100px]">
+      <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight text-zinc-900">{t("title")}</h1>
-          <p className="mt-1 text-[13.5px] text-zinc-500">{t("lead")}</p>
+          <h1 className="text-[26px] leading-tight font-bold tracking-tight text-zinc-900">{t("title")}</h1>
+          <p className="mt-1 max-w-[560px] text-[13.5px] text-zinc-500">{t("lead")}</p>
         </div>
         {tab === "list" && !formOpen ? (
           <button
             type="button"
             onClick={openNew}
-            className="inline-flex h-10 items-center gap-1.5 rounded-md bg-zinc-900 px-4 text-[13.5px] font-medium text-white hover:bg-zinc-800"
+            className="inline-flex h-[42px] items-center gap-1.5 rounded-[10px] bg-[#e2531f] px-4 text-[13.5px] font-semibold text-white hover:bg-[#cf4a1a] focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none"
           >
             <Icon name="plus" className="size-3.5" />
             {t("add")}
@@ -240,15 +265,15 @@ export function ManagePromotionsView({
         ) : null}
       </header>
 
-      <nav className="mb-5 flex gap-6 border-b border-zinc-200" aria-label={t("title")}>
+      <nav className="mb-5 inline-flex rounded-[11px] bg-[#ececef] p-[3px]" aria-label={t("title")}>
         {(["list", "feedback"] as const).map((k) => (
           <Link
             key={k}
             href={k === "list" ? "/manage/promotions" : "/manage/promotions?tab=feedback"}
             aria-current={tab === k ? "page" : undefined}
             className={cn(
-              "-mb-px border-b-2 pb-2.5 text-[14px] font-medium",
-              tab === k ? "border-zinc-900 text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-800",
+              "flex h-[34px] items-center rounded-lg px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none max-sm:min-h-11",
+              tab === k ? "bg-white text-zinc-900 shadow-xs" : "text-zinc-600 hover:text-zinc-900",
             )}
           >
             {k === "list" ? t("tabList") : t("tabFeedback", { count: feedback.reduce((n, f) => n + f.count, 0) })}
@@ -489,56 +514,114 @@ export function ManagePromotionsView({
           {promotions.length === 0 && !formOpen ? (
             <EmptyState icon="megaphone" title={t("empty")} body={t("emptyBody")} className="border border-dashed border-zinc-300 bg-transparent py-14" />
           ) : (
-            <ul className="divide-y divide-zinc-200 border-y border-zinc-200">
-              {promotions.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11.5px] font-semibold text-zinc-600">{kindLabel(p.kind)}</span>
-                      <span className="text-[15px] font-semibold text-zinc-900">{pick(p.title)}</span>
-                    </p>
-                    <p className="mt-0.5 truncate text-[13px] text-zinc-600">{detail(p)}</p>
-                    <p className="mt-0.5 text-[12.5px] text-zinc-400">
-                      {schedule(p)} · {where(p)}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={p.active}
-                    aria-label={t("activeLabel", { title: pick(p.title) })}
-                    onClick={() => toggle(p)}
-                    disabled={pending}
-                    className={cn("relative h-6 w-10 shrink-0 rounded-full transition-colors", p.active ? "bg-emerald-600" : "bg-zinc-300")}
-                  >
-                    <span className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform", p.active ? "translate-x-[18px]" : "translate-x-0.5")} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openEdit(p)}
-                    aria-label={t("edit")}
-                    className="flex size-10 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
-                  >
-                    <Icon name="pencil" className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => remove(p.id)}
-                    disabled={pending}
-                    aria-label={confirmDelete === p.id ? undefined : t("delete")}
+            <ul className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }}>
+              {promotions.map((p) => {
+                const st = statusOf(p, today);
+                const style = STATUS_STYLE[st];
+                const live = st === "running";
+                const armed = confirmDelete === p.id;
+                const dates = dateRange(p);
+                const times = timeRange(p);
+                return (
+                  <li
+                    key={p.id}
                     className={cn(
-                      "h-10 rounded-md px-2.5 text-[13px] font-medium",
-                      confirmDelete === p.id ? "bg-red-600 text-white" : "text-zinc-500 hover:bg-zinc-100 hover:text-red-600",
+                      "group relative flex flex-col overflow-hidden rounded-2xl border border-[#ececef] p-[18px] shadow-xs transition-[transform,box-shadow] duration-150",
+                      "hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-16px_rgba(16,16,20,.25)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+                      live ? "bg-white" : "bg-[#fbfbfb]",
                     )}
                   >
-                    {confirmDelete === p.id ? t("confirmDelete") : <Icon name="trash" className="size-4" />}
-                  </button>
-                </li>
-              ))}
+                    <span aria-hidden className={cn("absolute inset-x-0 top-0 h-[3px]", style.bar)} />
+                    <span className="inline-flex w-fit rounded-full bg-[#fff1ea] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-orange-700 uppercase">
+                      {kindLabel(p.kind)}
+                    </span>
+                    <h2 className={cn("mt-2.5 pr-14 text-[18px] leading-snug font-bold tracking-tight", live ? "text-zinc-900" : "text-zinc-500")}>{pick(p.title)}</h2>
+                    <p className="mt-1 line-clamp-2 text-[13px] text-zinc-500">{detail(p)}</p>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={p.active}
+                      aria-label={t("activeLabel", { title: pick(p.title) })}
+                      onClick={() => toggle(p)}
+                      disabled={pending}
+                      className={cn(
+                        "absolute top-[18px] right-[18px] block h-6 w-[42px] rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50",
+                        p.active ? "bg-[#e2531f]" : "bg-zinc-200 hover:bg-zinc-300",
+                      )}
+                    >
+                      <span aria-hidden className={cn("absolute top-[3px] left-[3px] size-[18px] rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none", p.active && "translate-x-[18px]")} />
+                    </button>
+
+                    <div className="mt-auto flex items-end gap-2">
+                      <div className="mt-3.5 flex min-w-0 flex-1 flex-wrap gap-1.5 border-t border-[#f3f3f5] pt-3.5">
+                        <span className={cn(CHIP, style.chip)}>
+                          <span aria-hidden className={cn("size-1.5 rounded-full", style.dot)} />
+                          {t(`status_${st}`)}
+                        </span>
+                        {dates && (
+                          <span className={CHIP}>
+                            <Icon name="calendar" />
+                            {dates}
+                          </span>
+                        )}
+                        {times && (
+                          <span className={CHIP}>
+                            <Icon name="clock" />
+                            {times}
+                          </span>
+                        )}
+                        {p.showOnMenu && (
+                          <span className={CHIP}>
+                            <Icon name="book" />
+                            {t("whereMenu")}
+                          </span>
+                        )}
+                        {p.showOnSite && p.kind !== "trial" && (
+                          <span className={CHIP}>
+                            <Icon name="store" />
+                            {t("whereSite")}
+                          </span>
+                        )}
+                      </div>
+                      <div
+                        className={cn(
+                          "flex shrink-0 gap-1 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100",
+                          armed ? "opacity-100" : "opacity-0",
+                        )}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => openEdit(p)}
+                          aria-label={t("edit")}
+                          title={t("edit")}
+                          className="flex size-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none"
+                        >
+                          <Icon name="pencil" className="size-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => remove(p.id)}
+                          onBlur={() => setConfirmDelete((cur) => (cur === p.id ? null : cur))}
+                          disabled={pending}
+                          aria-label={armed ? t("confirmDelete") : t("delete")}
+                          title={armed ? t("confirmDelete") : t("delete")}
+                          className={cn(
+                            "flex size-8 items-center justify-center rounded-lg focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none disabled:opacity-50",
+                            armed ? "bg-red-600 text-white" : "text-zinc-500 hover:bg-red-50 hover:text-red-600",
+                          )}
+                        >
+                          <Icon name={armed ? "check" : "trash"} className="size-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </>
       )}
+    </div>
     </div>
   );
 }

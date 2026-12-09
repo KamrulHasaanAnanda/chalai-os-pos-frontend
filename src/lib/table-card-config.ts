@@ -10,7 +10,7 @@ export const TABLE_STATUS_STRIP: Record<
   string
 > = {
   free: "bg-zinc-300",
-  occupied: "bg-zinc-900",
+  occupied: "bg-[#e2531f]",
   needs_approval: "bg-orange-500",
   food_ready: "bg-emerald-600",
   bill_requested: "bg-blue-600",

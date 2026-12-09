@@ -84,9 +84,10 @@ export function MenuPicker() {
   };
 
   return (
-    <section aria-label={t("title")} className="md:grid md:h-full md:min-h-0 md:grid-cols-[156px_minmax(0,1fr)] md:gap-4">
+    <section aria-label={t("title")} className="md:grid md:h-full md:min-h-0 md:grid-cols-[184px_minmax(0,1fr)] md:gap-4">
       {/* Categories: a sticky rail beside the grid; a chip row on phones. */}
-      <nav aria-label={t("categories")} className="max-md:sticky max-md:top-14 max-md:z-10 max-md:-mx-4 max-md:bg-background max-md:px-4 max-md:py-2 md:min-h-0 md:overflow-y-auto md:pb-4">
+      <nav aria-label={t("categories")} className="max-md:sticky max-md:top-14 max-md:z-10 max-md:-mx-4 max-md:bg-background max-md:px-4 max-md:py-2 md:min-h-0 md:self-start md:overflow-y-auto md:rounded-[20px] md:border md:border-[#ececef] md:bg-white md:p-1.5 md:shadow-[0_1px_2px_rgba(16,16,20,.04),0_12px_32px_-24px_rgba(16,16,20,.25)] md:max-h-full">
+        <p className="hidden px-3 py-2 text-[11px] font-semibold tracking-[.12em] text-zinc-400 uppercase md:block">{t("menuLabel")}</p>
         <ul className="flex gap-1.5 max-md:overflow-x-auto md:flex-col md:gap-0.5">
           {categories.map((c) => {
             const on = c.id === current;
@@ -99,15 +100,24 @@ export function MenuPicker() {
                   disabled={shown === 0}
                   aria-current={on ? "true" : undefined}
                   className={cn(
-                    "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-[13.5px] font-medium transition-colors focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none disabled:opacity-40",
+                    "relative flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-[13.5px] font-medium transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none disabled:opacity-40",
+                    "md:gap-1.5 md:rounded-xl md:pr-[5px] md:pl-[11px] md:text-[13px]",
                     "max-md:rounded-full max-md:border max-md:bg-card max-md:min-h-10",
                     on
-                      ? "bg-zinc-900 text-white max-md:border-zinc-900 max-md:bg-zinc-900"
-                      : "text-zinc-700 hover:bg-zinc-200/60 hover:text-zinc-950",
+                      ? "bg-zinc-900 text-white max-md:border-zinc-900 max-md:bg-zinc-900 md:bg-[#fff1ea] md:font-semibold md:text-orange-700"
+                      : "text-zinc-700 hover:bg-zinc-200/60 hover:text-zinc-950 md:font-normal md:text-zinc-600 md:hover:bg-[#f6f6f8] md:hover:text-zinc-900",
                   )}
                 >
-                  <span className="min-w-0 flex-1 leading-snug md:line-clamp-2">{titleCaseLabel(c.name)}</span>
-                  <span className={cn("text-[12px] tabular-nums", on ? "text-white/70" : "text-muted-foreground")}>
+                  {on && <span aria-hidden className="absolute top-2.5 bottom-2.5 left-0 hidden w-[3.5px] rounded-r bg-[#e2531f] md:block" />}
+                  <span className="min-w-0 flex-1 leading-snug md:truncate md:leading-normal">{titleCaseLabel(c.name)}</span>
+                  <span
+                    className={cn(
+                      "text-[12px] tabular-nums md:flex md:h-5 md:min-w-[22px] md:items-center md:justify-center md:rounded-full md:px-1.5 md:text-[11px] md:font-medium",
+                      on
+                        ? "text-white/70 md:bg-[#e2531f] md:text-white md:shadow-[0_4px_10px_-4px_rgba(226,83,31,.7)]"
+                        : "text-muted-foreground md:bg-[#f4f4f5] md:text-zinc-500",
+                    )}
+                  >
                     {q ? shown : c.items.length}
                   </span>
                 </button>

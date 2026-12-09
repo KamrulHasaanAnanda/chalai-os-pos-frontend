@@ -122,16 +122,11 @@ export function TablesBoard({
               style={gridStyle}
             >
               {shown.map((table) => {
-                const busyCard = table.status !== "free";
                 return (
-                  <li
-                    key={table.id}
-                    className={cn(busyCard && "col-span-2 max-sm:col-span-2")}
-                  >
+                  <li key={table.id}>
                     <TableCard
                       table={table}
                       density={density}
-                      variant={busyCard ? "large" : "compact"}
                       nowMs={nowMs}
                       back="/tables"
                     />

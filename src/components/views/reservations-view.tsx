@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition, type FormEvent } from "react";
 import { saveReservationAction, setReservationStatusAction } from "@/actions/reservations";
-import { EmptyState } from "@/components/app/empty-state";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -31,6 +30,13 @@ const shiftDay = (date: string, days: number) =>
   dhakaDate(new Date(new Date(`${date}T12:00:00+06:00`).getTime() + days * 86_400_000));
 /** The next half hour from now, as a datetime-local value: a sensible default for a booking made today. */
 const nextHalfHour = () => dhakaInput(new Date(Math.ceil(Date.now() / 1_800_000) * 1_800_000).toISOString());
+/** Monday of the Dhaka week that contains `date`, then the seven days. */
+const weekOf = (date: string) => {
+  const short = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(new Date(`${date}T12:00:00+06:00`));
+  const index = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(short);
+  const monday = shiftDay(date, -(index < 0 ? 0 : index));
+  return Array.from({ length: 7 }, (_, i) => shiftDay(monday, i));
+};
 
 const ERROR_CODES = ["table_taken", "too_many", "bad_phone", "bad_party", "in_the_past", "no_permission", "forbidden"] as const;
 /** The message key for an API error code; anything unknown is the generic one. */
@@ -64,9 +70,11 @@ export function ReservationsView({
   const tag = locale === "bn" ? "bn-BD" : "en-GB";
   const time = (iso: string) =>
     new Intl.DateTimeFormat(tag, { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(iso));
-  const dayName = new Intl.DateTimeFormat(tag, { timeZone: TZ, weekday: "long", day: "numeric", month: "long" }).format(
-    new Date(`${date}T12:00:00+06:00`),
-  );
+  const atNoon = (d: string) => new Date(`${d}T12:00:00+06:00`);
+  const dayName = new Intl.DateTimeFormat(tag, { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(atNoon(date));
+  const monthYear = new Intl.DateTimeFormat(tag, { timeZone: TZ, month: "long", year: "numeric" }).format(atNoon(date));
+  const weekdayLabel = (d: string) => new Intl.DateTimeFormat(tag, { timeZone: TZ, weekday: "short" }).format(atNoon(d));
+  const dayNumber = (d: string) => new Intl.DateTimeFormat(tag, { timeZone: TZ, day: "numeric" }).format(atNoon(d));
   const router = useRouter();
   const [editing, setEditing] = useState<Reservation | "new" | null>(null);
   const [pending, start] = useTransition();
@@ -79,6 +87,7 @@ export function ReservationsView({
   const active = rows.filter((r) => r.status === "booked" || r.status === "seated");
   const guests = active.reduce((n, r) => n + r.partySize, 0);
   const href = (d: string) => (d === today ? "/reservations" : `/reservations?date=${d}`);
+  const week = weekOf(date);
 
   function setStatus(r: Reservation, status: ReservationStatus) {
     setRowError(null);
@@ -92,103 +101,118 @@ export function ReservationsView({
     });
   }
 
-  const row = (r: Reservation, muted = false) => (
-    <li key={r.id} className={cn("flex items-center gap-3 px-4 py-3", muted && "text-muted-foreground")}>
+  const seatButton = (r: Reservation) =>
+    canManage && r.status === "booked" ? (
       <button
         type="button"
-        disabled={!canManage || r.status !== "booked"}
-        onClick={() => setEditing(r)}
-        className="-my-1 flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1 text-left enabled:hover:bg-muted/60 disabled:cursor-default"
+        disabled={pending}
+        onClick={() => setStatus(r, "seated")}
+        className="ml-auto inline-flex h-[38px] shrink-0 items-center gap-1.5 rounded-[11px] border border-[#ececef] bg-white px-3 text-[13.5px] font-semibold text-zinc-800 hover:border-[#e2531f] hover:bg-[#fff7f3] hover:text-[#e2531f] focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none disabled:opacity-50"
       >
-        <span className="w-[4.75rem] shrink-0 text-[15px] font-bold text-foreground tabular-nums">{time(r.startsAt)}</span>
-        <span className="min-w-0 flex-1">
-          <span className={cn("block truncate text-[15px] font-semibold", !muted && "text-foreground")}>{r.name}</span>
-          <span className="flex items-center gap-2 text-[13px] text-muted-foreground tabular-nums">
-            <span className="inline-flex items-center gap-1">
-              <Icon name="users" className="size-3.5" />
-              {r.partySize}
-            </span>
-            <span className="truncate">{r.phone}</span>
-          </span>
-        </span>
+        <Icon name="check" className="size-4" />
+        {t("seat")}
       </button>
-      {r.tableLabel ? (
-        <span className="shrink-0 rounded-lg bg-primary px-2.5 py-1 text-[13px] font-bold text-primary-foreground">
-          {r.tableLabel}
-        </span>
-      ) : r.status === "booked" ? (
-        <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-semibold text-amber-800 ring-1 ring-amber-200">
-          {t("noTable")}
-        </span>
-      ) : null}
-      {r.status === "booked" ? (
-        canManage && (
-          <Button size="sm" variant="outline" disabled={pending} onClick={() => setStatus(r, "seated")} className="shrink-0">
-            <Icon name="check" className="size-4" />
-            {t("seat")}
-          </Button>
-        )
-      ) : (
-        <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold ring-1 ring-inset", STATUS_TONE[r.status])}>
-          {t(`status.${r.status}`)}
-        </span>
+    ) : null;
+
+  const openBooking = (r: Reservation, wide = false) => (
+    <button
+      type="button"
+      disabled={!canManage || r.status !== "booked"}
+      onClick={() => setEditing(r)}
+      className={cn(
+        "flex min-w-0 flex-1 items-center gap-2.5 rounded-xl py-1 text-left focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none enabled:hover:bg-zinc-50 disabled:cursor-default",
+        wide && "w-full basis-full flex-none",
       )}
-    </li>
+    >
+      <span className="shrink-0 rounded-[10px] bg-[#f6f6f8] px-2.5 py-2 text-[14px] font-semibold text-zinc-900 tabular-nums">{time(r.startsAt)}</span>
+      <span className="min-w-0">
+        <span className="block text-[15px] font-semibold text-zinc-950 capitalize">{r.name}</span>
+        <span className="block text-[13px] text-zinc-500 tabular-nums">
+          {r.partySize} · {r.phone}
+        </span>
+      </span>
+    </button>
   );
 
+  const navBtn =
+    "inline-flex h-9 items-center justify-center rounded-[10px] border border-[#ececef] bg-white px-3 text-[13px] font-semibold text-zinc-800 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none";
+
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-6">
+    <>
+    <div className="-mx-4 -mt-6 min-h-full bg-[#f7f7f8] px-4 pt-6 pb-28 sm:-mx-6 sm:px-6 md:pb-10 lg:-mx-8 lg:px-8">
+      <div className="mx-auto w-full max-w-5xl">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-[22px] font-bold tracking-tight sm:text-[26px]">{t("title")}</h1>
-          <p className="mt-1 text-[14px] text-muted-foreground">{canManage ? t("lead") : t("leadReadOnly")}</p>
+          <h1 className="text-[28px] leading-tight font-[750] tracking-[-0.025em] text-zinc-950">{t("title")}</h1>
+          <p className="mt-1 text-[14px] text-zinc-500">{canManage ? t("lead") : t("leadReadOnly")}</p>
         </div>
         {canManage && (
-          <Button onClick={() => setEditing("new")} className="shrink-0">
+          <Button onClick={() => setEditing("new")} className="shrink-0 rounded-xl">
             <Icon name="plus" className="size-4" />
             {t("add")}
           </Button>
         )}
       </header>
 
-      {/* The day: previous / pick / next, and what it holds. */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-2 py-2 sm:px-3">
-        <div className="flex items-center gap-1">
-          <Link
-            href={href(shiftDay(date, -1))}
-            aria-label={t("prevDay")}
-            className="flex size-11 items-center justify-center rounded-lg hover:bg-muted"
-          >
-            <Icon name="back" className="size-5" />
-          </Link>
-          <label className="relative flex h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-[15px] font-semibold hover:bg-muted">
-            <Icon name="calendar" className="size-4 text-muted-foreground" />
-            {dayName}
-            <input
-              type="date"
-              aria-label={t("date")}
-              value={date}
-              onChange={(e) => e.target.value && router.push(href(e.target.value))}
-              className="absolute inset-0 cursor-pointer opacity-0"
-            />
-          </label>
-          <Link
-            href={href(shiftDay(date, 1))}
-            aria-label={t("nextDay")}
-            className="flex size-11 items-center justify-center rounded-lg hover:bg-muted"
-          >
-            <Icon name="go" className="size-5" />
-          </Link>
-          {date !== today && (
-            <Link href="/reservations" className="ml-1 rounded-lg px-3 py-2 text-[14px] font-medium ring-1 ring-border hover:bg-muted">
+      <section className="mt-5 rounded-[20px] border border-[#ececef] bg-white p-4 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[16px] font-semibold text-zinc-950">{monthYear}</p>
+          <div className="flex items-center gap-1.5">
+            <Link href={href(shiftDay(date, -7))} aria-label={t("prevWeek")} className={cn(navBtn, "w-9 px-0 text-[16px]")}>
+              ‹
+            </Link>
+            <Link href={href(today)} className={navBtn}>
               {t("today")}
             </Link>
-          )}
+            <Link href={href(shiftDay(date, 7))} aria-label={t("nextWeek")} className={cn(navBtn, "w-9 px-0 text-[16px]")}>
+              ›
+            </Link>
+          </div>
         </div>
-        <p className="px-2 text-[13.5px] text-muted-foreground tabular-nums">
-          {active.length === 0 ? t("summaryNone") : t("summary", { bookings: active.length, guests })}
-        </p>
-      </div>
+        <nav aria-label={t("weekLabel")} className="mt-3 grid grid-cols-7 gap-2">
+          {week.map((d) => {
+            const selected = d === date;
+            const isToday = d === today;
+            const past = d < today;
+            return (
+              <Link
+                key={d}
+                href={href(d)}
+                aria-current={selected ? "date" : undefined}
+                aria-label={new Intl.DateTimeFormat(tag, { timeZone: TZ, weekday: "long", day: "numeric", month: "long" }).format(atNoon(d))}
+                className={cn(
+                  "flex min-h-11 flex-col items-center rounded-[14px] border border-transparent py-2.5 focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none",
+                  selected
+                    ? "bg-gradient-to-b from-[#ff7a3d] to-[#e2531f] text-white shadow-[0_10px_20px_-10px_rgba(226,83,31,0.7)]"
+                    : "bg-[#f7f7f8] hover:border-[#ececef] hover:bg-white hover:shadow-sm",
+                )}
+              >
+                <span className={cn("text-[11.5px] tracking-wide uppercase", selected ? "text-white/80" : "text-zinc-500")}>
+                  {weekdayLabel(d)}
+                </span>
+                <span className={cn("text-[20px] leading-tight font-semibold tabular-nums", past && !selected && "text-zinc-400")}>
+                  {dayNumber(d)}
+                </span>
+                {isToday && <span aria-hidden className={cn("mt-1 size-[5px] rounded-full", selected ? "bg-white" : "bg-[#e2531f]")} />}
+                {selected && active.length > 0 && (
+                  <span className={cn("mt-1 rounded-full px-1.5 text-[10px] font-bold tabular-nums", selected ? "bg-white/20 text-white" : "bg-[#fff1ea] text-orange-700")}>
+                    {active.length}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#f1f1f3] pt-3.5">
+          <p className="flex items-center gap-2 text-[14px] font-semibold text-zinc-950">
+            <span aria-hidden className="size-2 shrink-0 rounded-full bg-[#e2531f] ring-[3px] ring-[#e2531f]/15" />
+            {dayName}
+          </p>
+          <p className="rounded-full bg-zinc-100 px-3 py-1 text-[13px] font-medium text-zinc-700 tabular-nums">
+            {t("summary", { bookings: active.length, guests })}
+          </p>
+        </div>
+      </section>
 
       {rowError && (
         <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[13.5px] text-red-700">
@@ -196,52 +220,71 @@ export function ReservationsView({
         </p>
       )}
 
-      {rows.length === 0 ? (
-        <EmptyState
-          icon="calendar"
-          title={t("emptyTitle")}
-          body={canManage ? t("emptyBody") : undefined}
-          className="mt-4 rounded-xl border border-dashed"
-          action={
-            canManage ? (
-              <Button variant="outline" onClick={() => setEditing("new")}>
-                <Icon name="plus" className="size-4" />
-                {t("add")}
-              </Button>
-            ) : undefined
-          }
-        />
-      ) : (
-        <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <section className="overflow-hidden rounded-xl border bg-card">
-            <h2 className="border-b px-4 py-3 text-[14px] font-semibold">{t("booked")}</h2>
-            {booked.length === 0 ? (
-              <p className="px-4 py-4 text-[13.5px] text-muted-foreground">{t("noneBooked")}</p>
-            ) : (
-              <ul className="divide-y">{booked.map((r) => row(r))}</ul>
-            )}
-            {others.length > 0 && (
-              <>
-                <h3 className="border-y bg-muted/40 px-4 py-2 text-[12.5px] font-semibold text-muted-foreground">{t("others")}</h3>
-                <ul className="divide-y">{others.map((r) => row(r, true))}</ul>
-              </>
-            )}
-          </section>
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <section className="overflow-hidden rounded-[20px] border border-[#ececef] bg-white shadow-xs">
+          <header className="flex items-center justify-between gap-2 border-b border-[#f1f1f3] px-4 py-3.5">
+            <h2 className="text-[15px] font-semibold text-zinc-950">{t("booked")}</h2>
+            <span className="rounded-full bg-[#fff1ea] px-2 py-0.5 text-[12px] font-semibold text-orange-700 tabular-nums">{booked.length}</span>
+          </header>
+          {booked.length === 0 ? (
+            <p className="px-4 py-7 text-center text-[12.5px] text-zinc-500">{t("noneBooked")}</p>
+          ) : (
+            <ul className="divide-y divide-[#f1f1f3]">
+              {booked.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
+                  {openBooking(r)}
+                  {r.tableLabel && (
+                    <span className="shrink-0 rounded-lg bg-[#e2531f] px-2.5 py-1 text-[13px] font-bold text-white">{r.tableLabel}</span>
+                  )}
+                  {seatButton(r)}
+                </li>
+              ))}
+            </ul>
+          )}
+          {others.length > 0 && (
+            <>
+              <h3 className="border-y border-[#f1f1f3] bg-[#fafafa] px-4 py-2 text-[12.5px] font-semibold text-zinc-500">{t("others")}</h3>
+              <ul className="divide-y divide-[#f1f1f3]">
+                {others.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-center gap-2 px-4 py-3 text-zinc-500">
+                    {openBooking(r)}
+                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold ring-1 ring-inset", STATUS_TONE[r.status])}>
+                      {t(`status.${r.status}`)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
 
-          <section className="overflow-hidden rounded-xl border bg-card">
-            <div className="flex items-baseline justify-between gap-2 border-b px-4 py-3">
-              <h2 className="text-[14px] font-semibold">{t("waitlist")}</h2>
-              {waiting.length > 0 && <span className="text-[13px] font-semibold tabular-nums">{waiting.length}</span>}
-            </div>
-            {waiting.length === 0 ? (
-              <p className="px-4 py-4 text-[13.5px] text-muted-foreground">{t("noneWaiting")}</p>
-            ) : (
-              <ul className="divide-y">{waiting.map((r) => row(r))}</ul>
-            )}
-            <p className="border-t px-4 py-2.5 text-[12.5px] text-muted-foreground">{t("waitlistLead")}</p>
-          </section>
-        </div>
-      )}
+        <section className="overflow-hidden rounded-[20px] border border-[#ececef] bg-white shadow-xs">
+          <header className="flex items-center justify-between gap-2 border-b border-[#f1f1f3] px-4 py-3.5">
+            <h2 className="text-[15px] font-semibold text-zinc-950">{t("waitlist")}</h2>
+            <span className="rounded-full bg-[#fff1ea] px-2 py-0.5 text-[12px] font-semibold text-orange-700 tabular-nums">{waiting.length}</span>
+          </header>
+          {waiting.length === 0 ? (
+            <p className="px-4 py-7 text-center text-[12.5px] text-zinc-500">{t("noneWaiting")}</p>
+          ) : (
+            <ul className="divide-y divide-[#f1f1f3]">
+              {waiting.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-center gap-2 px-3 py-3">
+                  {openBooking(r, true)}
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-semibold text-amber-800 ring-1 ring-amber-200">
+                      {t("noTable")}
+                    </span>
+                    {seatButton(r)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="border-t border-[#f1f1f3] bg-[#fafafa] px-4 py-2.5 text-[12.5px] text-zinc-500">{t("waitlistLead")}</p>
+        </section>
+      </div>
+      </div>
+    </div>
 
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
@@ -265,7 +308,7 @@ export function ReservationsView({
           )}
         </DialogContent>
       </Dialog>
-    </main>
+    </>
   );
 }
 

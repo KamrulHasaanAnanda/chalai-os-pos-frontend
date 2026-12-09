@@ -32,7 +32,7 @@ const STATUSES: TableStatus[] = ["free", "occupied", "needs_approval", "food_rea
 /** The stat strip: one card per status, with its icon and dot colour. */
 const STAT_DOT: Record<TableStatus, { dot: string; ring: string; chip: string }> = {
   free: { dot: "bg-zinc-300", ring: "ring-zinc-200", chip: "bg-zinc-50" },
-  occupied: { dot: "bg-zinc-900", ring: "ring-zinc-900/15", chip: "bg-zinc-100" },
+  occupied: { dot: "bg-[#e2531f]", ring: "ring-[#e2531f]/20", chip: "bg-orange-50" },
   needs_approval: { dot: "bg-orange-500", ring: "ring-orange-500/20", chip: "bg-orange-50" },
   food_ready: { dot: "bg-emerald-600", ring: "ring-emerald-600/20", chip: "bg-emerald-50" },
   bill_requested: { dot: "bg-blue-600", ring: "ring-blue-600/20", chip: "bg-blue-50" },
