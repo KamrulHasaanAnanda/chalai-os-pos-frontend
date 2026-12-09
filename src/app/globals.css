@@ -355,3 +355,24 @@ dialog.sheet[open]::backdrop { animation: fade-in 180ms ease-out; }
   from { opacity: 1; }
   to { opacity: 0; }
 }
+
+/* Orders → PDF: print only the orders report (a portal on <body>), on A4. */
+@page orders {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  body:has(#orders-print-root) > *:not(#orders-print-root) {
+    display: none !important;
+  }
+  #orders-print-root {
+    page: orders;
+    display: block !important;
+  }
+  #orders-print-root thead {
+    display: table-header-group;
+  }
+  #orders-print-root tr {
+    break-inside: avoid;
+  }
+}

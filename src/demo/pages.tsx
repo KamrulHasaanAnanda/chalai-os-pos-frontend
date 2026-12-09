@@ -320,6 +320,7 @@ export function DemoOrders() {
       timeZone={tz}
       user={gate.staff.user}
       staleHours={12}
+      restaurantName={gate.staff.restaurant.name}
       viewed={viewed}
       error={error}
     />

@@ -4,7 +4,7 @@
 // from the drawer here.
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { advanceStaffAction, clockAction, giveAdvanceAction, myAttendance } from "@/actions/attendance";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -22,8 +22,8 @@ export function AttendanceBar({
   isStaff: boolean;
   canGiveAdvance: boolean;
   timeZone: string;
-  /** Floor rail: clock-in banner and the staff card, with the same dialogs. */
-  render?: (slots: { banner: ReactNode; staff: ReactNode }) => ReactNode;
+  /** Floor header: the clock-in button (with its popover), plus the older banner and staff card, with the same dialogs. */
+  render?: (slots: { banner: ReactNode; staff: ReactNode; clock: ReactNode; notice: ReactNode }) => ReactNode;
 }) {
   const t = useTranslations("attendance");
   const [state, setState] = useState<ClockState | null>(null);
@@ -130,7 +130,25 @@ export function AttendanceBar({
     </>
   );
 
-  if (render) return <>{render({ banner, staff })}{dialogs}</>;
+  const clock = (
+    <ClockButton
+      isStaff={isStaff}
+      state={state}
+      pending={pending}
+      sinceLabel={state?.clockedIn ? formatTime(state.since as string, timeZone) : null}
+      onClock={clockSelf}
+      onOther={() => setOther(true)}
+      onAdvance={canGiveAdvance ? () => setAdvance(true) : undefined}
+    />
+  );
+  const notice =
+    error || flash ? (
+      <p className={`text-[13px] font-medium ${error ? "text-red-700" : "text-emerald-700"}`} role={error ? "alert" : "status"}>
+        {error ?? flash}
+      </p>
+    ) : null;
+
+  if (render) return <>{render({ banner, staff, clock, notice })}{dialogs}</>;
 
   return (
     <div className="flex flex-wrap items-center gap-2.5 rounded-xl bg-gradient-to-r from-orange-50/80 via-white to-white px-4 py-3 shadow-xs ring-1 ring-orange-100 sm:px-5">
@@ -314,5 +332,94 @@ function AdvanceDialog({ open, onClose }: { open: boolean; onClose: (message?: s
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The header's clock-in icon button. One tap clocks in; once clocked in it opens a small menu instead. */
+function ClockButton({
+  isStaff,
+  state,
+  pending,
+  sinceLabel,
+  onClock,
+  onOther,
+  onAdvance,
+}: {
+  isStaff: boolean;
+  state: ClockState | null;
+  pending: boolean;
+  sinceLabel: string | null;
+  onClock: () => void;
+  onOther: () => void;
+  onAdvance?: () => void;
+}) {
+  const t = useTranslations("attendance");
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+
+  const clockedIn = isStaff && Boolean(state?.clockedIn);
+  const needsClockIn = isStaff && state !== null && !state.clockedIn;
+  const label = clockedIn ? t("in", { time: sinceLabel ?? "" }) : t("clockIn");
+  const item =
+    "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-[14px] font-[550] text-zinc-800 hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none disabled:opacity-50";
+
+  return (
+    <div ref={box} className="relative shrink-0">
+      <button
+        type="button"
+        title={label}
+        aria-label={label}
+        aria-haspopup={clockedIn || !isStaff ? "menu" : undefined}
+        aria-expanded={clockedIn || !isStaff ? open : undefined}
+        disabled={isStaff && (state === null || pending)}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (needsClockIn) onClock();
+          else setOpen((v) => !v);
+        }}
+        className="relative flex size-[52px] items-center justify-center rounded-2xl border border-[#ececf0] bg-white shadow-[0_1px_2px_rgba(16,16,20,.04)] transition duration-150 hover:border-[#ffc9b1] hover:bg-[#fff7f3] focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none active:scale-[.98] disabled:opacity-60"
+      >
+        <Icon name="timer" className={`size-6 ${clockedIn ? "text-green-600" : needsClockIn ? "text-[#e2531f]" : "text-zinc-600"}`} />
+        {needsClockIn && <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-[#e2531f] ring-2 ring-white" />}
+      </button>
+      {open && (
+        <div role="menu" className="absolute top-14 right-0 z-30 w-60 rounded-2xl border border-[#ececf0] bg-white p-1.5 shadow-[0_16px_30px_-12px_rgba(16,16,20,.25)]">
+          {clockedIn && state && (
+            <p className="px-3 pt-1.5 pb-1 text-[12.5px] text-zinc-500" role="status">
+              {state.late ? t("inLate", { time: sinceLabel ?? "", minutes: state.lateMinutes }) : t("in", { time: sinceLabel ?? "" })}
+            </p>
+          )}
+          {clockedIn && (
+            <button type="button" role="menuitem" disabled={pending} onClick={() => { setOpen(false); onClock(); }} className={item}>
+              <Icon name="clockIn" className="size-4" />
+              {t("clockOut")}
+            </button>
+          )}
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onOther(); }} className={item}>
+            <Icon name="user" className="size-4" />
+            {t("someoneElse")}
+          </button>
+          {onAdvance && (
+            <button type="button" role="menuitem" onClick={() => { setOpen(false); onAdvance(); }} className={item}>
+              <Icon name="wallet" className="size-4" />
+              {t("advance")}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

@@ -31,7 +31,7 @@ export function SessionPill({
 }) {
   const t = useTranslations("session");
   if (session === "pending") {
-    return <div className="h-[68px] w-full max-w-[360px] animate-pulse rounded-2xl bg-zinc-200" aria-hidden />;
+    return <div className="h-[52px] w-full max-w-[360px] animate-pulse rounded-2xl bg-zinc-200" aria-hidden />;
   }
   if (!session) {
     return (
@@ -68,14 +68,14 @@ export function SessionPill({
     );
   }
   return (
-    <div className="flex max-w-full items-center gap-3 rounded-2xl border border-[#ececf0] bg-white px-3.5 py-2.5 text-zinc-900">
+    <div className="flex h-[52px] max-w-full items-center gap-3 rounded-2xl border border-[#ececf0] bg-white px-4 text-zinc-900 shadow-[0_1px_2px_rgba(16,16,20,.04)]">
       <span className="relative flex size-2.5 shrink-0">
         <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-70" />
         <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-[13.5px] font-bold text-zinc-900">{t("liveSince", { time: clockTime(session.startedAt) })}</span>
-        <span className="block truncate text-[12px] text-zinc-500">
+        <span className="block truncate text-[13.5px] leading-tight font-[550] text-zinc-900">{t("liveSince", { time: clockTime(session.startedAt) })}</span>
+        <span className="block truncate text-[12px] leading-tight font-normal text-zinc-500">
           {t("openDetail", { duration: duration(minutes), name: session.by })}
         </span>
       </span>
@@ -83,7 +83,7 @@ export function SessionPill({
         type="button"
         onClick={onEnd}
         className={cn(
-          "h-11 shrink-0 rounded-xl bg-red-50 px-3 text-[13px] font-semibold text-red-600",
+          "h-11 shrink-0 rounded-xl bg-red-50 px-3 text-[13px] font-[550] text-red-600",
           "hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:outline-none",
         )}
       >

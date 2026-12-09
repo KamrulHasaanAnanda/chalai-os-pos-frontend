@@ -35,6 +35,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
       timeZone={tz}
       user={user}
       staleHours={STALE_HOURS}
+      restaurantName={restaurant.name}
       viewed={viewed ? (viewed.ok ? viewed.data : "error") : null}
       error={await readError(searchParams)}
     />

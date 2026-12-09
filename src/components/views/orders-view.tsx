@@ -58,6 +58,7 @@ export function OrdersView({
   timeZone: tz,
   user,
   staleHours,
+  restaurantName,
   viewed,
   error,
 }: {
@@ -67,6 +68,7 @@ export function OrdersView({
   timeZone: string;
   user: User;
   staleHours: number;
+  restaurantName: string;
   /** The order open in the drawer (?view=), or "error" when it couldn't be loaded. */
   viewed: Order | "error" | null;
   error: ErrorReader;
@@ -265,7 +267,16 @@ export function OrdersView({
         ))}
       </dl>
 
-      <OrdersBoard orders={list} timeZone={tz} canBill={canBill} isToday={isToday} here={here} />
+      <OrdersBoard
+        orders={list}
+        timeZone={tz}
+        canBill={canBill}
+        isToday={isToday}
+        here={here}
+        restaurantName={restaurantName}
+        dateLabel={prettyDate(date, locale)}
+        totals={stats.map(({ label, value }) => ({ label, value }))}
+      />
 
       {viewed && (
         <OrderDrawer

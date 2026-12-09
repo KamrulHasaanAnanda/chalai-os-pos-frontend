@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
 
 /** The pill that holds a group of toggles on the Tables toolbar. */
-export const SEGMENTED = "flex max-w-full gap-0.5 overflow-x-auto rounded-xl bg-[#f4f4f6] p-[3px]";
+export const SEGMENTED = "flex max-w-full gap-0.5 overflow-x-auto rounded-[10px] bg-[#f4f4f6] p-[3px]";
 
 /** One item in it. `dark` is the busy/free filter's active look. */
 export function segmentItem(active: boolean, dark = false) {
   return cn(
-    "flex h-[34px] items-center gap-1.5 rounded-[9px] px-3 text-[13px] font-semibold whitespace-nowrap tabular-nums transition-colors max-sm:min-h-11",
+    "flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-[11px] text-[13px] font-medium whitespace-nowrap tabular-nums transition-colors max-sm:min-h-11",
     "focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none",
     active
       ? dark

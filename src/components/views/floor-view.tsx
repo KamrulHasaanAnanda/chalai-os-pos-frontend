@@ -29,13 +29,13 @@ type Show = "all" | "busy" | "free";
 type Layout = "cards" | "3d";
 const STATUSES: TableStatus[] = ["free", "occupied", "needs_approval", "food_ready", "bill_requested"];
 
-/** The stat strip: one card per status, with its icon and dot colour. */
-const STAT_DOT: Record<TableStatus, { dot: string; ring: string; chip: string }> = {
-  free: { dot: "bg-zinc-300", ring: "ring-zinc-200", chip: "bg-zinc-50" },
-  occupied: { dot: "bg-[#e2531f]", ring: "ring-[#e2531f]/20", chip: "bg-orange-50" },
-  needs_approval: { dot: "bg-orange-500", ring: "ring-orange-500/20", chip: "bg-orange-50" },
-  food_ready: { dot: "bg-emerald-600", ring: "ring-emerald-600/20", chip: "bg-emerald-50" },
-  bill_requested: { dot: "bg-blue-600", ring: "ring-blue-600/20", chip: "bg-blue-50" },
+/** The stat strip: one pill per status. It is also the colour key for the cards below. */
+const STAT_DOT: Record<TableStatus, { dot: string; ring: string; border: string }> = {
+  free: { dot: "bg-zinc-400", ring: "ring-zinc-200", border: "border-zinc-500" },
+  occupied: { dot: "bg-[#e2531f]", ring: "ring-[#e2531f]/20", border: "border-[#e2531f]" },
+  needs_approval: { dot: "bg-orange-500", ring: "ring-orange-500/20", border: "border-orange-500" },
+  food_ready: { dot: "bg-emerald-600", ring: "ring-emerald-600/20", border: "border-emerald-600" },
+  bill_requested: { dot: "bg-blue-600", ring: "ring-blue-600/20", border: "border-blue-600" },
 };
 
 /** One look per table state: the card, its status pill and the legend swatch. */
@@ -265,7 +265,7 @@ export function TablesSection({
   const inner = (
     <>
       {/* One toolbar: area, search, busy/free, full screen. Stays on top while the cards scroll. */}
-      <div className="sticky top-14 z-10 in-[:fullscreen]:top-0 space-y-3 border-b border-[#ececf0] bg-white/90 px-[18px] py-3.5 backdrop-blur">
+      <div className="sticky top-14 z-30 in-[:fullscreen]:top-0 space-y-2 border-b border-[#ececf0] bg-white px-3.5 py-3">
       <div className="flex flex-wrap items-center gap-2">
         {floor.areas.length > 1 && (
           <nav
@@ -323,7 +323,7 @@ export function TablesSection({
             name="q"
             defaultValue={query}
             placeholder={t("searchPlaceholder")}
-            className="h-[42px] w-full rounded-xl border border-transparent bg-[#f6f6f8] pr-3 pl-9 text-[14px] outline-none placeholder:text-zinc-500 focus:border-orange-500 focus:bg-white focus:ring-3 focus:ring-orange-500/15"
+            className="h-10 w-full rounded-[10px] border border-transparent bg-[#f6f6f8] pr-3 pl-9 text-[14px] outline-none placeholder:text-zinc-500 focus:border-orange-500 focus:bg-white focus:ring-3 focus:ring-orange-500/15"
           />
         </form>
         <nav
@@ -349,7 +349,7 @@ export function TablesSection({
           ))}
         </nav>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-nowrap items-center gap-2 overflow-x-auto">
           {view === "cards" ? <TablesToolbarControls /> : null}
           <nav
             aria-label={t("layout.label")}
@@ -374,7 +374,7 @@ export function TablesSection({
           </nav>
           <FullscreenButton
             targetId="tables-board"
-            className="ml-auto h-10 rounded-xl border-[#0f1115] bg-[#0f1115] text-white shadow-none hover:bg-zinc-800 max-sm:min-h-11"
+            className="ml-auto h-[38px] shrink-0 rounded-[10px] border-zinc-200 bg-white px-3 text-[13px] font-medium text-zinc-700 shadow-none hover:bg-[#f6f6f8] max-sm:min-h-11"
           />
       </div>
       </div>
@@ -408,7 +408,7 @@ export function TablesSection({
 
   return (
     <div className="space-y-5">
-      <ul aria-label={tStats("label")} className="grid grid-cols-3 gap-3 md:grid-cols-5">
+      <ul aria-label={tStats("label")} className="grid grid-cols-3 gap-2.5 md:grid-cols-5">
         {STATUSES.map((st) => {
           const active = status === st;
           const dot = STAT_DOT[st];
@@ -418,19 +418,15 @@ export function TablesSection({
                 href={href({ status: active ? null : st })}
                 scroll={false}
                 aria-current={active ? "page" : undefined}
+                title={st === "free" ? tStats("seatsFree", { n: seatsFree }).replace(/^[\s·]+/, "") : undefined}
                 className={cn(
-                  "flex h-full min-h-11 flex-col gap-2 rounded-2xl border bg-white p-3.5 transition-colors hover:border-zinc-300 focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none sm:p-4",
-                  active ? "border-orange-500 ring-2 ring-orange-500/20" : "border-[#ececf0]",
+                  "flex h-full min-h-11 items-center gap-2.5 rounded-[14px] border bg-white px-3.5 py-3 whitespace-nowrap transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none max-sm:gap-2 max-sm:px-2.5",
+                  active ? cn("border-[1.5px]", dot.border) : "border-[#ececf0] hover:border-zinc-300",
                 )}
               >
-                <span aria-hidden className={cn("flex size-9 items-center justify-center rounded-xl", dot.chip)}>
-                  <span className={cn("size-3 rounded-full ring-4", dot.dot, dot.ring)} />
-                </span>
-                <span className="text-2xl leading-none font-extrabold tabular-nums">{counts[st]}</span>
-                <span className="text-[11.5px] font-medium text-zinc-600">
-                  {tStatus(st)}
-                  {st === "free" ? <span className="ml-1 text-zinc-500">{tStats("seatsFree", { n: seatsFree })}</span> : null}
-                </span>
+                <span aria-hidden className={cn("size-[9px] shrink-0 rounded-full ring-[3px]", dot.dot, dot.ring)} />
+                <span className="text-[20px] leading-none font-semibold tabular-nums">{counts[st]}</span>
+                <span className="min-w-0 truncate text-[13px] font-normal text-zinc-500">{tStatus(st)}</span>
               </Link>
             </li>
           );
@@ -475,16 +471,13 @@ export function TablesView({
             <Icon name="seat" className="size-6" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">
+            <h1 className="text-[28px] leading-tight font-[650] tracking-tight">
               {tNav("tables")}
             </h1>
             <p className="mt-0.5 text-[14px] text-muted-foreground">
               {t("summary", { busy, total: all.length })}
             </p>
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <Legend />
         </div>
       </header>
       {error.message && <Notice>{error.message}</Notice>}
@@ -494,34 +487,6 @@ export function TablesView({
   );
 }
 
-
-function Legend() {
-  const t = useTranslations("floor");
-  const tStatus = useTranslations("tableStatus");
-  const order: TableStatus[] = [
-    "free",
-    "occupied",
-    "needs_approval",
-    "food_ready",
-    "bill_requested",
-  ];
-  return (
-    <ul
-      aria-label={t("legend")}
-      className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-full border border-[#ececf0] bg-white px-3.5 py-2 text-[12.5px] font-medium text-zinc-600"
-    >
-      {order.map((status) => (
-        <li key={status} className="flex items-center gap-1.5">
-          <span
-            aria-hidden
-            className={cn("size-2.5 rounded-full", TONES[status].swatch)}
-          />
-          {tStatus(status)}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /** Tables that match the search and the busy/free filter, in table-number order. */
 function matchingTables(tables: FloorTable[], query: string, show: Show, status: TableStatus | null = null) {

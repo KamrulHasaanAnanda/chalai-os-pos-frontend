@@ -1,22 +1,14 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-const chip = {
-  orange: "bg-white/20 text-white",
-  zinc: "bg-zinc-100 text-zinc-700",
-  emerald: "bg-emerald-50 text-emerald-700",
-  blue: "bg-blue-50 text-blue-700",
-  violet: "bg-violet-50 text-violet-700",
-  amber: "bg-amber-50 text-amber-800",
-} as const;
-
-/** A large touch target: icon chip, bold label, muted line. */
+/** A big quick-action tile. `accent` is the tile's own colour; the primary tile is solid orange. */
 export function ActionTile({
   icon,
   label,
   hint,
-  tone = "zinc",
+  accent = "#52525b",
   href,
   onClick,
   type = "button",
@@ -26,7 +18,7 @@ export function ActionTile({
   icon: IconName;
   label: string;
   hint: string;
-  tone?: keyof typeof chip;
+  accent?: string;
   href?: string;
   onClick?: () => void;
   type?: "button" | "submit";
@@ -34,33 +26,52 @@ export function ActionTile({
   primary?: boolean;
 }) {
   const className = cn(
-    "group flex h-full min-h-24 w-full flex-col items-start justify-center gap-2 rounded-2xl border px-3.5 py-3 text-left transition duration-150",
-    "focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:ring-offset-2 focus-visible:outline-none",
+    "group relative isolate flex h-full min-h-32 w-full flex-row items-center gap-3 overflow-hidden rounded-[22px] p-5 max-sm:flex-col max-sm:items-start max-sm:justify-center max-sm:p-4 text-left transition duration-150 ease-out",
+    "hover:-translate-y-[3px] active:scale-[.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+    "focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none",
     "disabled:pointer-events-none disabled:opacity-50",
     primary
-      ? "border-transparent bg-gradient-to-br from-[#e2531f] to-[#ff7a3d] text-white shadow-[0_8px_18px_-12px_rgb(226_83_31/0.9)] hover:-translate-y-0.5 hover:shadow-md"
-      : "border-[#ececf0] bg-white text-zinc-900 hover:-translate-y-0.5 hover:shadow-md",
+      ? "bg-gradient-to-br from-[#ff7a3d] to-[#e2531f] text-white shadow-[0_14px_28px_-16px_rgba(226,83,31,.7)]"
+      : "border border-[#ececf0] bg-white text-zinc-900 shadow-xs hover:border-[color-mix(in_srgb,var(--c)_30%,#ececf0)] hover:shadow-[0_16px_30px_-18px_color-mix(in_srgb,var(--c)_55%,transparent)]",
   );
   const body = (
     <>
-      <span aria-hidden className={cn("flex size-9 items-center justify-center rounded-xl", primary ? chip.orange : chip[tone])}>
-        <Icon name={icon} className="size-[18px]" />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-10 -right-10 -z-10 size-[140px] rounded-full transition-transform duration-150 ease-out group-hover:scale-125 motion-reduce:transition-none"
+        style={{ background: primary ? "radial-gradient(rgba(255,255,255,.22), transparent 70%)" : "radial-gradient(color-mix(in srgb, var(--c) 14%, transparent), transparent 70%)" }}
+      />
+      <span
+        aria-hidden
+        className={cn(
+          "absolute top-3 right-3 flex size-7 translate-y-1 items-center justify-center rounded-[9px] opacity-0 transition duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none",
+          primary ? "bg-white/20 text-white" : "bg-[color-mix(in_srgb,var(--c)_10%,white)] text-[var(--c)]",
+        )}
+      >
+        <Icon name="arrowUpRight" className="size-[15px]" />
+      </span>
+      <span
+        aria-hidden
+        className={cn("flex size-14 shrink-0 items-center justify-center rounded-2xl", primary ? "bg-white/20 text-white" : "bg-[color-mix(in_srgb,var(--c)_10%,white)] text-[var(--c)]")}
+      >
+        <Icon name={icon} className="size-[26px]" />
       </span>
       <span className="min-w-0">
-        <span className="block text-[14.5px] leading-tight font-extrabold tracking-tight">{label}</span>
-        <span className={cn("mt-0.5 block truncate text-[12.5px]", primary ? "text-white/80" : "text-zinc-500")}>{hint}</span>
+        <span className="block text-[17px] leading-tight font-semibold [overflow-wrap:normal]">{label}</span>
+        <span className={cn("mt-1 block text-[14.5px] leading-snug font-normal [overflow-wrap:normal]", primary ? "text-white/85" : "text-zinc-500")}>{hint}</span>
       </span>
     </>
   );
+  const style = { "--c": accent } as CSSProperties;
   if (href) {
     return (
-      <Link href={href} className={className}>
+      <Link href={href} className={className} style={style}>
         {body}
       </Link>
     );
   }
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={className}>
+    <button type={type} onClick={onClick} disabled={disabled} className={className} style={style}>
       {body}
     </button>
   );

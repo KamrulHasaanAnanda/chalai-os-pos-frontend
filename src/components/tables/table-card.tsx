@@ -113,7 +113,7 @@ export function TableCard({
 
   const number = (
     <span
-      className={cn(busy ? dim.busy : dim.free, "block min-w-0 truncate leading-none font-extrabold tracking-[-.04em] text-zinc-900 tabular-nums")}
+      className={cn(busy ? dim.busy : dim.free, "block min-w-0 truncate leading-none font-[650] tracking-[-.04em] text-zinc-900 tabular-nums")}
       title={table.label}
     >
       {table.label}

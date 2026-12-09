@@ -5,8 +5,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "@/components/icons";
 import type { OrderStatus, OrderSummary } from "@/lib/api/types";
 import { useNow } from "@/lib/clock";
@@ -76,6 +77,9 @@ export function OrdersBoard({
   canBill,
   isToday,
   here,
+  restaurantName,
+  dateLabel,
+  totals,
 }: {
   orders: OrderSummary[];
   timeZone: string;
@@ -83,6 +87,11 @@ export function OrdersBoard({
   isToday: boolean;
   /** This page's URL (with its date): the drawer link adds ?view= to it. */
   here: string;
+  restaurantName: string;
+  /** The day, written out, for the printed header. */
+  dateLabel: string;
+  /** The day's four numbers, for the printed header. */
+  totals: { label: string; value: string }[];
 }) {
   const t = useTranslations("orders");
   const tStatus = useTranslations("orderStatus");
@@ -93,6 +102,10 @@ export function OrdersBoard({
   const [status, setStatus] = useState<OrderStatus | undefined>(initial);
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
+  const [full, setFull] = useState(false);
+  // The print report is a portal on <body>, so it only exists in the browser.
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const locale = useLocale();
   const layout = useSyncExternalStore(subscribeLayout, readLayout, () => "table" as const);
 
   // "/" jumps to search (unless already typing somewhere).
@@ -107,6 +120,19 @@ export function OrdersBoard({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // Full view: Escape leaves it, and the page behind it stays put.
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e: globalThis.KeyboardEvent) => e.key === "Escape" && !document.querySelector("[role=dialog]") && setFull(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [full]);
 
   const pick = (next: OrderStatus | undefined) => {
     setStatus(next);
@@ -228,7 +254,10 @@ export function OrdersBoard({
   const cardsOnly = layout === "cards";
 
   return (
-    <section aria-label={t("title")} className="space-y-3">
+    <section
+      aria-label={t("title")}
+      className={cn("space-y-3", full && "fixed inset-0 z-50 overflow-auto bg-white p-4 sm:p-6")}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <nav aria-label={t("filter")} className="max-w-full overflow-x-auto">
           <ul className="inline-flex gap-1 rounded-xl bg-muted p-1">
@@ -262,7 +291,7 @@ export function OrdersBoard({
             })}
           </ul>
         </nav>
-        <label className="relative flex h-11 min-w-[220px] flex-1 items-center sm:max-w-[340px]">
+        <label className="relative order-last flex h-[42px] w-full items-center min-[1180px]:order-none min-[1180px]:w-auto min-[1180px]:max-w-[420px] min-[1180px]:min-w-[220px] min-[1180px]:flex-1">
           <span className="sr-only">{t("searchLabel")}</span>
           <Icon name="search" className="pointer-events-none absolute left-3 size-4 text-zinc-400" />
           <input
@@ -281,10 +310,19 @@ export function OrdersBoard({
             /
           </kbd>
         </label>
+        <div className="ml-auto flex items-center gap-2">
+        <button type="button" onClick={() => window.print()} title={t("pdfHint")} className={TOOL_BUTTON}>
+          <Icon name="printer" className="size-4" />
+          {t("pdf")}
+        </button>
+        <button type="button" onClick={() => setFull((v) => !v)} aria-pressed={full} className={TOOL_BUTTON}>
+          <Icon name="maximize" className="size-4" />
+          {full ? t("exitFullView") : t("fullView")}
+        </button>
         <div
           role="group"
           aria-label={t("layoutLabel")}
-          className="ml-auto hidden items-center rounded-lg border bg-card p-0.5 lg:flex"
+          className="hidden items-center rounded-lg border bg-card p-0.5 lg:flex"
         >
           {(["table", "cards"] as const).map((l) => (
             <button
@@ -302,6 +340,7 @@ export function OrdersBoard({
               <Icon name={l === "table" ? "list" : "grid"} className="size-4" />
             </button>
           ))}
+        </div>
         </div>
       </div>
 
@@ -422,7 +461,116 @@ export function OrdersBoard({
           </ul>
         </>
       )}
+      {mounted &&
+        createPortal(
+          <PrintReport
+            id="orders-print-root"
+            title={t("printTitle", { date: dateLabel })}
+            meta={t("printMeta", {
+              restaurant: restaurantName,
+              when: new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date()),
+            })}
+            filter={[status ? t("printFilter", { status: tStatus(status) }) : t("all"), query.trim() ? t("printSearch", { q: query.trim() }) : ""].filter(Boolean).join(" · ")}
+            totals={totals}
+            head={[t("colTable"), t("colOrder"), t("colOpened"), t("colDuration"), t("colItems"), t("colServer"), t("colStatus"), t("colAmount")]}
+            rows={shown.map((o) => ({
+              id: o.id,
+              cells: [
+                where(o),
+                orderNo(o.number),
+                formatTime(o.openedAt, timeZone),
+                <Duration key="d" order={o} />,
+                o.itemCount ?? "–",
+                o.serverName ?? "–",
+                tStatus(o.status),
+                formatTaka(o.status === "open" ? o.dueTaka : o.totalTaka),
+              ],
+              off: o.status === "cancelled" || Boolean(o.refunded),
+            }))}
+            count={t("printCount", { n: shown.length })}
+            items={t("printItems", { n: shown.reduce((n, o) => n + (o.itemCount ?? 0), 0) })}
+            total={`${t("printTotal")} ${formatTaka(shown.filter((o) => o.status !== "cancelled" && !o.refunded).reduce((n, o) => n + o.totalTaka, 0))}`}
+          />,
+          document.body,
+        )}
     </section>
+  );
+}
+
+const TOOL_BUTTON =
+  "inline-flex h-10 items-center gap-2 rounded-[11px] border border-zinc-200 bg-white px-3 text-[13px] font-medium whitespace-nowrap text-zinc-800 transition-colors hover:bg-[#f6f6f8] focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none";
+
+/** The A4 report. Hidden on screen; globals.css prints only this (see #orders-print-root). */
+function PrintReport({
+  id,
+  title,
+  meta,
+  filter,
+  totals,
+  head,
+  rows,
+  count,
+  items,
+  total,
+}: {
+  id: string;
+  title: string;
+  meta: string;
+  filter: string;
+  totals: { label: string; value: string }[];
+  head: string[];
+  rows: { id: string; cells: React.ReactNode[]; off: boolean }[];
+  count: string;
+  items: string;
+  total: string;
+}) {
+  return (
+    <div id={id} className="hidden bg-white text-zinc-900 print:block">
+      <header className="border-b-2 border-zinc-900 pb-3">
+        <h1 className="text-[20px] leading-tight font-[650]">{title}</h1>
+        <p className="mt-0.5 text-[11px] text-zinc-600">{meta}</p>
+        <p className="mt-0.5 text-[11px] font-medium text-zinc-800">{filter}</p>
+        <dl className="mt-3 grid grid-cols-4 gap-4">
+          {totals.map((x) => (
+            <div key={x.label}>
+              <dt className="text-[10px] text-zinc-600">{x.label}</dt>
+              <dd className="text-[14px] font-semibold tabular-nums">{x.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </header>
+      <table className="mt-3 w-full border-collapse text-[11px]">
+        <thead>
+          <tr className="bg-zinc-100 text-left [print-color-adjust:exact] [&>th]:px-2 [&>th]:py-1.5 [&>th]:font-semibold">
+            {head.map((h, i) => (
+              <th key={h} scope="col" className={i === 4 || i === 7 ? "text-right" : undefined}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id} className={cn("break-inside-avoid border-b border-zinc-200 [&>td]:px-2 [&>td]:py-1.5", r.off && "text-zinc-500")}>
+              {r.cells.map((c, i) => (
+                <td key={i} className={cn("tabular-nums", (i === 4 || i === 7) && "text-right", r.off && i === 7 && "line-through")}>
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="border-t-2 border-zinc-900 font-semibold [&>td]:px-2 [&>td]:py-1.5">
+            <td colSpan={4}>{count}</td>
+            <td className="text-right tabular-nums">{items}</td>
+            <td colSpan={3} className="text-right tabular-nums">
+              {total}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
   );
 }
 
