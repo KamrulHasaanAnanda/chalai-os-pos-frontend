@@ -1083,7 +1083,9 @@
     "back": "Back",
     "printKot": "Print KOT",
     "printing": "Printing kitchen ticket…",
-    "fromWeb": "Website order"
+    "fromWeb": "Website order",
+    "customerHeading": "YOUR ORDER",
+    "customerKeep": "Keep this slip. We will call your number when it is ready."
   },
   "offline": {
     "title": "Offline till",
