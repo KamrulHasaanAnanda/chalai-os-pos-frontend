@@ -16,7 +16,7 @@ const POLL_MS = 15_000;
 /** A frame that never answers (dialog left open, page error) stops blocking the queue after this. */
 const FRAME_TIMEOUT_MS = 90_000;
 
-type Job = { roundId: string; fallback: boolean };
+type Job = { roundId: string; fallback: boolean; token?: boolean };
 
 /** Asks this page's KOT printer to print a round (a hand print). */
 export function requestKotPrint(roundId: string) {
@@ -26,6 +26,15 @@ export function requestKotPrint(roundId: string) {
 export function PrintKotButton({ roundId, className, children }: { roundId: string; className?: string; children: ReactNode }) {
   return (
     <button type="button" className={className} onClick={() => requestKotPrint(roundId)}>
+      {children}
+    </button>
+  );
+}
+
+/** Prints only the customer's token for a round. */
+export function PrintTokenButton({ roundId, className, children }: { roundId: string; className?: string; children: ReactNode }) {
+  return (
+    <button type="button" className={className} onClick={() => window.dispatchEvent(new CustomEvent<Job>(PRINT_EVENT, { detail: { roundId, fallback: false, token: true } }))}>
       {children}
     </button>
   );
@@ -50,7 +59,8 @@ export function KotPrinter({ fallback, printingLabel }: { fallback: boolean; pri
         if (triedFallback.current.has(job.roundId)) return;
         triedFallback.current.add(job.roundId);
       }
-      const waiting = busy.current?.roundId === job.roundId || queue.current.some((j) => j.roundId === job.roundId);
+      const same = (j: Job | null) => j?.roundId === job.roundId && !j.token === !job.token;
+      const waiting = same(busy.current) || queue.current.some(same);
       if (waiting) return;
       queue.current.push(job);
       if (!busy.current) next();
@@ -123,11 +133,11 @@ export function KotPrinter({ fallback, printingLabel }: { fallback: boolean; pri
   }, [fallback, enqueue]);
 
   if (!current) return null;
-  const src = `/kot/${encodeURIComponent(current.roundId)}?frame=1${current.fallback ? "&fallback=1" : ""}`;
+  const src = `/kot/${encodeURIComponent(current.roundId)}?frame=1${current.fallback ? "&fallback=1" : ""}${current.token ? "&token=1" : ""}`;
   return (
     <>
       <iframe
-        key={current.roundId}
+        key={`${current.roundId}-${current.token ? "token" : "kot"}`}
         src={src}
         title={printingLabel}
         aria-hidden

@@ -23,7 +23,7 @@ export function BillCustomerRow({
   const meta = [label, order.guestPhone].filter(Boolean).join(" · ");
 
   return (
-    <section aria-label={t("customer")} className="shrink-0 border-b px-4 py-2.5 sm:px-5">
+    <section aria-label={t("customer")} className="shrink-0 border-b border-[#e5e7eb] px-4 py-1 sm:px-5">
       <button
         type="button"
         className="flex min-h-11 w-full items-center gap-2 rounded-lg px-1 text-left transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/25"
@@ -31,7 +31,7 @@ export function BillCustomerRow({
         onClick={() => setOpen((v) => !v)}
       >
         <Icon name="users" className="size-4 shrink-0 text-zinc-500" aria-hidden />
-        <span className="min-w-0 flex-1 text-[14px] font-semibold">
+        <span className="min-w-0 flex-1 text-[14px] font-medium">
           {open && payable ? (
             <span className="text-muted-foreground">{t("customer")}</span>
           ) : (
@@ -39,7 +39,7 @@ export function BillCustomerRow({
           )}
         </span>
         {!open && payable ? (
-          <span className="text-[13px] font-semibold text-primary">{t("addCustomer")}</span>
+          <span className="text-[13px] font-medium text-primary">{t("addCustomer")}</span>
         ) : null}
         <Icon
           name="go"

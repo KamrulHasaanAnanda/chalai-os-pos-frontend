@@ -62,9 +62,9 @@ export function AttendanceBar({
 
   const banner =
     isStaff && state && !state.clockedIn ? (
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-orange-200 bg-[#fff7f3] px-4 py-3">
-        <p className="min-w-0 flex-1 text-[14px] font-semibold text-zinc-900">{t("notInBanner")}</p>
-        <Button size="sm" disabled={pending} onClick={clockSelf} className="h-11 rounded-xl px-4 text-[14px] font-semibold">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#e5e7eb] bg-white shadow-[0_1px_2px_rgba(17,24,39,.05)] px-4 py-3">
+        <p className="min-w-0 flex-1 text-[14px] font-medium text-[#111827]">{t("notInBanner")}</p>
+        <Button size="sm" disabled={pending} onClick={clockSelf} className="h-11 rounded-md px-4 text-[14px] font-medium bg-[#111827] text-white hover:bg-[#374151]">
           <Icon name="clockIn" />
           {t("clockIn")}
         </Button>
@@ -72,16 +72,16 @@ export function AttendanceBar({
     ) : null;
 
   const staff = (
-    <section aria-labelledby="floor-staff-title" className="rounded-2xl border border-[#ececf0] bg-white p-4">
-      <h2 id="floor-staff-title" className="text-[15px] font-extrabold tracking-tight text-zinc-900">
+    <section aria-labelledby="floor-staff-title" className="rounded-lg border border-[#e5e7eb] bg-white shadow-[0_1px_2px_rgba(17,24,39,.05)] p-4">
+      <h2 id="floor-staff-title" className="text-[15px] font-medium text-[#111827]">
         {t("staffTitle")}
       </h2>
       {isStaff && state?.clockedIn && (
-        <p className="mt-1 text-[13px] text-zinc-500" role="status">
+        <p className="mt-1 text-[13px] text-[#6b7280]" role="status">
           {summary(state)}
         </p>
       )}
-      {!isStaff && !flash && <p className="mt-1 text-[13px] text-zinc-500">{t("ownerHint")}</p>}
+      {!isStaff && !flash && <p className="mt-1 text-[13px] text-[#6b7280]">{t("ownerHint")}</p>}
       {(flash || error) && (
         <p className={`mt-1 text-[13px] font-medium ${error ? "text-red-700" : "text-emerald-700"}`} role={error ? "alert" : "status"}>
           {error ?? flash}
@@ -89,17 +89,17 @@ export function AttendanceBar({
       )}
       <div className="mt-3 grid gap-2">
         {isStaff && state?.clockedIn && (
-          <Button type="button" variant="outline" disabled={pending} onClick={clockSelf} className="h-11 w-full justify-start rounded-xl border-[#ececf0] bg-zinc-50 text-[14px] font-semibold">
+          <Button type="button" variant="outline" disabled={pending} onClick={clockSelf} className="h-11 w-full justify-start rounded-md border-[#e5e7eb] bg-white text-[14px] font-medium">
             <Icon name="clockIn" />
             {t("clockOut")}
           </Button>
         )}
-        <Button type="button" variant="outline" onClick={() => setOther(true)} className="h-11 w-full justify-start rounded-xl border-[#ececf0] bg-zinc-50 text-[14px] font-semibold">
+        <Button type="button" variant="outline" onClick={() => setOther(true)} className="h-11 w-full justify-start rounded-md border-[#e5e7eb] bg-white text-[14px] font-medium">
           <Icon name="user" />
           {t("someoneElse")}
         </Button>
         {canGiveAdvance && (
-          <Button type="button" variant="outline" onClick={() => setAdvance(true)} className="h-11 w-full justify-start rounded-xl border-[#ececf0] bg-zinc-50 text-[14px] font-semibold">
+          <Button type="button" variant="outline" onClick={() => setAdvance(true)} className="h-11 w-full justify-start rounded-md border-[#e5e7eb] bg-white text-[14px] font-medium">
             <Icon name="wallet" />
             {t("advance")}
           </Button>
@@ -157,7 +157,7 @@ export function AttendanceBar({
           <span className="mr-auto text-[14.5px] font-semibold" role="status">
             {state ? summary(state) : "…"}
           </span>
-          <Button size="sm" variant={state?.clockedIn ? "outline" : "default"} disabled={pending || !state} onClick={clockSelf} className="h-11 rounded-xl px-5 text-[14px] font-semibold [&_svg]:size-[18px]">
+          <Button size="sm" variant={state?.clockedIn ? "outline" : "default"} disabled={pending || !state} onClick={clockSelf} className="h-11 rounded-xl px-5 text-[14px] font-medium [&_svg]:size-[18px]">
             <Icon name="clockIn" />
             {state?.clockedIn ? t("clockOut") : t("clockIn")}
           </Button>
@@ -165,12 +165,12 @@ export function AttendanceBar({
       )}
       {!isStaff && flash && <span className="mr-auto text-[14px] font-medium text-emerald-700">{flash}</span>}
       {!isStaff && !flash && <span className="mr-auto text-[14px] text-muted-foreground">{t("ownerHint")}</span>}
-      <Button size="sm" variant="outline" className="h-11 rounded-xl px-4 text-[14px] font-semibold [&_svg]:size-[18px]" onClick={() => setOther(true)}>
+      <Button size="sm" variant="outline" className="h-11 rounded-xl px-4 text-[14px] font-medium [&_svg]:size-[18px]" onClick={() => setOther(true)}>
         <Icon name="user" />
         {t("someoneElse")}
       </Button>
       {canGiveAdvance && (
-        <Button size="sm" variant="outline" className="h-11 rounded-xl px-4 text-[14px] font-semibold [&_svg]:size-[18px]" onClick={() => setAdvance(true)}>
+        <Button size="sm" variant="outline" className="h-11 rounded-xl px-4 text-[14px] font-medium [&_svg]:size-[18px]" onClick={() => setAdvance(true)}>
           <Icon name="wallet" />
           {t("advance")}
         </Button>
@@ -208,7 +208,7 @@ function OtherDialog({ open, onClose, summary }: { open: boolean; onClose: (mess
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onClose()}>
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
-          <DialogTitle className="text-[20px] font-bold">{t("otherTitle")}</DialogTitle>
+          <DialogTitle className="text-[20px] font-medium">{t("otherTitle")}</DialogTitle>
           <DialogDescription className="text-[14.5px]">{t("otherBody")}</DialogDescription>
         </DialogHeader>
         <form
@@ -219,11 +219,11 @@ function OtherDialog({ open, onClose, summary }: { open: boolean; onClose: (mess
           }}
           className="grid gap-3"
         >
-          <label className="grid gap-1.5 text-[14px] font-semibold">
+          <label className="grid gap-1.5 text-[14px] font-medium">
             {t("mobile")}
             <Input inputMode="tel" autoComplete="off" value={mobile} onChange={(e) => setMobile(e.target.value)} className="h-11 text-[16px]" />
           </label>
-          <label className="grid gap-1.5 text-[14px] font-semibold">
+          <label className="grid gap-1.5 text-[14px] font-medium">
             {t("pin")}
             <Input type="password" inputMode="numeric" maxLength={4} autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} className="h-11 text-[16px] tracking-widest" />
           </label>
@@ -289,7 +289,7 @@ function AdvanceDialog({ open, onClose }: { open: boolean; onClose: (message?: s
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onClose()}>
       <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
-          <DialogTitle className="text-[20px] font-bold">{t("advanceTitle")}</DialogTitle>
+          <DialogTitle className="text-[20px] font-medium">{t("advanceTitle")}</DialogTitle>
           <DialogDescription className="text-[14.5px]">{t("advanceBody")}</DialogDescription>
         </DialogHeader>
         <form
@@ -300,7 +300,7 @@ function AdvanceDialog({ open, onClose }: { open: boolean; onClose: (message?: s
           }}
           className="grid gap-3"
         >
-          <label className="grid gap-1.5 text-[14px] font-semibold">
+          <label className="grid gap-1.5 text-[14px] font-medium">
             {t("who")}
             <select value={staffId} onChange={(e) => setStaffId(e.target.value)} className="h-11 rounded-lg bg-background px-3 text-[15px] ring-1 ring-input">
               {(people ?? []).map((p) => (
@@ -310,11 +310,11 @@ function AdvanceDialog({ open, onClose }: { open: boolean; onClose: (message?: s
               ))}
             </select>
           </label>
-          <label className="grid gap-1.5 text-[14px] font-semibold">
+          <label className="grid gap-1.5 text-[14px] font-medium">
             {t("amount")}
             <Input inputMode="numeric" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-11 text-[16px] tabular-nums" />
           </label>
-          <label className="grid gap-1.5 text-[14px] font-semibold">
+          <label className="grid gap-1.5 text-[14px] font-medium">
             {t("note")}
             <Input maxLength={120} autoComplete="off" value={note} onChange={(e) => setNote(e.target.value)} className="h-11 text-[15px]" />
           </label>
@@ -374,7 +374,7 @@ function ClockButton({
   const needsClockIn = isStaff && state !== null && !state.clockedIn;
   const label = clockedIn ? t("in", { time: sinceLabel ?? "" }) : t("clockIn");
   const item =
-    "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-[14px] font-[550] text-zinc-800 hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none disabled:opacity-50";
+    "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-[14px] font-medium text-[#111827] hover:bg-neutral-50 focus-visible:ring-3 focus-visible:ring-slate-400/50 focus-visible:outline-none disabled:opacity-50";
 
   return (
     <div ref={box} className="relative shrink-0">
@@ -390,13 +390,13 @@ function ClockButton({
           if (needsClockIn) onClock();
           else setOpen((v) => !v);
         }}
-        className="relative flex size-[52px] items-center justify-center rounded-2xl border border-[#ececf0] bg-white shadow-[0_1px_2px_rgba(16,16,20,.04)] transition duration-150 hover:border-[#ffc9b1] hover:bg-[#fff7f3] focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none active:scale-[.98] disabled:opacity-60"
+        className="relative flex size-[52px] items-center justify-center rounded-lg border border-[#e5e7eb] bg-white shadow-[0_1px_2px_rgba(17,24,39,.05)] transition-colors duration-150 hover:border-slate-300 hover:bg-neutral-50 focus-visible:ring-3 focus-visible:ring-slate-400/50 focus-visible:outline-none active:scale-[.98] disabled:opacity-60"
       >
-        <Icon name="timer" className={`size-6 ${clockedIn ? "text-green-600" : needsClockIn ? "text-[#e2531f]" : "text-zinc-600"}`} />
-        {needsClockIn && <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-[#e2531f] ring-2 ring-white" />}
+        <Icon name="timer" className={`size-6 ${clockedIn ? "text-green-600" : needsClockIn ? "text-amber-600" : "text-gray-600"}`} />
+        {needsClockIn && <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-amber-500 ring-2 ring-white" />}
       </button>
       {open && (
-        <div role="menu" className="absolute top-14 right-0 z-30 w-60 rounded-2xl border border-[#ececf0] bg-white p-1.5 shadow-[0_16px_30px_-12px_rgba(16,16,20,.25)]">
+        <div role="menu" className="absolute top-14 right-0 z-30 w-60 rounded-lg border border-[#e5e7eb] bg-white p-1.5 shadow-[0_16px_30px_-12px_rgba(17,24,39,.25)]">
           {clockedIn && state && (
             <p className="px-3 pt-1.5 pb-1 text-[12.5px] text-zinc-500" role="status">
               {state.late ? t("inLate", { time: sinceLabel ?? "", minutes: state.lateMinutes }) : t("in", { time: sinceLabel ?? "" })}

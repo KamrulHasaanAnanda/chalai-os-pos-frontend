@@ -27,8 +27,8 @@ export function BillSuccessPanel({
         <Icon name="checkCircle" className="size-9" />
       </span>
       <div>
-        <p className="text-[22px] font-bold tracking-tight">{t("paidSuccessTitle")}</p>
-        <p className="mt-1 text-[15px] font-semibold tabular-nums text-muted-foreground">
+        <p className="text-[22px] font-medium tracking-tight">{t("paidSuccessTitle")}</p>
+        <p className="mt-1 text-[15px] font-medium tabular-nums text-muted-foreground">
           {t("paidSuccessDetail", {
             paid: formatTaka(paid),
             change: formatTaka(changeTaka),
@@ -38,20 +38,20 @@ export function BillSuccessPanel({
       <div className="flex w-full max-w-sm flex-col gap-2">
         <Link
           href={orderHref(order.id, "receipt")}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-primary-foreground"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary text-[15px] font-medium text-primary-foreground"
         >
           <Icon name="printer" className="size-5" />
           {t("printReceipt")}
         </Link>
         <Link
           href="/floor"
-          className="inline-flex h-11 items-center justify-center rounded-xl border text-[14px] font-semibold hover:bg-zinc-50"
+          className="inline-flex h-11 items-center justify-center rounded-lg border text-[14px] font-medium hover:bg-zinc-50"
         >
           {t("backToFloor")}
         </Link>
         <Link
           href="/tables"
-          className="inline-flex h-11 items-center justify-center text-[13.5px] font-semibold text-primary"
+          className="inline-flex h-11 items-center justify-center text-[13.5px] font-medium text-primary"
         >
           {t("newOrder")}
         </Link>

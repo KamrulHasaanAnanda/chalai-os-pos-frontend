@@ -23,7 +23,7 @@ export function BillHeaderMenu({ orderId }: { orderId: string }) {
     <div ref={ref} className="relative">
       <button
         type="button"
-        className="inline-flex h-10 min-w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-lg font-bold text-zinc-700 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/25"
+        className="inline-flex h-10 min-w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-lg font-medium text-zinc-700 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/25"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={t("moreActions")}
@@ -34,7 +34,7 @@ export function BillHeaderMenu({ orderId }: { orderId: string }) {
       {open ? (
         <ul
           role="menu"
-          className="absolute top-11 left-0 z-20 min-w-[11rem] overflow-hidden rounded-lg border bg-white py-1 shadow-lg"
+          className="absolute top-11 left-0 z-20 min-w-[11rem] overflow-hidden rounded-lg border bg-white py-1"
         >
           <li>
             <Link

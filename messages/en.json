@@ -336,16 +336,8 @@
       "busy": "Busy {n}",
       "free": "Free {n}"
     },
-    "layout": {
-      "label": "How tables are shown",
-      "cards": "Cards",
-      "scene": "3D"
-    },
     "noMatch": "No table matches.",
     "capped": "Showing {shown} of {total}. Search for a table number to find the rest.",
-    "sceneHint": "Drag to turn the room. Tap a table to open it.",
-    "scene3d": "3D view",
-    "sceneTop": "Top view",
     "tableCard": {
       "eyebrow": "Table",
       "aria": "Table {table}: {status}",
@@ -572,6 +564,7 @@
     "billAnyway": "Bill anyway",
     "sendFirst": "Send first",
     "printKotShort": "Print",
+    "printToken": "Token",
     "removeItem": "Remove {name}",
     "pendingWeb": "Website order waiting for you",
     "fromWeb": "Website",
@@ -595,6 +588,8 @@
     "rounding": "Rounding"
   },
   "bill": {
+    "fullScreen": "Full screen",
+    "exitFullScreen": "Exit full screen",
     "title": "Bill #{number}",
     "backToOrder": "Order",
     "heading": "Bill · {table}",
@@ -1085,6 +1080,7 @@
     "printing": "Printing kitchen ticket…",
     "fromWeb": "Website order",
     "customerHeading": "YOUR ORDER",
+    "poweredBy": "Powered by",
     "customerKeep": "Keep this slip. We will call your number when it is ready."
   },
   "offline": {

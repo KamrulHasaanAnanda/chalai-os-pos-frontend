@@ -37,10 +37,10 @@ export function BillAdjustmentsBar({
   const loyalty = order.loyalty;
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-zinc-50 px-4 py-2.5 sm:px-5">
+    <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[#e5e7eb] px-4 py-2 sm:px-5">
       <span className="sr-only">{t("adjustments")}</span>
       {coupon ? (
-        <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 text-[12.5px] font-semibold text-emerald-900">
+        <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 text-[12.5px] font-medium text-emerald-900">
           {coupon.code}
           <form action={removeCoupon} className="inline">
             <input type="hidden" name="orderId" value={order.id} />
@@ -55,7 +55,7 @@ export function BillAdjustmentsBar({
           type="button"
           onClick={() => setPanel(panel === "coupon" ? null : "coupon")}
           className={cn(
-            "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold",
+            "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium",
             panel === "coupon"
               ? "border-orange-400 bg-orange-50"
               : "border-zinc-200 bg-white hover:bg-zinc-50",
@@ -66,7 +66,7 @@ export function BillAdjustmentsBar({
         </button>
       )}
       {given ? (
-        <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-violet-100 px-2.5 text-[12.5px] font-semibold text-violet-900">
+        <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-violet-100 px-2.5 text-[12.5px] font-medium text-violet-900">
           {t("discountApplied", { amount: given.percent != null ? `${given.percent}%` : formatTaka(given.amountTaka ?? 0) })}
           <button
             type="button"
@@ -82,7 +82,7 @@ export function BillAdjustmentsBar({
           type="button"
           onClick={() => setPanel(panel === "discount" ? null : "discount")}
           className={cn(
-            "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold",
+            "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium",
             panel === "discount"
               ? "border-orange-400 bg-orange-50"
               : "border-zinc-200 bg-white hover:bg-zinc-50",
@@ -96,7 +96,7 @@ export function BillAdjustmentsBar({
         <button
           type="button"
           onClick={() => setPanel(panel === "loyalty" ? null : "loyalty")}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-[13px] font-semibold hover:bg-zinc-50"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-[13px] font-medium hover:bg-zinc-50"
         >
           {t("pointsTitle")}
         </button>
@@ -109,7 +109,7 @@ export function BillAdjustmentsBar({
       ) : null}
 
       {panel === "discount" ? (
-        <form action={applyDiscount} className="w-full basis-full space-y-2 rounded-xl border bg-white p-3">
+        <form action={applyDiscount} className="w-full basis-full space-y-2 rounded-lg border bg-white p-3">
           <input type="hidden" name="orderId" value={order.id} />
           {discountError ? <Notice>{discountError}</Notice> : null}
           <div className="grid grid-cols-[auto_1fr] items-end gap-2">
@@ -117,22 +117,22 @@ export function BillAdjustmentsBar({
               {(["amount", "percent"] as const).map((kind) => (
                 <label key={kind}>
                   <input type="radio" name="kind" value={kind} defaultChecked={kind === (given?.percent != null ? "percent" : "amount")} className="peer sr-only" />
-                  <span className="flex h-10 min-w-12 cursor-pointer items-center justify-center rounded-md px-3 text-[16px] font-bold text-zinc-500 peer-checked:bg-select peer-checked:text-white">
+                  <span className="flex h-10 min-w-12 cursor-pointer items-center justify-center rounded-md px-3 text-[16px] font-medium text-zinc-500 peer-checked:bg-select peer-checked:text-white">
                     {kind === "amount" ? "৳" : "%"}
                   </span>
                 </label>
               ))}
             </fieldset>
-            <input name="value" inputMode="numeric" pattern="[0-9]*" required defaultValue={given?.percent ?? given?.amountTaka ?? ""} className={cn(inputClass, "font-bold tabular-nums")} aria-label={t("discountValue")} />
+            <input name="value" inputMode="numeric" pattern="[0-9]*" required defaultValue={given?.percent ?? given?.amountTaka ?? ""} className={cn(inputClass, "font-medium tabular-nums")} aria-label={t("discountValue")} />
           </div>
           <input name="reason" maxLength={80} defaultValue={given?.reason ?? ""} placeholder={t("discountPlaceholder")} className={inputClass} aria-label={t("discountReason")} />
           <OverrideFields role={user.role} idPrefix="discount" />
-          <button type="submit" className="h-11 w-full rounded-lg bg-primary text-[14px] font-semibold text-primary-foreground">
+          <button type="submit" className="h-11 w-full rounded-lg bg-primary text-[14px] font-medium text-primary-foreground">
             {t("applyDiscount")}
           </button>
           {given ? (
             // Zero takes the discount off; formNoValidate skips the empty-field check.
-            <button type="submit" name="remove" value="1" formNoValidate className="h-10 w-full rounded-lg text-[13.5px] font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50">
+            <button type="submit" name="remove" value="1" formNoValidate className="h-10 w-full rounded-lg text-[13.5px] font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50">
               {t("removeDiscount")}
             </button>
           ) : null}
@@ -140,12 +140,12 @@ export function BillAdjustmentsBar({
       ) : null}
 
       {panel === "loyalty" && order.customer ? (
-        <div className="w-full basis-full rounded-xl border bg-white p-3">
+        <div className="w-full basis-full rounded-lg border bg-white p-3">
           {loyalty ? (
             <form action={returnPoints} className="flex items-center justify-between gap-3">
               <input type="hidden" name="orderId" value={order.id} />
               <p className="text-[13.5px]">{t("pointsUsed", { n: loyalty.spent })}</p>
-              <button type="submit" className="h-10 rounded-lg px-3 text-[13.5px] font-semibold ring-1 ring-zinc-300">
+              <button type="submit" className="h-10 rounded-lg px-3 text-[13.5px] font-medium ring-1 ring-zinc-300">
                 {t("pointsRemove")}
               </button>
             </form>
@@ -162,10 +162,10 @@ export function BillAdjustmentsBar({
                   pattern="[0-9]*"
                   required
                   defaultValue={Math.min(order.customer.points ?? 0, Math.floor(order.dueTaka))}
-                  className={cn(inputClass, "font-bold tabular-nums")}
+                  className={cn(inputClass, "font-medium tabular-nums")}
                   aria-label={t("pointsAmount")}
                 />
-                <button type="submit" className="h-11 shrink-0 rounded-lg bg-primary px-4 text-[14px] font-semibold text-primary-foreground">
+                <button type="submit" className="h-11 shrink-0 rounded-lg bg-primary px-4 text-[14px] font-medium text-primary-foreground">
                   {t("pointsUse")}
                 </button>
               </div>

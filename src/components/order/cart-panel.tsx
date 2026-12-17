@@ -26,7 +26,7 @@ export function CartPanel() {
       : null;
   const errorItem = state?.menuItemId ? byId.get(state.menuItemId) : undefined;
   const error = errorMessage && (
-    <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13.5px] font-semibold text-red-700">
+    <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13.5px] font-medium text-red-700">
       {errorMessage}
       {errorItem && ` (${titleCaseLabel(errorItem.name)})`}
     </p>
@@ -39,7 +39,7 @@ export function CartPanel() {
         {state?.ok && (
           <p
             role="status"
-            className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-[13.5px] font-semibold text-emerald-800"
+            className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-[13.5px] font-medium text-emerald-800"
           >
             <Icon name="checkCircle" className="size-4" />
             {t("sent")}
@@ -58,13 +58,13 @@ export function CartPanel() {
       <input type="hidden" name="clientRequestId" value={requestId} />
       <div className="flex items-center gap-2 pt-1">
         <span className="h-px flex-1 bg-orange-300" aria-hidden />
-        <h3 id={`${formId}-title`} className="text-[12.5px] font-semibold text-orange-800">
+        <h3 id={`${formId}-title`} className="text-[12.5px] font-medium text-orange-800">
           {t("newSection", { n: count })} · {formatTaka(total)}
         </h3>
         <button
           type="button"
           onClick={clear}
-          className="rounded-md px-1.5 py-0.5 text-[12.5px] font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="rounded-md px-1.5 py-0.5 text-[12.5px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           {t("clear")}
         </button>
@@ -119,11 +119,11 @@ function CartLine({ line }: { line: Line }) {
       )}
       <div className="relative flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5">
-            <span className="rounded bg-orange-100 px-1 text-[10.5px] font-bold tracking-wide text-orange-800">
+          <p className="flex items-start gap-1.5">
+            <span className="mt-0.5 shrink-0 rounded bg-orange-100 px-1 text-[10.5px] font-medium tracking-wide text-orange-800">
               {t("newTag")}
             </span>
-            <span className="truncate text-[14.5px] font-semibold" title={name}>
+            <span className="min-w-0 text-[13px] leading-[1.35] font-medium whitespace-normal [overflow-wrap:anywhere]" title={name}>
               {name}
             </span>
           </p>
@@ -141,13 +141,13 @@ function CartLine({ line }: { line: Line }) {
             <button
               type="button"
               onClick={() => setNoteOpen(true)}
-              className="mt-0.5 text-[12.5px] font-semibold text-zinc-600 underline-offset-2 hover:text-zinc-900 hover:underline"
+              className="mt-0.5 text-[12.5px] font-medium text-zinc-600 underline-offset-2 hover:text-zinc-900 hover:underline"
             >
               {t("addNote")}
             </button>
           )}
         </div>
-        <span className="pt-0.5 text-[14px] font-semibold tabular-nums">{formatTaka(unit * line.quantity)}</span>
+        <span className="pt-0.5 text-[13px] font-medium tabular-nums">{formatTaka(unit * line.quantity)}</span>
       </div>
       {showNote && (
         <input
@@ -170,7 +170,7 @@ function CartLine({ line }: { line: Line }) {
           >
             <Icon name="minus" className="size-4" />
           </button>
-          <span className="w-9 text-center text-[15px] font-bold tabular-nums" aria-live="polite">
+          <span className="w-9 text-center text-[15px] font-medium tabular-nums" aria-live="polite">
             {line.quantity}
           </span>
           <button
@@ -222,7 +222,7 @@ export function SendButton({ className }: { className?: string }) {
       disabled={count === 0 || pending}
       aria-busy={pending || undefined}
       className={cn(
-        "relative flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-[15px] font-bold text-primary-foreground shadow-[0_1px_2px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.10)] transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-500 disabled:shadow-none aria-busy:cursor-wait aria-busy:disabled:bg-primary aria-busy:disabled:text-primary-foreground",
+        "relative flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-[13px] whitespace-nowrap font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-500 aria-busy:cursor-wait aria-busy:disabled:bg-primary aria-busy:disabled:text-primary-foreground",
         className,
       )}
     >
@@ -236,7 +236,7 @@ export function SendButton({ className }: { className?: string }) {
 }
 
 const secondary =
-  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-input bg-card px-3 text-[14px] font-semibold text-zinc-900 shadow-xs transition-colors hover:border-zinc-400 hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none aria-disabled:pointer-events-none aria-disabled:opacity-45 [&_svg]:size-[18px] [&_svg]:shrink-0";
+  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-[#e5e7eb] bg-card px-3 text-[13px] font-medium whitespace-nowrap text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none aria-disabled:pointer-events-none aria-disabled:opacity-45 [&_svg]:size-[18px] [&_svg]:shrink-0";
 
 /**
  * Request bill and Bill & payment. Disabled while nothing is on the order; while New lines aren't sent, the first
@@ -279,7 +279,7 @@ export function BillActions({
     <div className="grid gap-2">
       {asking && unsent > 0 && (
         <div role="alert" className="rounded-lg bg-amber-50 p-2.5 text-[13.5px] text-amber-950 ring-1 ring-amber-200">
-          <p className="font-semibold">{t("unsentWarn", { n: unsent })}</p>
+          <p className="font-medium">{t("unsentWarn", { n: unsent })}</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <SendButton className="h-10 text-[14px]" />
             <button type="button" onClick={() => go(asking)} className={cn(secondary, "h-10")}>
@@ -355,9 +355,9 @@ export function OrderPanel({
         role={open ? "dialog" : undefined}
         aria-modal={open || undefined}
         className={cn(
-          "flex min-h-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-xs lg:h-full",
+          "flex min-h-0 flex-col overflow-hidden rounded-lg border border-[#e5e7eb] bg-card lg:h-full",
           open
-            ? "max-lg:fixed max-lg:inset-x-0 max-lg:top-[8dvh] max-lg:bottom-0 max-lg:z-50 max-lg:rounded-b-none max-lg:shadow-2xl"
+            ? "max-lg:fixed max-lg:inset-x-0 max-lg:top-[8dvh] max-lg:bottom-0 max-lg:z-50 max-lg:rounded-b-none"
             : "max-lg:hidden",
         )}
       >
@@ -376,17 +376,17 @@ export function OrderPanel({
       </section>
 
       {/* Narrow screens: what's on the order, one tap to open it, and Send. */}
-      <div className="fixed inset-x-0 bottom-16 z-30 border-t bg-card p-3 shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.25)] md:bottom-0 md:left-16 lg:hidden print:hidden">
+      <div className="fixed inset-x-0 bottom-16 z-30 border-t bg-card p-3 md:bottom-0 md:left-16 lg:hidden print:hidden">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border px-3 text-left hover:border-zinc-400 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none"
+            className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border px-3 text-left hover:border-zinc-400 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none"
           >
-            <span className="truncate text-[14.5px] font-semibold tabular-nums">
+            <span className="truncate text-[14.5px] font-medium tabular-nums">
               {t("summary", { n: items, total: formatTaka(total) })}
             </span>
-            <span className="shrink-0 text-[13.5px] font-semibold text-select">{t("viewOrder")}</span>
+            <span className="shrink-0 text-[13.5px] font-medium text-select">{t("viewOrder")}</span>
           </button>
           {cart && cart.count > 0 && <SendButton className="w-auto shrink-0" />}
         </div>

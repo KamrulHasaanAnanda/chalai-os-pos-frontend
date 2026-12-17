@@ -90,7 +90,7 @@ export function TablesBoard({
 
   if (totalShown === 0) {
     return (
-      <p className="rounded-xl border border-dashed py-12 text-center text-[14px] text-muted-foreground">
+      <p className="rounded-lg border border-dashed border-[#e5e7eb] py-12 text-center text-[14px] text-muted-foreground">
         {t("noMatch")}
       </p>
     );
@@ -107,7 +107,7 @@ export function TablesBoard({
         return (
           <section key={area.id} id={`area-${area.id}`} className="scroll-mt-24">
             {multi ? (
-              <h2 className="mb-3 text-[15px] font-semibold tracking-tight text-zinc-800">
+              <h2 className="mb-3 text-[15px] font-medium tracking-tight text-[#111827]">
                 {tCard("section", {
                   name: area.name,
                   busy,

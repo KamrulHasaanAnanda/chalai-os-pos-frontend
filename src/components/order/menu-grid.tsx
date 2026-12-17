@@ -84,10 +84,10 @@ export function MenuPicker() {
   };
 
   return (
-    <section aria-label={t("title")} className="md:grid md:h-full md:min-h-0 md:grid-cols-[184px_minmax(0,1fr)] md:gap-4">
+    <section aria-label={t("title")} className="md:grid md:h-full md:min-h-0 md:grid-cols-[168px_minmax(0,1fr)] md:gap-4">
       {/* Categories: a sticky rail beside the grid; a chip row on phones. */}
-      <nav aria-label={t("categories")} className="max-md:sticky max-md:top-14 max-md:z-10 max-md:-mx-4 max-md:bg-background max-md:px-4 max-md:py-2 md:min-h-0 md:self-start md:overflow-y-auto md:rounded-[20px] md:border md:border-[#ececef] md:bg-white md:p-1.5 md:shadow-[0_1px_2px_rgba(16,16,20,.04),0_12px_32px_-24px_rgba(16,16,20,.25)] md:max-h-full">
-        <p className="hidden px-3 py-2 text-[11px] font-semibold tracking-[.12em] text-zinc-400 uppercase md:block">{t("menuLabel")}</p>
+      <nav aria-label={t("categories")} className="max-md:sticky max-md:top-14 max-md:z-10 max-md:-mx-4 max-md:bg-background max-md:px-4 max-md:py-2 md:min-h-0 md:self-start md:overflow-y-auto md:rounded-lg md:border md:border-[#e5e7eb] md:bg-white md:p-1.5 md:max-h-full">
+        <p className="hidden px-3 py-2 text-[12px] font-medium text-gray-500 md:block">{t("menuLabel")}</p>
         <ul className="flex gap-1.5 max-md:overflow-x-auto md:flex-col md:gap-0.5">
           {categories.map((c) => {
             const on = c.id === current;
@@ -100,11 +100,11 @@ export function MenuPicker() {
                   disabled={shown === 0}
                   aria-current={on ? "true" : undefined}
                   className={cn(
-                    "relative flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-[13.5px] font-medium transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none disabled:opacity-40",
-                    "md:gap-1.5 md:rounded-xl md:pr-[5px] md:pl-[11px] md:text-[13px]",
+                    "relative flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-[12.5px] font-medium transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none disabled:opacity-40",
+                    "md:min-h-[38px] md:gap-1.5 md:pr-[5px] md:pl-[11px]",
                     "max-md:rounded-full max-md:border max-md:bg-card max-md:min-h-10",
                     on
-                      ? "bg-zinc-900 text-white max-md:border-zinc-900 max-md:bg-zinc-900 md:bg-[#fff1ea] md:font-semibold md:text-orange-700"
+                      ? "bg-zinc-900 text-white max-md:border-zinc-900 max-md:bg-zinc-900 md:bg-[#fff1ea] md:font-medium md:text-orange-700"
                       : "text-zinc-700 hover:bg-zinc-200/60 hover:text-zinc-950 md:font-normal md:text-zinc-600 md:hover:bg-[#f6f6f8] md:hover:text-zinc-900",
                   )}
                 >
@@ -112,9 +112,9 @@ export function MenuPicker() {
                   <span className="min-w-0 flex-1 leading-snug md:truncate md:leading-normal">{titleCaseLabel(c.name)}</span>
                   <span
                     className={cn(
-                      "text-[12px] tabular-nums md:flex md:h-5 md:min-w-[22px] md:items-center md:justify-center md:rounded-full md:px-1.5 md:text-[11px] md:font-medium",
+                      "text-[11.5px] tabular-nums md:flex md:h-5 md:min-w-[22px] md:items-center md:justify-center md:rounded-full md:px-1.5 md:font-medium",
                       on
-                        ? "text-white/70 md:bg-[#e2531f] md:text-white md:shadow-[0_4px_10px_-4px_rgba(226,83,31,.7)]"
+                        ? "text-white/70 md:bg-[#e2531f] md:text-white"
                         : "text-muted-foreground md:bg-[#f4f4f5] md:text-zinc-500",
                     )}
                   >
@@ -152,7 +152,7 @@ export function MenuPicker() {
                 }}
                 placeholder={t("searchPlaceholder")}
                 aria-describedby="menu-search-hint"
-                className="h-12 w-full rounded-xl border border-input bg-card pr-12 pl-10 text-[15px] shadow-xs outline-none placeholder:text-muted-foreground focus:border-select focus:ring-3 focus:ring-select/20 [&::-webkit-search-cancel-button]:hidden"
+                className="h-11 w-full rounded-lg border border-[#e5e7eb] bg-card pr-9 pl-10 text-[13.5px] outline-none placeholder:text-muted-foreground focus:border-select focus:ring-3 focus:ring-select/20 [&::-webkit-search-cancel-button]:hidden"
               />
               <kbd
                 aria-hidden
@@ -168,7 +168,7 @@ export function MenuPicker() {
                 aria-checked={askToppings}
                 onClick={() => setAskToppings(!askToppings)}
                 title={t("askToppingsHint")}
-                className="flex h-12 shrink-0 items-center gap-2 rounded-xl border bg-card px-3 text-[13px] font-medium text-zinc-700 hover:border-zinc-400 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none"
+                className="flex h-11 shrink-0 items-center gap-2 rounded-lg border border-[#e5e7eb] bg-card px-3 text-[12.5px] font-medium text-zinc-700 hover:border-zinc-400 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none"
               >
                 <span
                   aria-hidden
@@ -179,7 +179,7 @@ export function MenuPicker() {
                 >
                   <span
                     className={cn(
-                      "absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-sm transition-transform",
+                      "absolute top-0.5 left-0.5 size-4 rounded-full bg-white transition-transform",
                       askToppings && "translate-x-3",
                     )}
                   />
@@ -202,7 +202,7 @@ export function MenuPicker() {
                 setQuery("");
                 search.current?.focus();
               }}
-              className="h-10 rounded-lg border bg-card px-4 text-[14px] font-semibold hover:border-zinc-400"
+              className="h-10 rounded-lg border border-[#e5e7eb] bg-card px-4 text-[14px] font-medium hover:border-zinc-400"
             >
               {t("clearSearch")}
             </button>
@@ -220,11 +220,11 @@ export function MenuPicker() {
             >
               <h3
                 id={`menu-cat-title-${c.id}`}
-                className="mb-2 text-[13px] font-semibold tracking-wide text-muted-foreground"
+                className="mb-2 text-[13px] font-medium text-[#111827]"
               >
                 {titleCaseLabel(c.name)}
               </h3>
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2">
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
                 {c.items.map((item) => (
                   <li key={item.id}>
                     <Tile item={item} />
@@ -284,9 +284,9 @@ function Tile({ item }: { item: MenuItem }) {
       }}
       aria-label={t("addOne", { name })}
       className={cn(
-        "group relative flex h-full min-h-[88px] w-full flex-col overflow-hidden rounded-xl border bg-card text-left shadow-xs transition-[transform,border-color,box-shadow] duration-100 select-none [-webkit-touch-callout:none]",
-        "hover:border-zinc-400 hover:shadow-sm focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none active:scale-[0.97] motion-reduce:active:scale-100",
-        "disabled:cursor-not-allowed disabled:opacity-55 disabled:shadow-none disabled:hover:border-border disabled:active:scale-100",
+        "group relative flex h-full min-h-[72px] w-full flex-col overflow-hidden rounded-lg border border-[#e5e7eb] bg-card text-left transition-colors duration-100 select-none [-webkit-touch-callout:none]",
+        "hover:border-slate-300 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none active:bg-neutral-50",
+        "disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:border-[#e5e7eb]",
         quantity > 0 && "border-select ring-1 ring-select",
         flagged && "border-red-500 ring-1 ring-red-500",
       )}
@@ -301,14 +301,14 @@ function Tile({ item }: { item: MenuItem }) {
         />
       )}
       <span className="flex flex-col gap-1 p-3">
-        <span className="line-clamp-2 text-[14.5px] leading-snug font-semibold text-zinc-900" title={name}>
+        <span className="line-clamp-3 text-[13px] leading-[1.35] font-medium text-[#111827]" title={name}>
           {name}
         </span>
-        <span className="flex flex-wrap items-center gap-1.5 text-[14px] tabular-nums">
+        <span className="flex flex-wrap items-center gap-1.5 text-[12.5px] tabular-nums">
           {unavailable ? (
-            <span className="font-semibold text-red-700">{t("soldOut")}</span>
+            <span className="font-medium text-red-700">{t("soldOut")}</span>
           ) : (
-            <span className="font-medium text-zinc-600">{formatTaka(item.priceTaka)}</span>
+            <span className="font-normal text-gray-500">{formatTaka(item.priceTaka)}</span>
           )}
           {!unavailable && item.wasPriceTaka !== undefined && item.wasPriceTaka > item.priceTaka ? (
             // A deal is running: the dish's own price, crossed out (the deal price is what's charged).
@@ -317,7 +317,7 @@ function Tile({ item }: { item: MenuItem }) {
           {!unavailable && left !== null && (
             <span
               className={cn(
-                "rounded px-1 text-[11.5px] font-semibold",
+                "rounded px-1 text-[11.5px] font-medium",
                 left - quantity <= 3 ? "bg-amber-100 text-amber-900" : "bg-zinc-100 text-zinc-700",
               )}
             >
@@ -329,7 +329,7 @@ function Tile({ item }: { item: MenuItem }) {
       {quantity > 0 && (
         <span
           aria-hidden
-          className="absolute top-1.5 right-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-select px-1.5 text-[12.5px] font-bold text-white shadow-sm ring-2 ring-white tabular-nums"
+          className="absolute top-1.5 right-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-select px-1.5 text-[12.5px] font-medium text-white ring-2 ring-white tabular-nums"
         >
           {quantity}
         </span>

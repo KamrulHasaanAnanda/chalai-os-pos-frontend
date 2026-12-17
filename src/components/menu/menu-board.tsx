@@ -7,6 +7,7 @@ import { setAvailability, setCategoryAvailability, setStock } from "@/actions/me
 import { Icon } from "@/components/icons";
 import type { MenuCategory, MenuItem } from "@/lib/api/types";
 import { formatTaka } from "@/lib/format";
+import { toSentenceCase } from "@/lib/sentence-case";
 import { cn } from "@/lib/utils";
 
 const LOW_STOCK = 3;
@@ -72,7 +73,7 @@ export function MenuBoard({ menu, errors }: { menu: MenuCategory[]; errors: Menu
       {menu.length > 1 && (
         <nav
           aria-label={t("categories")}
-          className="sticky top-[4.5rem] hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto rounded-2xl border border-[#ececef] bg-white p-2 shadow-xs lg:block"
+          className="sticky top-[4.5rem] hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto rounded-lg border border-[#e5e7eb] bg-white p-2 lg:block"
         >
           <ul className="space-y-0.5">
             {menu.map((category) => {
@@ -83,17 +84,17 @@ export function MenuBoard({ menu, errors }: { menu: MenuCategory[]; errors: Menu
                     href={`#cat-${category.id}`}
                     aria-current={on ? "true" : undefined}
                     className={cn(
-                      "flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-2.5 text-[13.5px] transition-colors focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none",
+                      "flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-[12.5px] focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none",
                       on
-                        ? "bg-[#18181b] font-semibold text-white shadow-[0_6px_14px_-6px_rgba(24,24,27,.5)]"
-                        : "font-medium text-zinc-500 hover:text-zinc-900",
+                        ? "bg-[#111827] text-white"
+                        : "text-gray-700",
                     )}
                   >
-                    <span className="min-w-0 truncate">{category.name}</span>
+                    <span className="min-w-0 truncate">{toSentenceCase(category.name)}</span>
                     <span
                       className={cn(
-                        "rounded-full px-2 py-px text-[11.5px] font-semibold tabular-nums",
-                        on ? "bg-white/20 text-white" : "bg-[#f4f4f5] text-zinc-500",
+                        "text-[12px] font-normal tabular-nums",
+                        on ? "text-white/65" : "text-gray-400",
                       )}
                     >
                       {category.items.length}
@@ -107,7 +108,7 @@ export function MenuBoard({ menu, errors }: { menu: MenuCategory[]; errors: Menu
       )}
 
       <div className={cn("min-w-0", menu.length <= 1 && "lg:col-span-2")}>
-        <div className="sticky top-14 z-10 -mx-1 mb-4 space-y-3 bg-[#f7f7f8]/[.88] px-1 py-3 backdrop-blur">
+        <div className="sticky top-14 z-10 -mx-1 mb-4 space-y-3 bg-[#f4f5f7] px-1 py-3">
           {menu.length > 1 && (
             <nav aria-label={t("categories")} className="-mx-1 overflow-x-auto px-1 lg:hidden">
               <ul className="flex gap-2">
@@ -115,9 +116,9 @@ export function MenuBoard({ menu, errors }: { menu: MenuCategory[]; errors: Menu
                   <li key={category.id} className="shrink-0">
                     <a
                       href={`#cat-${category.id}`}
-                      className="flex min-h-9 items-center gap-1.5 rounded-full border border-[#ececef] bg-white px-3.5 text-[13px] font-medium text-zinc-700 focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none"
+                      className="flex min-h-9 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-white px-3.5 text-[13px] text-gray-700 focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none"
                     >
-                      {category.name}
+                      {toSentenceCase(category.name)}
                       <span className="text-[12px] text-zinc-500 tabular-nums">{category.items.length}</span>
                     </a>
                   </li>
@@ -126,7 +127,7 @@ export function MenuBoard({ menu, errors }: { menu: MenuCategory[]; errors: Menu
             </nav>
           )}
           <ul className="flex flex-wrap gap-2">
-            <Pill dot="bg-orange-500 ring-[3px] ring-orange-500/15" count={onCount} label={t("pillOn")} active={filter === "on"} onClick={() => toggleFilter("on")} />
+            <Pill dot="bg-[#111827]" count={onCount} label={t("pillOn")} active={filter === "on"} onClick={() => toggleFilter("on")} />
             {offCount > 0 && (
               <Pill dot="bg-zinc-400" count={offCount} label={t("pillOff")} active={filter === "off"} onClick={() => toggleFilter("off")} />
             )}
@@ -147,10 +148,10 @@ export function MenuBoard({ menu, errors }: { menu: MenuCategory[]; errors: Menu
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t("searchPlaceholder")}
                 autoComplete="off"
-                className="h-11 w-full rounded-xl border border-[#ececef] bg-white pr-3 pl-10 text-[14px] outline-none placeholder:text-zinc-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/12"
+                className="h-11 w-full rounded-lg border border-[#e5e7eb] bg-white pr-3 pl-10 text-[13px] outline-none placeholder:text-zinc-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/12"
               />
             </div>
-            <div role="group" aria-label={t("filterLabel")} className="flex gap-0.5 rounded-xl bg-[#ececef] p-1">
+            <div role="group" aria-label={t("filterLabel")} className="flex gap-0.5 rounded-lg border border-[#e5e7eb] bg-white p-1">
               {(
                 [
                   ["all", t("filterAll")],
@@ -164,8 +165,8 @@ export function MenuBoard({ menu, errors }: { menu: MenuCategory[]; errors: Menu
                   aria-pressed={filter === value}
                   onClick={() => setFilter(value)}
                   className={cn(
-                    "h-9 rounded-[9px] px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none max-sm:min-h-11",
-                    filter === value ? "bg-white text-zinc-900 shadow-[0_1px_3px_rgba(16,16,20,.12)]" : "text-zinc-600 hover:text-zinc-900",
+                    "h-9 rounded-md px-3.5 text-[13px] font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none max-sm:min-h-11",
+                    filter === value ? "bg-[#111827] text-white" : "text-gray-600",
                   )}
                 >
                   {text}
@@ -176,7 +177,7 @@ export function MenuBoard({ menu, errors }: { menu: MenuCategory[]; errors: Menu
         </div>
 
         {sections.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-[#e2e2e6] py-12 text-center text-[14px] text-zinc-600">{t("noMatch")}</p>
+          <p className="rounded-lg border border-dashed border-[#e5e7eb] py-12 text-center text-[14px] text-zinc-600">{t("noMatch")}</p>
         ) : (
           <div className="space-y-8">
             {sections.map(({ category, shown }) => {
@@ -184,10 +185,10 @@ export function MenuBoard({ menu, errors }: { menu: MenuCategory[]; errors: Menu
               return (
                 <section key={category.id} id={`cat-${category.id}`} aria-labelledby={`cat-title-${category.id}`} className="scroll-mt-44">
                   <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <h2 id={`cat-title-${category.id}`} className="text-[17px] font-bold tracking-tight">
-                      {category.name}
+                    <h2 id={`cat-title-${category.id}`} className="text-[14px] font-medium text-[#111827]">
+                      {toSentenceCase(category.name)}
                     </h2>
-                    <span className="rounded-full border border-[#ececef] bg-white px-2.5 py-0.5 text-[12px] font-medium text-zinc-600 tabular-nums">
+                    <span className="rounded-md border border-[#e5e7eb] bg-white px-2.5 py-0.5 text-[12px] font-normal text-gray-600 tabular-nums">
                       {off > 0 ? (
                         <span className="text-red-700">{t("categoryOff", { n: off, total: category.items.length })}</span>
                       ) : (
@@ -196,7 +197,7 @@ export function MenuBoard({ menu, errors }: { menu: MenuCategory[]; errors: Menu
                     </span>
                     <BulkToggle category={category} />
                   </div>
-                  <ul className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))" }}>
+                  <ul className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))" }}>
                     {shown.map((item) => (
                       <DishCard key={item.id} item={item} error={errors[item.id]?.item} stockError={errors[item.id]?.stock} />
                     ))}
@@ -219,12 +220,12 @@ function Pill({ dot, count, label, active, onClick }: { dot: string; count: numb
         aria-pressed={active}
         onClick={onClick}
         className={cn(
-          "flex min-h-9 items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-[13px] text-zinc-600 transition-[transform,border-color] hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-          active ? "border-zinc-900" : "border-[#ececef]",
+          "flex min-h-9 items-center gap-2 rounded-lg border bg-white px-3 py-1.5 text-[13px] text-gray-600 focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none",
+          active ? "border-[#111827]" : "border-[#e5e7eb]",
         )}
       >
         <span aria-hidden className={cn("size-2 rounded-full", dot)} />
-        <b className="font-bold text-zinc-900 tabular-nums">{count}</b>
+        <b className="font-medium text-[#111827] tabular-nums">{count}</b>
         {label}
       </button>
     </li>
@@ -250,7 +251,7 @@ function BulkToggle({ category }: { category: MenuCategory }) {
       <input type="hidden" name="isAvailable" value={target ? "true" : "false"} />
       <button
         type="submit"
-        aria-label={t("bulkAria", { action, category: category.name })}
+        aria-label={t("bulkAria", { action, category: toSentenceCase(category.name) })}
         onClick={(e) => {
           if (armed) return;
           e.preventDefault();
@@ -259,8 +260,8 @@ function BulkToggle({ category }: { category: MenuCategory }) {
         }}
         onBlur={() => setArmed(false)}
         className={cn(
-          "min-h-9 rounded-full border bg-white px-3.5 text-[12.5px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none",
-          armed ? "border-red-300 text-red-700" : "border-[#e2e2e6] text-zinc-700 hover:border-zinc-400",
+          "min-h-9 rounded-lg border bg-white px-3.5 text-[12.5px] font-medium focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none",
+          armed ? "border-red-300 text-red-700" : "border-[#e5e7eb] text-gray-700",
         )}
       >
         <span aria-live="polite">{armed ? t("confirmAgain") : action}</span>
@@ -272,14 +273,14 @@ function BulkToggle({ category }: { category: MenuCategory }) {
 function DishCard({ item, error, stockError }: { item: MenuItem; error?: string; stockError?: string }) {
   const t = useTranslations("menu");
   const on = item.isAvailable;
+  const name = toSentenceCase(item.name);
   const left = item.stockLeft ?? null;
   return (
     <li
       id={`item-${item.id}`}
       className={cn(
-        "scroll-mt-44 rounded-2xl border p-4 shadow-[0_1px_2px_rgba(16,16,20,.04)] transition-[transform,box-shadow,border-color] duration-150",
-        "hover:-translate-y-0.5 hover:border-[#e2e2e6] hover:shadow-[0_12px_28px_-16px_rgba(16,16,20,.22)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-        on ? "border-[#ececef] bg-white" : "border-[#ececef] bg-[#fbfbfb]",
+        "scroll-mt-44 rounded-lg border border-[#e5e7eb] px-4 py-3.5",
+        on ? "bg-white" : "bg-[#fbfbfb]",
       )}
     >
       <div className="flex items-start gap-3">
@@ -287,10 +288,10 @@ function DishCard({ item, error, stockError }: { item: MenuItem; error?: string;
           <img src={item.photoUrl} alt="" loading="lazy" className={cn("size-10 shrink-0 rounded-lg object-cover", !on && "opacity-40 grayscale")} />
         )}
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-          <p className={cn("min-w-0 text-[15px] leading-snug font-semibold tracking-tight capitalize", on ? "text-zinc-900" : "text-zinc-400")} title={item.name}>
-            {item.name}
+          <p className={cn("min-w-0 text-[13px] leading-snug font-medium [overflow-wrap:anywhere]", on ? "text-[#111827]" : "text-gray-400")} title={name}>
+            {name}
           </p>
-          {!on && <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11.5px] font-semibold text-zinc-600">{t("soldOut")}</span>}
+          {!on && <span className="rounded-md bg-gray-100 px-2 py-0.5 text-[11.5px] text-gray-600">{t("soldOut")}</span>}
         </div>
         <form action={setAvailability} className="shrink-0">
           <input type="hidden" name="itemId" value={item.id} />
@@ -299,31 +300,31 @@ function DishCard({ item, error, stockError }: { item: MenuItem; error?: string;
             type="submit"
             role="switch"
             aria-checked={on}
-            aria-label={t("toggle", { name: item.name })}
+            aria-label={t("toggle", { name })}
             title={on ? t("markSoldOut") : t("markAvailable")}
             className={cn(
-              "relative block h-[26px] w-[46px] rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:ring-offset-2 focus-visible:outline-none",
-              on ? "bg-[#e2531f] shadow-[0_4px_10px_-3px_rgba(226,83,31,.55)]" : "bg-zinc-200 hover:bg-zinc-300",
+              "relative block h-[22px] w-[38px] rounded-full focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:ring-offset-2 focus-visible:outline-none",
+              on ? "bg-[#111827]" : "bg-gray-300",
             )}
           >
-            <span aria-hidden className={cn("absolute top-[3px] left-[3px] size-5 rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none", on && "translate-x-5")} />
+            <span aria-hidden className={cn("absolute top-[3px] left-[3px] size-4 rounded-full bg-white", on && "translate-x-4")} />
           </button>
         </form>
       </div>
 
       {/* Price and portion count; the count opens its own small editor underneath. */}
       <details className="group" open={!!stockError}>
-        <summary className="mt-3.5 flex cursor-pointer list-none flex-wrap items-center gap-x-2.5 gap-y-1 [&::-webkit-details-marker]:hidden">
-          <span className={cn("text-[18px] font-bold tabular-nums", on ? "text-zinc-900" : "text-zinc-400")}>{formatTaka(item.priceTaka)}</span>
+        <summary className="mt-2.5 flex cursor-pointer list-none flex-wrap items-center gap-x-2.5 gap-y-1 [&::-webkit-details-marker]:hidden">
+          <span className={cn("text-[13.5px] font-medium tabular-nums", on ? "text-[#111827]" : "text-gray-400")}>{formatTaka(item.priceTaka)}</span>
           {left === null ? (
-            <span className="flex h-[26px] items-center gap-1 rounded-full bg-[#f4f4f5] px-2.5 text-[12px] font-medium text-zinc-600 transition-colors group-open:bg-zinc-200 hover:bg-zinc-200">
+            <span className="flex h-[26px] items-center gap-1 rounded-md bg-gray-100 px-2.5 text-[12px] text-gray-600 group-open:bg-gray-200">
               <Icon name="plus" className="size-3" />
               {t("addCount")}
             </span>
           ) : (
             <span
               className={cn(
-                "flex h-[26px] items-center rounded-full px-2.5 text-[12px] font-semibold tabular-nums",
+                "flex h-[26px] items-center rounded-md px-2.5 text-[12px] font-medium tabular-nums",
                 left === 0 ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800",
               )}
             >
@@ -333,7 +334,7 @@ function DishCard({ item, error, stockError }: { item: MenuItem; error?: string;
         </summary>
         <form action={setStock} className="mt-2.5 flex flex-wrap items-center gap-2">
           <input type="hidden" name="itemId" value={item.id} />
-          <label className="flex h-9 items-center gap-2 rounded-lg border border-[#ececef] bg-white pr-1 pl-3 focus-within:border-orange-500">
+          <label className="flex h-9 items-center gap-2 rounded-lg border border-[#e5e7eb] bg-white pr-1 pl-3 focus-within:border-orange-500">
             <span className="text-[12.5px] font-medium text-zinc-600">{t("portionsLeft")}</span>
             <input
               name="stockLeft"
@@ -343,14 +344,14 @@ function DishCard({ item, error, stockError }: { item: MenuItem; error?: string;
               defaultValue={left ?? ""}
               placeholder="20"
               aria-label={t("countFor", { name: item.name })}
-              className="w-14 bg-transparent text-right text-[15px] font-semibold tabular-nums outline-none"
+              className="w-14 bg-transparent text-right text-[14px] font-medium tabular-nums outline-none"
             />
           </label>
-          <button type="submit" className="h-9 rounded-lg bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+          <button type="submit" className="h-9 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground">
             {t("saveCount")}
           </button>
           {left !== null && (
-            <button type="submit" name="clear" value="1" className="h-9 rounded-lg px-2.5 text-[13px] font-medium text-zinc-600 transition-colors hover:text-zinc-900">
+            <button type="submit" name="clear" value="1" className="h-9 rounded-lg px-2.5 text-[13px] font-medium text-zinc-600">
               {t("stopCounting")}
             </button>
           )}

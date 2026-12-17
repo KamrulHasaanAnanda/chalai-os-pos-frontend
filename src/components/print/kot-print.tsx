@@ -33,24 +33,24 @@ function printOnce(after: () => void) {
 }
 
 /** In a hidden frame (?frame=1): prints at once, records it, then tells the parent page so the next slip can go. */
-export function KotFramePrint({ roundId, fallback }: { roundId: string; fallback: boolean }) {
+export function KotFramePrint({ roundId, fallback, token = false }: { roundId: string; fallback: boolean; token?: boolean }) {
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    printOnce(() => {
-      void markPrinted(roundId, fallback).finally(() => {
+    void Promise.all(Array.from(document.images, (image) => image.decode().catch(() => undefined))).then(() => printOnce(() => {
+      void (token ? Promise.resolve() : markPrinted(roundId, fallback)).finally(() => {
         window.parent?.postMessage({ type: KOT_DONE, roundId }, window.location.origin);
       });
-    });
-  }, [roundId, fallback]);
+    }));
+  }, [roundId, fallback, token]);
   return null;
 }
 
 /** The Print button on the KOT page: a hand print. */
-export function PrintKotNow({ roundId, className, children }: { roundId: string; className?: string; children: React.ReactNode }) {
+export function PrintKotNow({ roundId, token = false, className, children }: { roundId: string; token?: boolean; className?: string; children: React.ReactNode }) {
   return (
-    <button type="button" className={className} onClick={() => printOnce(() => void markPrinted(roundId, false))}>
+    <button type="button" className={className} onClick={() => printOnce(() => void (token ? undefined : markPrinted(roundId, false)))}>
       {children}
     </button>
   );

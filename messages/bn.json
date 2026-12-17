@@ -336,16 +336,8 @@
       "busy": "ব্যস্ত {n}",
       "free": "খালি {n}"
     },
-    "layout": {
-      "label": "টেবিল কীভাবে দেখাবে",
-      "cards": "কার্ড",
-      "scene": "3D"
-    },
     "noMatch": "কোনো টেবিল মেলেনি।",
     "capped": "{total}টির মধ্যে {shown}টি দেখানো হচ্ছে। বাকিগুলো পেতে টেবিল নম্বর খুঁজুন।",
-    "sceneHint": "ঘর ঘোরাতে টেনে আনুন। টেবিল খুলতে টেবিলে চাপুন।",
-    "scene3d": "3D ভিউ",
-    "sceneTop": "টপ ভিউ",
     "tableCard": {
       "eyebrow": "টেবিল",
       "aria": "টেবিল {table}: {status}",
@@ -572,6 +564,7 @@
     "billAnyway": "তবুও বিল করুন",
     "sendFirst": "আগে পাঠান",
     "printKotShort": "প্রিন্ট",
+    "printToken": "টোকেন",
     "removeItem": "{name} বাদ দিন",
     "pendingWeb": "ওয়েবসাইটের অর্ডার আপনার অপেক্ষায়",
     "fromWeb": "ওয়েবসাইট",
@@ -595,6 +588,8 @@
     "rounding": "রাউন্ডিং"
   },
   "bill": {
+    "fullScreen": "ফুল স্ক্রিন",
+    "exitFullScreen": "ফুল স্ক্রিন বন্ধ করুন",
     "title": "বিল #{number}",
     "backToOrder": "অর্ডার",
     "heading": "বিল · {table}",
@@ -1085,6 +1080,7 @@
     "printing": "কিচেন টিকিট প্রিন্ট হচ্ছে…",
     "fromWeb": "ওয়েবসাইটের অর্ডার",
     "customerHeading": "আপনার অর্ডার",
+    "poweredBy": "সহযোগিতায়",
     "customerKeep": "এই স্লিপটি রাখুন। খাবার তৈরি হলে আপনার নম্বর ডাকা হবে।"
   },
   "offline": {

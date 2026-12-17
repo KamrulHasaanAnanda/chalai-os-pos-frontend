@@ -5,6 +5,7 @@ import { BillAdjustmentsBar } from "@/components/bill/bill-adjustments-bar";
 import { BillCustomerRow } from "@/components/bill/bill-customer-row";
 import { BillHeaderMenu } from "@/components/bill/bill-header-menu";
 import { BillSuccessPanel } from "@/components/bill/bill-success-panel";
+import { FullScreenButton } from "@/components/bill/full-screen-button";
 import { Icon } from "@/components/icons";
 import { OrderTotals } from "@/components/order-totals";
 import { Notice } from "@/components/app/field";
@@ -18,7 +19,7 @@ import { tokenKind } from "@/lib/token-label";
 import { cn } from "@/lib/utils";
 
 const panel =
-  "flex min-h-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-sm";
+  "flex min-h-0 flex-col overflow-hidden rounded-lg border border-[#e5e7eb] bg-card";
 
 export function BillView({
   order,
@@ -61,23 +62,26 @@ export function BillView({
   ].filter(Boolean);
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-[1500px] flex-col gap-4 px-3 py-3 sm:px-4 lg:min-h-[calc(100dvh-7.5rem)] lg:flex-row lg:gap-4">
+    <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 text-[#111827] lg:-mt-2 lg:-mb-6 lg:h-[calc(100dvh-96px)] lg:min-h-0 lg:flex-row [main:has(&)]:bg-[#f4f5f7] [:root:fullscreen_&]:fixed [:root:fullscreen_&]:inset-0 [:root:fullscreen_&]:z-40 [:root:fullscreen_&]:m-0 [:root:fullscreen_&]:h-dvh [:root:fullscreen_&]:max-w-none [:root:fullscreen_&]:overflow-y-auto [:root:fullscreen_&]:bg-[#f4f5f7] [:root:fullscreen_&]:p-4 [&_.font-black]:font-medium [&_.font-bold]:font-medium [&_.font-semibold]:font-medium">
       <section aria-labelledby="bill-items" className={cn(panel, "lg:w-[45%] lg:flex-1")}>
-        <header className="shrink-0 border-b px-4 pt-3 pb-3 sm:px-5">
+        <header className="shrink-0 border-b border-[#e5e7eb] px-4 py-2.5 sm:px-5">
           <div className="flex items-center gap-2">
             <Link
               href={orderHref(order.id)}
-              className="-ml-1 inline-flex min-h-10 items-center gap-0.5 rounded-md px-1.5 text-[13px] font-semibold text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/25"
+              className="-ml-1 inline-flex min-h-10 items-center gap-0.5 rounded-md px-1.5 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/25"
             >
               <Icon name="back" className="size-4" />
               {t("backToOrder")}
             </Link>
-            <BillHeaderMenu orderId={order.id} />
+            <div className="ml-auto flex items-center gap-2">
+              <BillHeaderMenu orderId={order.id} />
+              <FullScreenButton />
+            </div>
           </div>
-          <h1 id="bill-items" className="mt-2 text-[22px] font-bold tracking-tight sm:text-[24px]">
+          <h1 id="bill-items" className="mt-1 text-[22px] font-medium tracking-tight">
             {t("heading", { table: tableTitle })}
           </h1>
-          <p className="mt-1 max-w-full text-[13px] leading-snug font-medium text-pretty text-muted-foreground">
+          <p className="max-w-full text-[13px] leading-snug text-pretty text-gray-500">
             {metaParts.join(" · ")}
           </p>
         </header>
@@ -94,7 +98,7 @@ export function BillView({
           {open && pendingRounds > 0 ? (
             <Notice className="mb-3" tone="info">
               {t("pendingRounds")}{" "}
-              <Link href={orderHref(order.id)} className="font-semibold underline">
+              <Link href={orderHref(order.id)} className="font-medium underline">
                 {t("goApprove")}
               </Link>
             </Notice>
@@ -103,30 +107,30 @@ export function BillView({
           {lines.length === 0 ? (
             <p className="py-8 text-center text-[14px] text-muted-foreground">{t("noItems")}</p>
           ) : (
-            <table className="w-full text-[14px]">
+            <table className="w-full text-[13.5px] text-[#111827]">
               <thead className="sticky top-0 z-[1] bg-card">
-                <tr className="border-b-2 border-select text-[11.5px] font-semibold tracking-wide text-muted-foreground uppercase">
-                  <th scope="col" className="w-10 py-2 text-left">
+                <tr className="border-b border-[#e5e7eb] text-[12.5px] text-gray-500">
+                  <th scope="col" className="w-10 py-2 text-left font-normal">
                     {t("colQty")}
                   </th>
-                  <th scope="col" className="py-2 text-left">
+                  <th scope="col" className="py-2 text-left font-normal">
                     {t("colItem")}
                   </th>
-                  <th scope="col" className="w-24 py-2 text-right">
+                  <th scope="col" className="w-24 py-2 text-right font-normal">
                     {t("amountCol")}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-dotted divide-zinc-200">
+              <tbody className="divide-y divide-[#f0f0f2]">
                 {lines.map((line) => (
                   <tr key={line.key}>
-                    <td className="py-2.5 align-top font-bold tabular-nums">{line.quantity}</td>
-                    <td className="py-2.5 pr-2 align-top">
-                      <span className="block font-semibold">
+                    <td className="py-2.5 align-top text-gray-500 tabular-nums">{line.quantity}×</td>
+                    <td className="py-2.5 pr-2 align-top [overflow-wrap:anywhere]">
+                      <span className="block">
                         {line.variant ? `${line.title} – ${line.variant}` : line.title}
                       </span>
                       {line.quantity > 1 ? (
-                        <span className="text-[12.5px] text-muted-foreground tabular-nums">
+                        <span className="block text-[12.5px] text-gray-500 tabular-nums">
                           {t("lineUnitQty", {
                             price: formatTaka(line.unitPriceTaka),
                             qty: line.quantity,
@@ -134,12 +138,10 @@ export function BillView({
                         </span>
                       ) : null}
                       {line.note ? (
-                        <span className="mt-0.5 block pl-3 text-[12.5px] text-muted-foreground before:content-['–_']">
-                          {line.note}
-                        </span>
+                        <span className="mt-0.5 block text-[12.5px] text-gray-500">{line.note}</span>
                       ) : null}
                     </td>
-                    <td className="py-2.5 text-right align-top font-bold tabular-nums">
+                    <td className="py-2.5 text-right align-top tabular-nums">
                       {formatTaka(line.totalTaka)}
                     </td>
                   </tr>
@@ -159,7 +161,7 @@ export function BillView({
           />
         ) : null}
 
-        <footer className="shrink-0 border-t bg-zinc-50 px-4 py-3 sm:px-5">
+        <footer className="shrink-0 border-t border-[#e5e7eb] px-4 py-2 sm:px-5 [&_dl_.border-t-2]:border-t [&_dl_.border-t-2_dd]:text-[18px]">
           <OrderTotals order={order} compact billSummary />
         </footer>
       </section>
@@ -170,7 +172,7 @@ export function BillView({
         className={cn(panel, "lg:w-[55%] lg:flex-[1.22]")}
       >
         {open && error.forForm("payment") ? (
-          <p role="alert" className="mx-4 mt-4 rounded-lg bg-red-50 px-3 py-2 text-[13.5px] font-semibold text-red-700 ring-1 ring-red-200">
+          <p role="alert" className="mx-4 mt-4 rounded-lg bg-red-50 px-3 py-2 text-[13.5px] text-red-700 ring-1 ring-red-200">
             {error.forForm("payment")}
           </p>
         ) : null}

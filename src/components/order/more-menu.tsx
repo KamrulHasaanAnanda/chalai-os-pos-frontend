@@ -57,7 +57,7 @@ export function MoreMenu({ actions }: { actions: MoreAction[] }) {
       {menuOpen && (
         <ul
           role="menu"
-          className="absolute top-full right-0 z-30 mt-1 w-60 rounded-xl border bg-popover p-1 shadow-lg"
+          className="absolute top-full right-0 z-30 mt-1 w-60 rounded-lg border bg-popover p-1"
         >
           {actions.map((a) => (
             <li key={a.id} role="none">

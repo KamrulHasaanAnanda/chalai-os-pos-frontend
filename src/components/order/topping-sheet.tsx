@@ -87,7 +87,7 @@ function Picker({ item }: { item: MenuItem }) {
         })}
       </fieldset>
 
-      <label className="grid gap-1.5 text-[14px] font-semibold">
+      <label className="grid gap-1.5 text-[14px] font-medium">
         {t("itemNote")}
         <input
           value={note}
@@ -102,13 +102,13 @@ function Picker({ item }: { item: MenuItem }) {
         <button
           type="button"
           onClick={() => confirm([])}
-          className="h-12 rounded-xl border px-4 text-[14px] font-semibold text-zinc-700 hover:border-zinc-400 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none"
+          className="h-12 rounded-lg border px-4 text-[14px] font-medium text-zinc-700 hover:border-zinc-400 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none"
         >
           {t("noToppings")}
         </button>
         <button
           type="submit"
-          className="h-12 rounded-xl bg-primary px-4 text-[15px] font-bold text-primary-foreground hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none"
+          className="h-12 rounded-lg bg-primary px-4 text-[15px] font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none"
         >
           {t("addWithTotal", { total: formatTaka(total) })}
         </button>

@@ -34,23 +34,6 @@ const ICON: Record<TableStatus, IconName> = {
   bill_requested: "receipt",
 };
 
-const SURFACE: Record<TableStatus, string> = {
-  free: "border-[#ececf0] bg-white shadow-xs hover:border-orange-300",
-  occupied: "border-[#ffc9ad] bg-[#fff7f2] shadow-sm",
-  needs_approval: "border-orange-300 bg-orange-50 shadow-sm",
-  food_ready: "border-emerald-400 bg-emerald-50 shadow-sm",
-  bill_requested: "border-blue-400 bg-blue-50 shadow-sm",
-};
-
-/** The border of the ⋯ button, one step lighter than the card's own. */
-const MENU_BORDER: Record<TableStatus, string> = {
-  free: "border-zinc-200",
-  occupied: "border-[#ffd9c7]",
-  needs_approval: "border-orange-200",
-  food_ready: "border-emerald-200",
-  bill_requested: "border-blue-200",
-};
-
 /** Every card in a density is exactly this tall, whatever its state. */
 const DENSITY = {
   large: { h: "h-[190px]", pad: "p-[18px] pb-3.5", free: "text-[46px]", busy: "text-[40px]", seat: "size-[15px]", btn: "h-10", btnSize: "size-10", eyebrow: true, seats: true },
@@ -113,7 +96,7 @@ export function TableCard({
 
   const number = (
     <span
-      className={cn(busy ? dim.busy : dim.free, "block min-w-0 truncate leading-none font-[650] tracking-[-.04em] text-zinc-900 tabular-nums")}
+      className={cn(busy ? dim.busy : dim.free, "block min-w-0 truncate leading-none font-medium tracking-tight text-[#111827] tabular-nums")}
       title={table.label}
     >
       {table.label}
@@ -123,33 +106,28 @@ export function TableCard({
   const body = (
     <div
       className={cn(
-        "group relative flex w-full flex-col justify-between overflow-hidden rounded-[20px] border-[1.5px] text-left text-zinc-900",
-        "transition-[transform,box-shadow,border-color] duration-150 motion-reduce:transition-none",
-        "hover:-translate-y-[3px] hover:shadow-[0_14px_28px_-12px_rgba(226,83,31,.35)] motion-reduce:hover:translate-y-0",
-        !busy && "active:scale-[.98] motion-reduce:active:scale-100",
-        SURFACE[table.status],
+        "group relative flex w-full flex-col justify-between overflow-hidden rounded-lg border border-[#e5e7eb] bg-white shadow-[0_1px_2px_rgba(17,24,39,.05)] text-left text-[#111827]",
+        "transition-colors duration-150 hover:border-slate-300 active:bg-neutral-50 motion-reduce:transition-none",
         dim.h,
         dim.pad,
       )}
     >
-      {/* A soft highlight in the top-right corner. */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_100%_0%,rgba(255,122,61,.10),transparent_55%)]" />
-      {/* The status bar: inset from both sides, rounded at the bottom. */}
-      <span aria-hidden className={cn("absolute inset-x-[18px] top-0 h-[5px] rounded-b-full", TABLE_STATUS_STRIP[table.status])} />
+      {/* The status bar across the top. */}
+      <span aria-hidden className={cn("absolute inset-x-0 top-0 h-[3px] rounded-none", TABLE_STATUS_STRIP[table.status])} />
 
       {/* 1. Table number on the left, status on the right. */}
       <div className="relative z-10 flex items-start justify-between gap-2 pt-0.5">
         <div className="min-w-0">
-          {dim.eyebrow ? <span className="mb-1.5 block text-[10px] leading-none font-bold tracking-[.14em] text-zinc-400 uppercase">{t("eyebrow")}</span> : null}
+          {dim.eyebrow ? <span className="mb-1.5 block text-[12.5px] leading-none font-normal text-gray-500">{t("eyebrow")}</span> : null}
           {order ? (
-            <Link href={orderHref(order.id)} className="block min-w-0 hover:underline focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:outline-none">
+            <Link href={orderHref(order.id)} className="block min-w-0 hover:underline focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none">
               {number}
             </Link>
           ) : (
             number
           )}
         </div>
-        <span className={cn("inline-flex min-h-[26px] shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-semibold", PILL[table.status], pulse && "animate-pulse")}>
+        <span className={cn("inline-flex min-h-[26px] shrink-0 items-center gap-1 rounded-md px-3 text-[12px] font-medium", PILL[table.status], pulse && "animate-pulse")}>
           {busy ? <Icon name={ICON[table.status]} className="size-3.5" /> : null}
           {tStatus(table.status)}
         </span>
@@ -162,7 +140,7 @@ export function TableCard({
         <>
           {/* 3. Bill and time. */}
           <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="text-[16px] font-bold tabular-nums">{formatTaka(order.totalTaka)}</span>
+            <span className="text-[16px] font-medium tabular-nums">{formatTaka(order.totalTaka)}</span>
             <span className={cn("flex items-center gap-1 text-[13px] font-medium tabular-nums", timeClass)} title={stale ? t("staleWarning") : undefined}>
               <Icon name="clock" className="size-[13px]" />
               {timeLabel}
@@ -173,23 +151,19 @@ export function TableCard({
             {action ? (
               <Link
                 href={action.href}
-                className={cn("inline-flex min-w-0 flex-1 items-center justify-center rounded-xl bg-primary px-3 text-[14px] font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none", dim.btn)}
+                className={cn("inline-flex min-w-0 flex-1 items-center justify-center rounded-md bg-primary px-3 text-[14px] font-medium text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none", dim.btn)}
               >
                 <span className="truncate">{t(action.labelKey)}</span>
               </Link>
             ) : null}
-            <OverflowMenu orderId={order.id} border={MENU_BORDER[table.status]} size={dim.btnSize} />
+            <OverflowMenu orderId={order.id} size={dim.btnSize} />
           </div>
         </>
       ) : (
-        <p className="relative z-10 flex items-center justify-between border-t border-dashed border-[#ececf0] pt-2.5 text-[14px] font-semibold text-zinc-600">
+        <p className="relative z-10 flex items-center justify-between border-t border-dashed border-[#e5e7eb] pt-2.5 text-[14px] font-medium text-[#6b7280]">
           <span className="flex items-center gap-1.5">
             <Icon name="seat" className="size-3.5" />
             {t("seats", { n: table.seats })}
-          </span>
-          <span className="flex items-center gap-0.5 font-semibold text-primary opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-            <Icon name="plus" className="size-3.5" />
-            {t("open")}
           </span>
         </p>
       )}
@@ -205,7 +179,7 @@ export function TableCard({
       <button
         type="submit"
         aria-label={label}
-        className="block min-h-11 w-full rounded-[20px] text-left focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none"
+        className="block min-h-11 w-full rounded-lg text-left focus-visible:ring-3 focus-visible:ring-slate-400/50 focus-visible:outline-none"
       >
         {body}
       </button>
@@ -219,15 +193,15 @@ function SeatRow({ seats, filled, size }: { seats: number; filled: number; size:
   return (
     <div aria-hidden className="relative z-10 flex flex-wrap items-center gap-1">
       {Array.from({ length: shown }, (_, i) => (
-        <span key={i} className={cn(size, "rounded-[5px] border", i < filled ? "border-orange-500 bg-orange-500" : "border-[#dedee3] bg-[#f4f4f6]")} />
+        <span key={i} className={cn(size, "rounded-[3px] border", i < filled ? "border-orange-500 bg-orange-500" : "border-[#dedee3] bg-[#f4f4f6]")} />
       ))}
-      {seats > MAX_SEATS ? <span className="ml-0.5 text-[11px] font-semibold text-zinc-400">+{seats - MAX_SEATS}</span> : null}
+      {seats > MAX_SEATS ? <span className="ml-0.5 text-[11px] font-medium text-[#6b7280]">+{seats - MAX_SEATS}</span> : null}
     </div>
   );
 }
 
 /** The ⋯ menu. It is drawn in a portal: the card clips anything that spills out of it. */
-function OverflowMenu({ orderId, border, size }: { orderId: string; border: string; size: string }) {
+function OverflowMenu({ orderId, size }: { orderId: string; size: string }) {
   const t = useTranslations("floor.tableCard");
   const [pos, setPos] = useState<{ top?: number; bottom?: number; right: number } | null>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -273,7 +247,7 @@ function OverflowMenu({ orderId, border, size }: { orderId: string; border: stri
       <button
         ref={button}
         type="button"
-        className={cn("inline-flex shrink-0 items-center justify-center rounded-xl border bg-white text-lg font-bold text-zinc-700 hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-orange-500/30 focus-visible:outline-none", border, size)}
+        className={cn("inline-flex shrink-0 items-center justify-center rounded-md border bg-white text-lg font-medium text-[#111827] hover:bg-neutral-50 focus-visible:ring-3 focus-visible:ring-slate-400/50 focus-visible:outline-none", "border-[#e5e7eb]", size)}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={t("moreLabel")}

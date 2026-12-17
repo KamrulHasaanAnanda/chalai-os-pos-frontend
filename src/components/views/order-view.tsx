@@ -17,7 +17,7 @@ import { MenuPicker } from "@/components/order/menu-grid";
 import { MoreMenu, type MoreAction } from "@/components/order/more-menu";
 import { OrderTotals } from "@/components/order-totals";
 import { CouponBox } from "@/components/coupon-box";
-import { PrintKotButton } from "@/components/print/kot-printer";
+import { PrintKotButton, PrintTokenButton } from "@/components/print/kot-printer";
 import { OverrideFields } from "@/components/override-fields";
 import { OrderPill, RoundPill } from "@/components/status";
 import { inputClass, Notice } from "@/components/app/field";
@@ -37,13 +37,13 @@ const demo = process.env.CHALAI_DEMO === "1";
 
 /** Touch buttons on the ticket: one shape, colour says what it does. */
 const btn =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-xl px-4 text-[14.5px] font-semibold whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none disabled:opacity-50 [&_svg]:size-[18px] [&_svg]:shrink-0";
+  "inline-flex h-12 items-center justify-center gap-2 rounded-lg px-4 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none disabled:opacity-50 [&_svg]:size-[18px] [&_svg]:shrink-0";
 const btnPrimary = cn(btn, "bg-primary text-primary-foreground hover:bg-primary/90");
-const btnGreen = cn(btn, "bg-emerald-600 text-white hover:bg-emerald-500");
+const btnApprove = cn(btn, "h-[42px] bg-[#111827] text-white hover:bg-[#1f2937]");
 const btnDanger = cn(btn, "border border-red-200 bg-card text-red-700 hover:border-red-400 hover:bg-red-50");
 /** Small actions on a sent round (print the kitchen ticket, mark served). */
 const btnSmall =
-  "inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none [&_svg]:size-4";
+  "inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none [&_svg]:size-4";
 
 /**
  * One order, laid out like a till: categories, the menu grid, and the order panel on the right (sent rounds, the
@@ -112,16 +112,16 @@ export function OrderView({
         <div className="flex items-center justify-between gap-2">
           <Link
             href="/floor"
-            className="-ml-1.5 inline-flex h-9 items-center gap-0.5 rounded-md px-1.5 text-[13px] font-semibold text-zinc-600 hover:bg-muted hover:text-zinc-950 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none"
+            className="-ml-1.5 inline-flex h-9 items-center gap-0.5 rounded-md px-1.5 text-[12px] font-medium text-zinc-600 hover:bg-muted hover:text-zinc-950 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none"
           >
             <Icon name="back" className="size-4" />
             {t("backToFloor")}
           </Link>
           <MoreMenu actions={moreActions} />
         </div>
-        <h1 className="mt-0.5 text-[19px] leading-tight font-bold tracking-tight">
+        <h1 className="mt-0.5 text-[16px] leading-tight font-medium tracking-tight text-[#111827]">
           {title}
-          <span className="font-semibold text-muted-foreground">
+          <span className="font-medium text-muted-foreground">
             {[order.areaName, t("number", { number: order.number })]
               .filter(Boolean)
               .map((part) => ` · ${part}`)
@@ -133,7 +133,7 @@ export function OrderView({
             {[order.guestName, order.guestPhone].filter(Boolean).join(" · ")}
           </p>
         )}
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12.5px] font-semibold">
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px] font-medium [&>span]:rounded-md [&>span]:text-[11.5px]">
           <OrderPill status={order.status} />
           {open ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-zinc-700 tabular-nums">
@@ -160,12 +160,12 @@ export function OrderView({
         )}
         {roundsError && <Notice>{roundsError}</Notice>}
         {order.type === "delivery" && order.delivery && (
-          <section className="rounded-xl bg-card p-3 text-[14px] ring-1 ring-emerald-200">
-            <p className="text-[12.5px] font-semibold text-emerald-800">{t("deliverTo")}</p>
+          <section className="rounded-lg bg-card p-3 text-[14px] ring-1 ring-emerald-200">
+            <p className="text-[12.5px] font-medium text-emerald-800">{t("deliverTo")}</p>
             <p className="mt-0.5 font-medium">{order.delivery.address}</p>
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
               {order.pickupAt && <span>{t("deliverAt", { time: formatTime(order.pickupAt, tz) })}</span>}
-              <span className="font-semibold text-foreground">
+              <span className="font-medium text-foreground">
                 {order.delivery.payMethod === "bkash" ? t("payBkash") : t("payCash")}
               </span>
               {order.delivery.feeTaka > 0 && (
@@ -176,12 +176,12 @@ export function OrderView({
         )}
 
         {pending.map((round) => (
-          <article key={round.id} className="overflow-hidden rounded-xl border-2 border-orange-400 bg-card">
-            <p className="flex items-center gap-2 bg-orange-500 px-3 py-1.5 text-[13px] font-bold text-white">
+          <article key={round.id} className="overflow-hidden rounded-lg border border-[#f3d2bf] bg-card">
+            <p className="flex items-center gap-2 bg-orange-500 px-3 py-1.5 text-[13px] font-medium text-white">
               <Icon name="bell" className="size-4 animate-pulse motion-reduce:animate-none" />
               {t(round.source === "web" ? "pendingWeb" : "pendingTitle", { n: 1 })}
             </p>
-            <div className="p-3">
+            <div className="p-3 [&_[data-slot=badge]]:font-normal">
               <RoundHeader round={round} index={roundNumber.get(round.id) ?? 0} tz={tz} />
               <ItemList order={order} round={round} role={user.role} error={error} />
               {open && (
@@ -189,13 +189,13 @@ export function OrderView({
                   <form action={approveRound}>
                     <input type="hidden" name="orderId" value={order.id} />
                     <input type="hidden" name="roundId" value={round.id} />
-                    <button type="submit" className={cn(btnGreen, "w-full")}>
+                    <button type="submit" className={cn(btnApprove, "w-full")}>
                       <Icon name="check" />
                       {t("approve")}
                     </button>
                   </form>
                   <details open={!!error.forForm(`reject-${round.id}`)} id={`reject-${round.id}`}>
-                    <summary className={cn(btnDanger, "h-10 w-full cursor-pointer list-none")}>
+                    <summary className={cn(btnDanger, "h-[42px] w-full cursor-pointer list-none font-normal")}>
                       <Icon name="x" />
                       {t("reject")}
                     </summary>
@@ -203,7 +203,7 @@ export function OrderView({
                       <input type="hidden" name="orderId" value={order.id} />
                       <input type="hidden" name="roundId" value={round.id} />
                       {error.forForm(`reject-${round.id}`) && <Notice>{error.forForm(`reject-${round.id}`)}</Notice>}
-                      <label className="block text-[14px] font-semibold">
+                      <label className="block text-[14px] font-medium">
                         {t("rejectReason")}
                         <input
                           name="reason"
@@ -244,6 +244,12 @@ export function OrderView({
                       {t("printKotShort")}
                     </PrintKotButton>
                   )}
+                  {!demo && round.status !== "rejected" && (
+                    <PrintTokenButton roundId={round.id} className={cn(btnSmall, "text-zinc-700 hover:bg-muted")}>
+                      <Icon name="receipt" />
+                      {t("printToken")}
+                    </PrintTokenButton>
+                  )}
                   {canServe && (
                     <form action={serveRound}>
                       <input type="hidden" name="orderId" value={order.id} />
@@ -272,7 +278,7 @@ export function OrderView({
 
         {others.length === 0 && pending.length === 0 && (
           <WhenCartEmpty>
-            <p className="flex items-center gap-2.5 rounded-lg border border-dashed px-3 py-3 text-[13.5px] text-muted-foreground">
+            <p className="flex items-center gap-2.5 rounded-lg border border-[#f0f0f2] bg-neutral-50 px-3 py-3 text-[13.5px] text-muted-foreground">
               <Icon name="utensils" className="size-4 shrink-0" />
               {picker ? tPicker("emptyLine") : t("noRounds")}
             </p>
@@ -281,7 +287,7 @@ export function OrderView({
       </div>
 
       {/* Totals and actions, always in view. */}
-      <footer className="shrink-0 space-y-3 border-t bg-card p-3">
+      <footer className="shrink-0 space-y-2.5 border-t bg-card p-3 [&_dl]:text-[13px] [&_dl_*]:text-[13px] [&_dl_.border-t-2_dd]:text-[16px] [&_input:not([type=hidden])]:h-9 [&_input:not([type=hidden])]:text-[13px] [&_input:not([type=hidden])+button]:h-9">
         {canBill && open && itemCount > 0 && <CouponBox order={order} error={error} />}
         <div className="space-y-1">
           {/* Paid and due only matter once part of the bill is paid. */}
@@ -313,7 +319,7 @@ export function OrderView({
       <div className="mx-auto max-w-[560px]">
         <section
           aria-label={t("ticket")}
-          className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs"
+          className="flex flex-col overflow-hidden rounded-lg border border-[#e5e7eb] bg-card [&_.font-bold]:font-medium [&_.font-semibold]:font-medium"
         >
           {panel}
         </section>
@@ -323,7 +329,7 @@ export function OrderView({
   return (
     <OrderCartProvider orderId={order.id} menu={menu}>
       {/* Menu (categories + grid) | order panel. Full height on tablets and laptops; each part scrolls on its own. */}
-      <div className="md:h-[calc(100dvh-7.5rem)] lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="md:h-[calc(100dvh-7.5rem)] lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-4 [&_.font-bold]:font-medium [&_.font-semibold]:font-medium">
         <div className="min-w-0 md:h-full md:min-h-0">
           <MenuPicker />
         </div>
@@ -351,14 +357,14 @@ function MergeForm({
       <p className="text-[14px] text-muted-foreground">{t("mergeBody", { table: order.tableLabel ?? "" })}</p>
       {error && <Notice>{error}</Notice>}
       <fieldset className="grid gap-1.5">
-        <legend className="mb-1.5 text-[14px] font-semibold">{t("mergeInto")}</legend>
+        <legend className="mb-1.5 text-[14px] font-medium">{t("mergeInto")}</legend>
         {targets.map((m) => (
           <label
             key={m.orderId}
             className="flex h-12 cursor-pointer items-center gap-3 rounded-lg border border-input bg-card px-3 text-[14px] has-[:checked]:border-select has-[:checked]:bg-select/5"
           >
             <input type="radio" name="intoOrderId" value={m.orderId} required className="size-4 accent-[var(--select)]" />
-            <span className="flex-1 font-semibold">{m.label}</span>
+            <span className="flex-1 font-medium">{m.label}</span>
             <span className="text-muted-foreground tabular-nums">
               #{m.number} · {formatTaka(m.totalTaka)}
             </span>
@@ -380,7 +386,7 @@ function CancelOrderForm({ order, role, error }: { order: Order; role: Role; err
       <input type="hidden" name="orderId" value={order.id} />
       <p className="text-[14px] text-muted-foreground">{t("cancelOrderBody")}</p>
       {error && <Notice>{error}</Notice>}
-      <label className="block text-[14px] font-semibold">
+      <label className="block text-[14px] font-medium">
         {t("cancelReason")}
         <input name="reason" required maxLength={200} placeholder={t("cancelOrderPlaceholder")} className={fieldClass} />
       </label>
@@ -398,8 +404,8 @@ function RoundHeader({ round, index, tz }: { round: Round; index: number; tz: st
   return (
     <div>
       <div className="flex items-center gap-2">
-        <h3 className="shrink-0 text-[13px] font-semibold text-zinc-800">{t("round", { n: index })}</h3>
-        <span className="min-w-0 truncate text-[12.5px] text-muted-foreground">
+        <h3 className="shrink-0 text-[12px] font-medium text-zinc-800">{t("round", { n: index })}</h3>
+        <span className="min-w-0 truncate text-[11.5px] text-muted-foreground">
           {[round.source === "qr" ? t("fromQr") : round.source === "web" ? t("fromWeb") : t("fromPos"), formatTime(round.createdAt, tz), round.createdBy?.name]
             .filter(Boolean)
             .join(" · ")}
@@ -474,7 +480,7 @@ function ItemRow({
         </ul>
       )}
       {item.cancelledAt && (
-        <p className="mt-0.5 ml-9 text-[13px] font-semibold text-late">
+        <p className="mt-0.5 ml-9 text-[13px] font-medium text-late">
           {t("cancelled", { reason: item.cancelReason ?? "" })}
         </p>
       )}
@@ -508,18 +514,18 @@ function SentLine({
     <div>
       <div className="flex items-start gap-2">
         {!topping && (
-          <span className="mt-px flex h-6 min-w-7 shrink-0 items-center justify-center rounded-md bg-zinc-100 px-1 text-[13px] font-bold tabular-nums">
+          <span className="min-w-5 shrink-0 pt-px text-[13px] font-normal text-gray-500 tabular-nums">
             {item.quantity}×
           </span>
         )}
         <div className={cn("min-w-0 flex-1", off && "text-muted-foreground line-through")}>
-          <p className={cn(topping ? "text-[13.5px] text-zinc-700" : "text-[14.5px] font-semibold")}>{name}</p>
-          {note && <p className="text-[13px] font-medium text-amber-800 no-underline">{note}</p>}
+          <p className={cn(topping ? "text-[12px] text-zinc-700" : "text-[13px] leading-[1.35] font-medium")}>{name}</p>
+          {note && <p className="text-[12px] font-medium text-amber-800 no-underline">{note}</p>}
         </div>
         <span
           className={cn(
             "shrink-0 pt-px tabular-nums",
-            topping ? "text-[13.5px] text-zinc-700" : "text-[14px] font-semibold",
+            topping ? "text-[12px] text-zinc-700" : "text-[13px] font-medium",
             off && "text-muted-foreground line-through",
           )}
         >
@@ -571,7 +577,7 @@ function CancelItemForm({
       <input type="hidden" name="orderId" value={order.id} />
       <input type="hidden" name="itemId" value={item.id} />
       {formError && <Notice>{formError}</Notice>}
-      <label className="block text-[14px] font-semibold">
+      <label className="block text-[14px] font-medium">
         {t("cancelReason")}
         <input name="reason" required maxLength={200} placeholder={t("cancelPlaceholder")} className={fieldClass} />
       </label>

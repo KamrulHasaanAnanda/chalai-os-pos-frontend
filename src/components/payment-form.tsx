@@ -176,11 +176,11 @@ export function PaymentForm({
       <input type="hidden" name="method" value={method} />
       {!splitting ? <input type="hidden" name="amount" value={payNow || dueTaka} /> : null}
 
-      <div className="shrink-0 border-b px-4 py-4 sm:px-5">
-        <p className="text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
+      <div className="shrink-0 border-b border-[#e5e7eb] px-4 py-2.5 sm:px-5">
+        <p className="text-[13px] text-gray-500">
           {t("due")}
         </p>
-        <p className="mt-1 text-[42px] leading-none font-bold tracking-tight tabular-nums">
+        <p className="text-[30px] leading-tight font-medium tracking-tight tabular-nums">
           {formatTaka(dueTaka)}
         </p>
         {paidTaka > 0 ? (
@@ -206,10 +206,10 @@ export function PaymentForm({
                 title={`${tMethod(m)} (F${i + 1})`}
                 onClick={() => setMethod(m)}
                 className={cn(
-                  "flex h-[52px] min-w-[4.5rem] flex-1 items-center justify-center rounded-xl border-2 px-2 transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/30",
+                  "flex h-[42px] min-w-[4.5rem] flex-1 items-center justify-center rounded-lg border bg-white px-2 transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-orange-500/30",
                   method === m
-                    ? "border-select bg-select/10 shadow-sm"
-                    : "border-zinc-200 bg-white hover:border-zinc-300",
+                    ? "border-[#111827] ring-1 ring-[#111827]"
+                    : "border-[#e5e7eb] hover:border-slate-300",
                 )}
               >
                 <PaymentMethodMark method={m} />
@@ -228,8 +228,8 @@ export function PaymentForm({
               setConfirming(false);
             }}
             className={cn(
-              "inline-flex h-11 shrink-0 items-center rounded-lg border px-3 text-[13px] font-semibold",
-              splitting ? "border-select bg-select/10" : "border-zinc-200 bg-white",
+              "inline-flex h-[42px] shrink-0 items-center rounded-lg border px-3 text-[13px] font-medium",
+              splitting ? "border-[#111827] bg-white ring-1 ring-[#111827]" : "border-[#e5e7eb] bg-white",
             )}
           >
             {splitting ? t("payInFull") : t("splitBill")}
@@ -250,7 +250,7 @@ export function PaymentForm({
                 }}
                 className={cn(
                   "h-9 flex-1 rounded-lg border px-2 text-[13px] font-semibold",
-                  byDish === dish ? "border-select bg-select/10" : "border-zinc-200 bg-white",
+                  byDish === dish ? "border-[#111827] bg-white ring-1 ring-[#111827]" : "border-[#e5e7eb] bg-white",
                 )}
               >
                 {dish ? t("splitByDish") : t("splitEqual")}
@@ -350,7 +350,7 @@ export function PaymentForm({
                   onClick={() => setAmount(String(share))}
                   className={cn(
                     "rounded-lg border px-2.5 py-1.5 text-[13px] font-semibold tabular-nums",
-                    String(share) === amount ? "border-select bg-select/10" : "border-zinc-200 bg-white",
+                    String(share) === amount ? "border-[#111827] bg-white ring-1 ring-[#111827]" : "border-[#e5e7eb] bg-white",
                   )}
                 >
                   {t("splitGuest", { n: i + 1 })} · {formatTaka(share)}
@@ -384,10 +384,11 @@ export function PaymentForm({
 
         {method === "cash" ? (
           <>
-            <label htmlFor={tenderedId} className="mt-3 block rounded-xl border border-input bg-white px-3 py-2 focus-within:border-select">
+            <div className="mt-2 grid gap-2 [@media(max-height:720px)]:grid-cols-2">
+            <label htmlFor={tenderedId} className="block rounded-lg border border-[#e5e7eb] bg-white px-3 py-1.5 focus-within:border-[#111827]">
               <span className="text-[12.5px] font-medium text-muted-foreground">{t("tendered")}</span>
               <div className="flex items-baseline gap-1">
-                <span className="text-[18px] font-bold text-zinc-400">৳</span>
+                <span className="text-[16px] text-gray-400">৳</span>
                 <input
                   id={tenderedId}
                   name="tendered"
@@ -396,7 +397,7 @@ export function PaymentForm({
                   autoComplete="off"
                   value={tendered}
                   onChange={(e) => setTendered(e.target.value.replace(/\D/g, "").slice(0, 8))}
-                  className="w-full min-w-0 bg-transparent text-[32px] leading-tight font-bold tabular-nums outline-none"
+                  className="w-full min-w-0 bg-transparent text-[22px] leading-tight font-medium tabular-nums outline-none"
                   aria-label={t("tendered")}
                 />
               </div>
@@ -404,12 +405,10 @@ export function PaymentForm({
 
             <div
               className={cn(
-                "mt-2 rounded-xl border px-3 py-2",
+                "rounded-lg border px-3 py-1.5",
                 short
                   ? "border-red-300 bg-red-50"
-                  : change !== null && change > 0
-                    ? "border-emerald-300 bg-emerald-50"
-                    : "border-zinc-200 bg-zinc-50",
+                  : "border-[#e5e7eb] bg-white",
               )}
             >
               <span className="text-[12.5px] font-medium text-muted-foreground">
@@ -418,15 +417,16 @@ export function PaymentForm({
               <output
                 aria-live="polite"
                 className={cn(
-                  "block text-[32px] leading-tight font-bold tabular-nums",
-                  short ? "text-red-700" : change && change > 0 ? "text-emerald-700" : "text-zinc-300",
+                  "block text-[22px] leading-tight font-medium tabular-nums",
+                  short ? "text-red-700" : change && change > 0 ? "text-[#111827]" : "text-gray-300",
                 )}
               >
                 {short ? formatTaka(short) : change !== null && change > 0 ? formatTaka(change) : "৳0"}
               </output>
             </div>
+            </div>
 
-            <div className="mt-3 grid grid-cols-4 gap-2">
+            <div className="mt-2 grid grid-cols-4 gap-2">
               {["7", "8", "9", "4", "5", "6", "1", "2", "3", "00", "0", "back"].map((key, i) => (
                 <button
                   key={key}
@@ -434,7 +434,7 @@ export function PaymentForm({
                   onClick={() => press(key)}
                   aria-label={key === "back" ? t("keyBack") : undefined}
                   style={{ gridColumn: (i % 3) + 1, gridRow: Math.floor(i / 3) + 1 }}
-                  className="flex h-11 items-center justify-center rounded-lg border border-border bg-white text-[19px] font-semibold tabular-nums shadow-[0_1px_0_rgb(0_0_0/0.06)] hover:bg-zinc-50 active:bg-zinc-100"
+                  className="flex h-[38px] items-center justify-center rounded-lg border border-[#e5e7eb] bg-gray-50 text-[17px] font-normal tabular-nums transition-colors hover:bg-gray-100 active:bg-gray-200"
                 >
                   {key === "back" ? <Icon name="back" className="size-5" /> : key}
                 </button>
@@ -446,12 +446,8 @@ export function PaymentForm({
                   onClick={() => setTendered(String(n))}
                   style={{ gridColumn: 4, gridRow: i + 1 }}
                   className={cn(
-                    "h-11 rounded-lg border text-[13px] font-bold tabular-nums",
-                    n === payNow
-                      ? "border-emerald-400 bg-emerald-50 text-emerald-900"
-                      : tenderedValue === n
-                        ? "border-select bg-select text-white"
-                        : "border-border bg-white hover:bg-zinc-50",
+                    "h-[38px] rounded-lg border bg-white text-[13px] font-medium tabular-nums transition-colors hover:bg-gray-50 active:bg-gray-100",
+                    tenderedValue === n ? "border-[#111827] ring-1 ring-[#111827]" : "border-[#e5e7eb]",
                   )}
                 >
                   {n === payNow ? t("exact") : formatTaka(n)}
@@ -461,7 +457,7 @@ export function PaymentForm({
                 type="button"
                 onClick={() => press("clear")}
                 style={{ gridColumn: 4, gridRow: chips.length + 1 }}
-                className="h-11 rounded-lg border border-border bg-white text-[14px] font-bold text-red-700 hover:bg-red-50"
+                className="h-[38px] rounded-lg border border-[#e5e7eb] bg-white text-[13.5px] font-normal text-red-700 hover:bg-red-50"
               >
                 {t("keyClear")}
               </button>
@@ -514,7 +510,7 @@ export function PaymentForm({
         ) : null}
       </div>
 
-      <div className="shrink-0 border-t bg-zinc-50 p-3 sm:p-4">
+      <div className="shrink-0 border-t border-[#e5e7eb] p-3">
         <Submit
           title={
             short
@@ -544,7 +540,7 @@ function Submit({
       type="submit"
       disabled={pending || blocked}
       onClick={onClick}
-      className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-[16px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-600 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-500/40"
+      className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-green-700 px-4 text-[15px] font-medium text-white transition-colors hover:bg-green-800 disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-600 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-green-700/40"
     >
       <Icon name={pending ? "spinner" : "check"} className={cn("size-5", pending && "animate-spin")} aria-hidden />
       {title}
