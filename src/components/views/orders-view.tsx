@@ -92,13 +92,13 @@ export function OrdersView({
 
   const head = (
     <form method="get" action="/orders" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 md:flex-nowrap">
-      <h1 className="flex min-w-0 items-center gap-2 text-[22px] leading-tight font-bold tracking-tight md:text-[17px]">
+      <h1 className="flex min-w-0 items-center gap-2 text-[16px] leading-tight font-medium tracking-tight text-[#111827]">
         {/* Narrow top bar (tablets): the picker already shows the date, so only the weekday. */}
         <span className="truncate md:max-lg:hidden">{prettyDate(date, locale)}</span>
         {/* …and on today, the Today pill says it. */}
         {!isToday && <span className="hidden truncate md:max-lg:inline">{weekday(date, locale)}</span>}
         {isToday && (
-          <span className="shrink-0 rounded-full bg-zinc-900 px-2 py-0.5 text-[11.5px] font-semibold text-white">
+          <span className="shrink-0 rounded-md bg-gray-100 px-2 py-0.5 text-[12px] font-normal text-gray-700">
             {t("todayPill")}
           </span>
         )}
@@ -112,7 +112,7 @@ export function OrdersView({
         >
           <Icon name="back" className="size-4" />
         </Link>
-        <span className="border-x [&_label]:h-9 [&_label]:rounded-none">
+        <span className="border-x [&_label]:h-9 [&_label]:text-[13.5px] [&_label]:rounded-none">
           <DayField date={date} today={today} />
         </span>
         {isToday ? (
@@ -133,7 +133,7 @@ export function OrdersView({
       {!isToday && (
         <Link
           href="/orders"
-          className="flex h-9 shrink-0 items-center rounded-lg px-2.5 md:max-xl:hidden text-[13px] font-semibold text-zinc-700 hover:bg-muted"
+          className="flex h-9 shrink-0 items-center rounded-lg px-2.5 md:max-xl:hidden text-[13px] font-medium text-zinc-700 hover:bg-muted"
         >
           {t("backToToday")}
         </Link>
@@ -149,7 +149,7 @@ export function OrdersView({
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 [main:has(&)]:bg-[#f4f5f7]">
       {/* Tablets and laptops: the date sits in the top bar. Phones: here. */}
       <TopBarStart>{head}</TopBarStart>
       <div className="md:hidden">{head}</div>
@@ -159,15 +159,15 @@ export function OrdersView({
       {stale.length > 0 && (
         <details
           open={voidError || undefined}
-          className="group overflow-hidden rounded-xl border border-red-200 bg-red-50 text-red-950"
+          className="group overflow-hidden rounded-lg border border-red-200 bg-red-50 text-red-950"
         >
           <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 [&::-webkit-details-marker]:hidden">
             <Icon name="alert" className="size-5 shrink-0 text-red-600" />
             <span className="min-w-0 flex-1">
-              <span className="block text-[14.5px] font-semibold">{t("staleBanner", { n: stale.length })}</span>
+              <span className="block text-[14.5px] font-medium">{t("staleBanner", { n: stale.length })}</span>
               <span className="block text-[13px] text-red-800">{t("staleHint", { h: staleHours })}</span>
             </span>
-            <span className="inline-flex h-9 items-center rounded-lg bg-red-600 px-3.5 text-[13.5px] font-semibold text-white group-open:bg-white group-open:text-red-700 group-open:ring-1 group-open:ring-red-200">
+            <span className="inline-flex h-9 items-center rounded-lg bg-red-600 px-3.5 text-[13.5px] font-medium text-white group-open:bg-white group-open:text-red-700 group-open:ring-1 group-open:ring-red-200">
               <span className="group-open:hidden">{t("review")}</span>
               <span className="hidden group-open:inline">{t("hideStale")}</span>
             </span>
@@ -180,29 +180,29 @@ export function OrdersView({
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline gap-2">
-                        <span className="text-[15px] font-semibold">{where(o, t)}</span>
-                        <span className="font-mono text-[14px] font-semibold text-zinc-700">{orderNo(o.number)}</span>
+                        <span className="text-[15px] font-medium">{where(o, t)}</span>
+                        <span className="font-mono text-[14px] font-medium text-zinc-700">{orderNo(o.number)}</span>
                       </span>
                       <span className="block text-[13px] text-zinc-600">
                         {t("openedOn", { date: `${shortDay(o.openedAt, tz, locale)} ${formatTime(o.openedAt, tz)}` })}
                         {" · "}
-                        <span className="font-semibold text-red-700">
+                        <span className="font-medium text-red-700">
                           {t("staleOpenFor", { h: Math.floor(minutesSince(o.openedAt) / 60) })}
                         </span>
                       </span>
                     </span>
-                    <span className="text-[15px] font-bold tabular-nums">{formatTaka(o.dueTaka)}</span>
+                    <span className="text-[15px] font-medium tabular-nums">{formatTaka(o.dueTaka)}</span>
                     <span className="flex gap-2">
                       {canBill && (
                         <Link
                           href={orderHref(o.id, "bill")}
-                          className="inline-flex h-10 items-center rounded-lg border border-input bg-card px-3.5 text-[13.5px] font-semibold hover:bg-zinc-50"
+                          className="inline-flex h-10 items-center rounded-lg border border-input bg-card px-3.5 text-[13.5px] font-medium hover:bg-zinc-50"
                         >
                           {t("closeStale")}
                         </Link>
                       )}
                       <details id={`void-${o.id}`} open={!!formError} className="group/void">
-                        <summary className="inline-flex h-10 cursor-pointer list-none items-center rounded-lg border border-red-200 bg-card px-3.5 text-[13.5px] font-semibold text-red-700 hover:bg-red-50 group-open/void:bg-red-50 [&::-webkit-details-marker]:hidden">
+                        <summary className="inline-flex h-10 cursor-pointer list-none items-center rounded-lg border border-red-200 bg-card px-3.5 text-[13.5px] font-medium text-red-700 hover:bg-red-50 group-open/void:bg-red-50 [&::-webkit-details-marker]:hidden">
                           {t("voidStale")}
                         </summary>
                       </details>
@@ -218,7 +218,7 @@ export function OrdersView({
                     <input type="hidden" name="orderId" value={o.id} />
                     <input type="hidden" name="back" value="orders" />
                     {formError && <Notice>{formError}</Notice>}
-                    <label className="text-[13.5px] font-semibold">
+                    <label className="text-[13.5px] font-medium">
                       {t("voidReason")}
                       <input
                         name="reason"
@@ -231,7 +231,7 @@ export function OrdersView({
                     <OverrideFields role={user.role} idPrefix={`void-${o.id}`} />
                     <button
                       type="submit"
-                      className="h-10 rounded-lg bg-red-600 px-4 text-[13.5px] font-semibold text-white hover:bg-red-500"
+                      className="h-10 rounded-lg bg-red-600 px-4 text-[13.5px] font-medium text-white hover:bg-red-500"
                     >
                       {t("confirmVoid", { number: orderNo(o.number) })}
                     </button>
@@ -244,25 +244,25 @@ export function OrdersView({
       )}
 
       {/* The day's numbers: only orders opened on this day. */}
-      <dl className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card lg:grid-cols-4">
+      <dl className="grid grid-cols-2 overflow-hidden rounded-lg border border-[#e5e7eb] bg-white lg:grid-cols-4">
         {stats.map((stat, i) => (
           <div
             key={stat.label}
             className={cn(
               "min-w-0 px-4 py-3",
-              i % 2 === 1 && "border-l",
-              i >= 2 && "border-t lg:border-t-0",
-              i > 0 && "lg:border-l",
+              i % 2 === 1 && "border-l border-[#e5e7eb]",
+              i >= 2 && "border-t border-[#e5e7eb] lg:border-t-0",
+              i > 0 && "lg:border-l lg:border-[#e5e7eb]",
             )}
           >
-            <dt className="flex items-center gap-1.5 truncate text-[12.5px] font-medium text-muted-foreground">
+            <dt className="flex items-center gap-1.5 truncate text-[12.5px] font-normal text-gray-500">
               {stat.dot && <span aria-hidden className="size-2 shrink-0 rounded-full bg-amber-500" />}
               {stat.label}
             </dt>
-            <dd className="mt-0.5 truncate text-[22px] leading-tight font-bold text-zinc-900 tabular-nums">
+            <dd className="mt-0.5 truncate text-[20px] leading-tight font-medium tracking-tight text-[#111827] tabular-nums">
               {stat.value}
             </dd>
-            {stat.sub && <dd className="text-[12.5px] text-muted-foreground tabular-nums">{stat.sub}</dd>}
+            {stat.sub && <dd className="text-[12px] text-gray-500 tabular-nums">{stat.sub}</dd>}
           </div>
         ))}
       </dl>
@@ -338,7 +338,7 @@ function DrawerBody({
   const server = order.rounds.find((r) => r.createdBy)?.createdBy?.name;
   const open = order.status === "open";
   const btn =
-    "inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-[14px] font-semibold focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none [&_svg]:size-[18px]";
+    "inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg px-4 text-[14px] font-medium focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none [&_svg]:size-[18px]";
 
   return (
     <>
@@ -347,7 +347,7 @@ function DrawerBody({
           {/* Orange is kept for the main action; status reads grey (open), green (paid), muted (cancelled). */}
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold",
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12.5px] font-medium",
               order.status === "paid"
                 ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200"
                 : order.status === "open"
@@ -375,7 +375,7 @@ function DrawerBody({
         {rounds.length === 0 ? (
           <p className="rounded-lg border border-dashed px-3 py-3 text-[13.5px] text-muted-foreground">{t("noItems")}</p>
         ) : (
-          <ul className="divide-y rounded-xl border">
+          <ul className="divide-y rounded-lg border">
             {rounds
               .flatMap((r) => nestToppings(r.items))
               .map(({ item, toppings }) => {
@@ -383,12 +383,12 @@ function DrawerBody({
                 return (
                   <li key={item.id} className={cn("px-3 py-2.5", off && "text-muted-foreground line-through")}>
                     <div className="flex items-start gap-2">
-                      <span className="w-7 shrink-0 text-[13.5px] font-bold tabular-nums">{item.quantity}×</span>
+                      <span className="w-7 shrink-0 text-[13.5px] font-medium tabular-nums">{item.quantity}×</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[14px] font-semibold">{titleCaseLabel(item.name)}</span>
+                        <span className="block text-[14px] font-medium">{titleCaseLabel(item.name)}</span>
                         {item.note && <span className="block text-[12.5px] text-amber-800">{item.note}</span>}
                       </span>
-                      <span className="text-[14px] font-semibold tabular-nums">{formatTaka(item.lineTotalTaka)}</span>
+                      <span className="text-[14px] font-medium tabular-nums">{formatTaka(item.lineTotalTaka)}</span>
                     </div>
                     {toppings.map((x) => (
                       <div key={x.id} className="mt-0.5 ml-9 flex justify-between gap-2 text-[13px] text-zinc-600">
@@ -402,21 +402,21 @@ function DrawerBody({
           </ul>
         )}
 
-        <div className="rounded-xl bg-zinc-50 px-3 py-2.5">
+        <div className="rounded-lg bg-zinc-50 px-3 py-2.5">
           <OrderTotals order={order} compact billSummary={order.paidTaka === 0} />
         </div>
 
         {order.payments.length > 0 && (
           <section>
-            <h3 className="mb-1.5 text-[13px] font-semibold text-zinc-700">{t("payments")}</h3>
-            <ul className="divide-y rounded-xl border text-[13.5px]">
+            <h3 className="mb-1.5 text-[13px] font-medium text-zinc-700">{t("payments")}</h3>
+            <ul className="divide-y rounded-lg border text-[13.5px]">
               {order.payments.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-2 px-3 py-2">
                   <span>
                     {tMethod(p.method)}
                     <span className="ml-2 text-muted-foreground tabular-nums">{formatTime(p.createdAt, tz)}</span>
                   </span>
-                  <span className="font-semibold text-emerald-700 tabular-nums">{formatTaka(p.amountTaka)}</span>
+                  <span className="font-medium text-emerald-700 tabular-nums">{formatTaka(p.amountTaka)}</span>
                 </li>
               ))}
             </ul>
@@ -424,7 +424,7 @@ function DrawerBody({
         )}
 
         {order.refund && (
-          <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-[13.5px] text-red-800">
+          <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[13.5px] text-red-800">
             <strong>{t("refunded", { amount: formatTaka(order.refund.amountTaka), method: tMethod(order.refund.method) })}</strong>
             <span className="block">
               {order.refund.reason} · {t("by", { name: order.refund.by })} · <span className="tabular-nums">{formatTime(order.refund.at, tz)}</span>
@@ -435,14 +435,14 @@ function DrawerBody({
         {/* A credit sale took no money, so there is nothing to hand back here. */}
         {order.status === "paid" && canBill && !order.refund && order.paidTaka > 0 && !order.payments.some((p) => p.method === "credit") && (
           <details open={!!refundError}>
-            <summary className="inline-flex h-10 cursor-pointer list-none items-center rounded-lg border border-red-200 bg-card px-3.5 text-[13.5px] font-semibold text-red-700 hover:bg-red-50 [&::-webkit-details-marker]:hidden">
+            <summary className="inline-flex h-10 cursor-pointer list-none items-center rounded-lg border border-red-200 bg-card px-3.5 text-[13.5px] font-medium text-red-700 hover:bg-red-50 [&::-webkit-details-marker]:hidden">
               {t("refund")}
             </summary>
             <form action={refundOrder} className="mt-3 grid gap-2 rounded-lg bg-red-50/60 p-3 ring-1 ring-red-100">
               <input type="hidden" name="orderId" value={order.id} />
               <input type="hidden" name="date" value={date} />
               {refundError && <Notice>{refundError}</Notice>}
-              <label className="text-[13.5px] font-semibold">
+              <label className="text-[13.5px] font-medium">
                 {t("refundBy")}
                 <select name="method" defaultValue={order.payments[0]?.method} className={cn(inputClass, "mt-1.5")}>
                   {(["cash", "bkash", "nagad", "card"] as const).map((m) => (
@@ -452,12 +452,12 @@ function DrawerBody({
                   ))}
                 </select>
               </label>
-              <label className="text-[13.5px] font-semibold">
+              <label className="text-[13.5px] font-medium">
                 {t("refundReason")}
                 <input name="reason" required maxLength={80} className={cn(inputClass, "mt-1.5")} />
               </label>
               <OverrideFields role={role} idPrefix="refund" />
-              <button type="submit" className="h-10 rounded-lg bg-red-600 px-4 text-[13.5px] font-semibold text-white hover:bg-red-500">
+              <button type="submit" className="h-10 rounded-lg bg-red-600 px-4 text-[13.5px] font-medium text-white hover:bg-red-500">
                 {t("confirmRefund", { amount: formatTaka(order.paidTaka) })}
               </button>
             </form>

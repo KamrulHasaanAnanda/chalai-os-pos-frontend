@@ -82,7 +82,7 @@ export function MoreMenu({ actions }: { actions: MoreAction[] }) {
         </ul>
       )}
       <Dialog open={current !== undefined} onOpenChange={(open) => !open && setDialog(null)}>
-        <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-[460px]">
+        <DialogContent className="max-h-[85dvh] overflow-y-auto">
           {current && (
             <>
               <DialogHeader>

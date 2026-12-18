@@ -87,7 +87,7 @@ export function CashDrawerButton({ className }: { className?: string }) {
         <span className="max-sm:sr-only">{t("button")}</span>
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-[440px]">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription>
@@ -98,17 +98,17 @@ export function CashDrawerButton({ className }: { className?: string }) {
           {supported && !drawer.printer && (
             <div className="grid gap-2">
               {drawer.usb && (
-                <Button size="lg" disabled={busy} onClick={() => void connect("usb")}>
+                <Button size="dialog" disabled={busy} onClick={() => void connect("usb")}>
                   <Icon name="printer" className="size-4" />
                   {t("connectUsb")}
                 </Button>
               )}
               {drawer.serial && (
-                <Button size="lg" variant="outline" disabled={busy} onClick={() => void connect("serial")}>
+                <Button size="dialog" variant="outline" disabled={busy} onClick={() => void connect("serial")}>
                   {t("connectSerial")}
                 </Button>
               )}
-              <p className="text-[13px] text-muted-foreground">{t("connectHelp")}</p>
+              <p className="dlg-help">{t("connectHelp")}</p>
             </div>
           )}
 
@@ -120,18 +120,18 @@ export function CashDrawerButton({ className }: { className?: string }) {
                 void press();
               }}
             >
-              <label className="grid gap-1.5 text-[13.5px] font-medium">
+              <label className="grid gap-1.5">
                 {t("reason")}
                 <Input value={reason} maxLength={120} onChange={(e) => setReason(e.target.value)} placeholder={t("reasonPlaceholder")} autoFocus />
               </label>
-              <p className="text-[13px] text-muted-foreground">{t("logged")}</p>
-              <Button type="submit" size="lg" disabled={busy}>
+              <p className="dlg-help">{t("logged")}</p>
+              <Button type="submit" size="dialog" disabled={busy}>
                 <Icon name="cash" className="size-4" />
                 {t("open")}
               </Button>
               <button
                 type="button"
-                className="justify-self-start text-[13px] text-muted-foreground underline underline-offset-2"
+                className="justify-self-start text-[12px] text-gray-500 underline underline-offset-2 hover:text-[#111827]"
                 onClick={() => void forgetPrinter().then(() => setMessage(null))}
               >
                 {t("forget")}
@@ -140,7 +140,7 @@ export function CashDrawerButton({ className }: { className?: string }) {
           )}
 
           {message && (
-            <p role={message.ok ? "status" : "alert"} className={cn("text-[13.5px]", message.ok ? "text-emerald-700" : "text-red-700")}>
+            <p role={message.ok ? "status" : "alert"} className={cn("text-[12px]", message.ok ? "text-emerald-700" : "text-red-700")}>
               {message.text}
             </p>
           )}

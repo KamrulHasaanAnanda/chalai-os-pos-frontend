@@ -4,7 +4,8 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { MenuItem } from "@/lib/api/types";
 import { titleCaseLabel } from "@/lib/bill-display";
 import { formatTaka } from "@/lib/format";
@@ -17,7 +18,6 @@ export function ToppingSheet() {
     <Dialog open={sheetFor !== null} onOpenChange={(open) => !open && closeSheet()}>
       <DialogContent
         className={cn(
-          "gap-4 p-5 sm:max-w-md",
           // Phones: docked to the bottom, full width.
           "max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[85dvh] max-sm:max-w-full max-sm:translate-y-0 max-sm:overflow-y-auto max-sm:rounded-b-none",
         )}
@@ -53,8 +53,8 @@ function Picker({ item }: { item: MenuItem }) {
       }}
       className="grid gap-4"
     >
-      <DialogHeader className="pr-8">
-        <DialogTitle className="text-[18px]">{t("toppingsTitle", { name })}</DialogTitle>
+      <DialogHeader>
+        <DialogTitle>{t("toppingsTitle", { name })}</DialogTitle>
         <DialogDescription>{t("toppingsLead")}</DialogDescription>
       </DialogHeader>
 
@@ -66,8 +66,8 @@ function Picker({ item }: { item: MenuItem }) {
             <label
               key={x.id}
               className={cn(
-                "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 text-[14.5px] transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-select/30",
-                on ? "border-select bg-select/5" : "hover:border-zinc-400",
+                "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-[#e5e7eb] px-3 text-[13.5px] transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-select/30",
+                on ? "border-[#111827] bg-gray-50" : "hover:bg-gray-50",
                 !x.isAvailable && "cursor-not-allowed opacity-50",
               )}
             >
@@ -87,32 +87,25 @@ function Picker({ item }: { item: MenuItem }) {
         })}
       </fieldset>
 
-      <label className="grid gap-1.5 text-[14px] font-medium">
+      <label className="grid gap-1.5">
         {t("itemNote")}
         <input
           value={note}
           maxLength={200}
           onChange={(e) => setNote(e.target.value)}
           placeholder={t("toppingsNotePlaceholder")}
-          className="h-11 rounded-lg border border-input bg-card px-3 text-[15px] font-normal outline-none focus:border-select focus:ring-3 focus:ring-select/20"
+          className="px-3"
         />
       </label>
 
-      <div className="grid grid-cols-[auto_1fr] gap-2">
-        <button
-          type="button"
-          onClick={() => confirm([])}
-          className="h-12 rounded-lg border px-4 text-[14px] font-medium text-zinc-700 hover:border-zinc-400 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none"
-        >
+      <DialogFooter>
+        <Button type="button" variant="outline" size="dialog" onClick={() => confirm([])}>
           {t("noToppings")}
-        </button>
-        <button
-          type="submit"
-          className="h-12 rounded-lg bg-primary px-4 text-[15px] font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none"
-        >
+        </Button>
+        <Button type="submit" size="dialog">
           {t("addWithTotal", { total: formatTaka(total) })}
-        </button>
-      </div>
+        </Button>
+      </DialogFooter>
     </form>
   );
 }

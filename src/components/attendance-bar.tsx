@@ -206,10 +206,10 @@ function OtherDialog({ open, onClose, summary }: { open: boolean; onClose: (mess
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onClose()}>
-      <DialogContent className="sm:max-w-[400px]">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-[20px] font-medium">{t("otherTitle")}</DialogTitle>
-          <DialogDescription className="text-[14.5px]">{t("otherBody")}</DialogDescription>
+          <DialogTitle>{t("otherTitle")}</DialogTitle>
+          <DialogDescription>{t("otherBody")}</DialogDescription>
         </DialogHeader>
         <form
           id="clock-other"
@@ -219,23 +219,23 @@ function OtherDialog({ open, onClose, summary }: { open: boolean; onClose: (mess
           }}
           className="grid gap-3"
         >
-          <label className="grid gap-1.5 text-[14px] font-medium">
+          <label className="grid gap-1.5">
             {t("mobile")}
-            <Input inputMode="tel" autoComplete="off" value={mobile} onChange={(e) => setMobile(e.target.value)} className="h-11 text-[16px]" />
+            <Input inputMode="tel" autoComplete="off" value={mobile} onChange={(e) => setMobile(e.target.value)} />
           </label>
-          <label className="grid gap-1.5 text-[14px] font-medium">
+          <label className="grid gap-1.5">
             {t("pin")}
-            <Input type="password" inputMode="numeric" maxLength={4} autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} className="h-11 text-[16px] tracking-widest" />
+            <Input type="password" inputMode="numeric" maxLength={4} autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} className="tracking-widest" />
           </label>
-          <p className="min-h-5 text-[13px] text-red-600" role={error ? "alert" : undefined}>
+          <p className="text-[12px] text-red-600 empty:hidden" role={error ? "alert" : undefined}>
             {error}
           </p>
         </form>
         <DialogFooter>
-          <Button variant="outline" size="lg" onClick={() => onClose()} disabled={pending}>
+          <Button variant="outline" size="dialog" onClick={() => onClose()} disabled={pending}>
             {t("cancel")}
           </Button>
-          <Button type="submit" form="clock-other" size="lg" disabled={pending || mobile.trim().length < 11 || pin.trim().length !== 4}>
+          <Button type="submit" form="clock-other" size="dialog" disabled={pending || mobile.trim().length < 11 || pin.trim().length !== 4}>
             {t("clock")}
           </Button>
         </DialogFooter>
@@ -287,10 +287,10 @@ function AdvanceDialog({ open, onClose }: { open: boolean; onClose: (message?: s
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onClose()}>
-      <DialogContent className="sm:max-w-[420px]">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-[20px] font-medium">{t("advanceTitle")}</DialogTitle>
-          <DialogDescription className="text-[14.5px]">{t("advanceBody")}</DialogDescription>
+          <DialogTitle>{t("advanceTitle")}</DialogTitle>
+          <DialogDescription>{t("advanceBody")}</DialogDescription>
         </DialogHeader>
         <form
           id="advance-form"
@@ -300,9 +300,9 @@ function AdvanceDialog({ open, onClose }: { open: boolean; onClose: (message?: s
           }}
           className="grid gap-3"
         >
-          <label className="grid gap-1.5 text-[14px] font-medium">
+          <label className="grid gap-1.5">
             {t("who")}
-            <select value={staffId} onChange={(e) => setStaffId(e.target.value)} className="h-11 rounded-lg bg-background px-3 text-[15px] ring-1 ring-input">
+            <select value={staffId} onChange={(e) => setStaffId(e.target.value)} className="px-3">
               {(people ?? []).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -310,23 +310,28 @@ function AdvanceDialog({ open, onClose }: { open: boolean; onClose: (message?: s
               ))}
             </select>
           </label>
-          <label className="grid gap-1.5 text-[14px] font-medium">
+          <label className="grid gap-1.5">
             {t("amount")}
-            <Input inputMode="numeric" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-11 text-[16px] tabular-nums" />
+            <span className="dlg-group">
+              <span aria-hidden className="dlg-prefix">
+                ৳
+              </span>
+              <Input inputMode="numeric" autoComplete="off" placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
+            </span>
           </label>
-          <label className="grid gap-1.5 text-[14px] font-medium">
+          <label className="grid gap-1.5">
             {t("note")}
-            <Input maxLength={120} autoComplete="off" value={note} onChange={(e) => setNote(e.target.value)} className="h-11 text-[15px]" />
+            <Input maxLength={120} autoComplete="off" value={note} onChange={(e) => setNote(e.target.value)} />
           </label>
-          <p className="min-h-5 text-[13px] text-red-600" role={error ? "alert" : undefined}>
+          <p className="text-[12px] text-red-600 empty:hidden" role={error ? "alert" : undefined}>
             {error}
           </p>
         </form>
         <DialogFooter>
-          <Button variant="outline" size="lg" onClick={() => onClose()} disabled={pending}>
+          <Button variant="outline" size="dialog" onClick={() => onClose()} disabled={pending}>
             {t("cancel")}
           </Button>
-          <Button type="submit" form="advance-form" size="lg" disabled={pending || !staffId || !(value >= 1)}>
+          <Button type="submit" form="advance-form" size="dialog" disabled={pending || !staffId || !(value >= 1)}>
             {t("giveAdvance")}
           </Button>
         </DialogFooter>
@@ -377,7 +382,7 @@ function ClockButton({
     "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-[14px] font-medium text-[#111827] hover:bg-neutral-50 focus-visible:ring-3 focus-visible:ring-slate-400/50 focus-visible:outline-none disabled:opacity-50";
 
   return (
-    <div ref={box} className="relative shrink-0">
+    <div ref={box} className="relative flex shrink-0">
       <button
         type="button"
         title={label}
@@ -390,13 +395,13 @@ function ClockButton({
           if (needsClockIn) onClock();
           else setOpen((v) => !v);
         }}
-        className="relative flex size-[52px] items-center justify-center rounded-lg border border-[#e5e7eb] bg-white shadow-[0_1px_2px_rgba(17,24,39,.05)] transition-colors duration-150 hover:border-slate-300 hover:bg-neutral-50 focus-visible:ring-3 focus-visible:ring-slate-400/50 focus-visible:outline-none active:scale-[.98] disabled:opacity-60"
+        className="relative flex w-11 items-center justify-center rounded-l-[7px] bg-transparent transition-colors duration-150 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-slate-400/50 focus-visible:outline-none focus-visible:ring-inset disabled:opacity-60"
       >
-        <Icon name="timer" className={`size-6 ${clockedIn ? "text-green-600" : needsClockIn ? "text-amber-600" : "text-gray-600"}`} />
-        {needsClockIn && <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-amber-500 ring-2 ring-white" />}
+        <Icon name="timer" className="size-[18px] text-gray-500" />
+        {needsClockIn && <span aria-hidden className="absolute top-[9px] right-[10px] size-1.5 rounded-full bg-amber-500" />}
       </button>
       {open && (
-        <div role="menu" className="absolute top-14 right-0 z-30 w-60 rounded-lg border border-[#e5e7eb] bg-white p-1.5 shadow-[0_16px_30px_-12px_rgba(17,24,39,.25)]">
+        <div role="menu" className="absolute top-full right-0 z-30 mt-1.5 w-60 rounded-lg border border-[#e5e7eb] bg-white p-1.5 shadow-[0_16px_30px_-12px_rgba(17,24,39,.25)]">
           {clockedIn && state && (
             <p className="px-3 pt-1.5 pb-1 text-[12.5px] text-zinc-500" role="status">
               {state.late ? t("inLate", { time: sinceLabel ?? "", minutes: state.lateMinutes }) : t("in", { time: sinceLabel ?? "" })}

@@ -12,11 +12,11 @@ export function OverrideFields({ role, idPrefix }: { role: Role; idPrefix: strin
   const t = useTranslations("override");
   if (!needsOverride(role)) return null;
   return (
-    <fieldset className="mt-4 rounded-md border-2 border-sun bg-sun-tint/60 p-3">
-      <legend className="px-1 text-[15.5px] font-semibold">{t("title")}</legend>
-      <p className="text-[14.5px] text-muted-foreground">{t("body")}</p>
+    <fieldset className="mt-4 rounded-lg border border-[#e5e7eb] bg-gray-50 p-3">
+      <legend className="px-1 text-[13px] font-medium text-[#111827]">{t("title")}</legend>
+      <p className="text-[12px] text-gray-500">{t("body")}</p>
       <div className="mt-1 grid gap-2 sm:grid-cols-2">
-        <label className="block text-[14.5px] font-semibold" htmlFor={`${idPrefix}-ou`}>
+        <label className="block text-[13px] font-medium text-[#111827]" htmlFor={`${idPrefix}-ou`}>
           {t("username")}
           <input
             id={`${idPrefix}-ou`}
@@ -27,7 +27,7 @@ export function OverrideFields({ role, idPrefix }: { role: Role; idPrefix: strin
             className={cn(inputClass, "mt-1.5")}
           />
         </label>
-        <label className="block text-[14.5px] font-semibold" htmlFor={`${idPrefix}-op`}>
+        <label className="block text-[13px] font-medium text-[#111827]" htmlFor={`${idPrefix}-op`}>
           {t("password")}
           <input id={`${idPrefix}-op`} name="overridePassword" type="password" autoComplete="off" className={cn(inputClass, "mt-1.5")} />
         </label>

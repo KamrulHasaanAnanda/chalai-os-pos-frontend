@@ -18,6 +18,8 @@ import { MoreMenu, type MoreAction } from "@/components/order/more-menu";
 import { OrderTotals } from "@/components/order-totals";
 import { CouponBox } from "@/components/coupon-box";
 import { PrintKotButton, PrintTokenButton } from "@/components/print/kot-printer";
+import { Button } from "@/components/ui/button";
+import { DialogFooter } from "@/components/ui/dialog";
 import { OverrideFields } from "@/components/override-fields";
 import { OrderPill, RoundPill } from "@/components/status";
 import { inputClass, Notice } from "@/components/app/field";
@@ -354,14 +356,14 @@ function MergeForm({
   return (
     <form action={mergeOrder} className="grid gap-3">
       <input type="hidden" name="orderId" value={order.id} />
-      <p className="text-[14px] text-muted-foreground">{t("mergeBody", { table: order.tableLabel ?? "" })}</p>
+      <p className="text-[13px] leading-relaxed text-gray-500">{t("mergeBody", { table: order.tableLabel ?? "" })}</p>
       {error && <Notice>{error}</Notice>}
       <fieldset className="grid gap-1.5">
-        <legend className="mb-1.5 text-[14px] font-medium">{t("mergeInto")}</legend>
+        <legend className="mb-1.5 text-[13px] font-medium text-[#111827]">{t("mergeInto")}</legend>
         {targets.map((m) => (
           <label
             key={m.orderId}
-            className="flex h-12 cursor-pointer items-center gap-3 rounded-lg border border-input bg-card px-3 text-[14px] has-[:checked]:border-select has-[:checked]:bg-select/5"
+            className="flex h-11 cursor-pointer items-center gap-3 rounded-lg border border-[#e5e7eb] bg-white px-3 text-[13.5px] has-[:checked]:border-[#111827] has-[:checked]:bg-gray-50"
           >
             <input type="radio" name="intoOrderId" value={m.orderId} required className="size-4 accent-[var(--select)]" />
             <span className="flex-1 font-medium">{m.label}</span>
@@ -371,10 +373,12 @@ function MergeForm({
           </label>
         ))}
       </fieldset>
-      <p className="text-[13px] text-muted-foreground">{t("mergeWarning")}</p>
-      <button type="submit" className={cn(btnPrimary, "w-full")}>
-        {t("confirmMerge")}
-      </button>
+      <p className="text-[12px] text-gray-500">{t("mergeWarning")}</p>
+      <DialogFooter>
+        <Button type="submit" size="dialog">
+          {t("confirmMerge")}
+        </Button>
+      </DialogFooter>
     </form>
   );
 }
@@ -384,16 +388,18 @@ function CancelOrderForm({ order, role, error }: { order: Order; role: Role; err
   return (
     <form action={cancelOrder} className="grid gap-3">
       <input type="hidden" name="orderId" value={order.id} />
-      <p className="text-[14px] text-muted-foreground">{t("cancelOrderBody")}</p>
+      <p className="text-[13px] leading-relaxed text-gray-500">{t("cancelOrderBody")}</p>
       {error && <Notice>{error}</Notice>}
-      <label className="block text-[14px] font-medium">
+      <label className="block">
         {t("cancelReason")}
         <input name="reason" required maxLength={200} placeholder={t("cancelOrderPlaceholder")} className={fieldClass} />
       </label>
       <OverrideFields role={role} idPrefix="cancel-order" />
-      <button type="submit" className={cn(btnDanger, "w-full")}>
-        {t("confirmCancelOrder")}
-      </button>
+      <DialogFooter>
+        <Button type="submit" variant="destructive" size="dialog">
+          {t("confirmCancelOrder")}
+        </Button>
+      </DialogFooter>
     </form>
   );
 }

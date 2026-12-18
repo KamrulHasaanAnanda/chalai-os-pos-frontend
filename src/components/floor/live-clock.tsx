@@ -20,10 +20,10 @@ export function LiveClock({ timeZone, label }: { timeZone: string; label: string
   }).format(now);
   const day = new Intl.DateTimeFormat(tag, { timeZone, weekday: "long" }).format(now);
   return (
-    <div className="flex h-[52px] min-w-[104px] shrink-0 flex-col justify-center rounded-lg border border-[#e5e7eb] bg-white shadow-[0_1px_2px_rgba(17,24,39,.05)] px-4">
+    <div className="flex shrink-0 flex-row items-center gap-1.5 rounded-r-[7px] px-3.5">
       <p className="sr-only">{label}</p>
-      <p className="text-[22px] leading-none font-medium whitespace-nowrap text-[#111827] tabular-nums">{time}</p>
-      <p className="mt-0.5 text-[12px] leading-none font-normal text-[#6b7280]">{day}</p>
+      <p className="text-[13.5px] font-medium whitespace-nowrap text-[#111827] tabular-nums">{time}</p>
+      <p className="text-[13.5px] font-normal whitespace-nowrap text-gray-500 max-sm:hidden">{day}</p>
     </div>
   );
 }

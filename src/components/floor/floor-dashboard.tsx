@@ -61,20 +61,21 @@ export function FloorDashboard({
           <div className="min-w-0">
             <div className="min-w-0">
               <h1 className="text-2xl leading-tight font-medium text-[#111827]">{t("title")}</h1>
-              <p className="mt-0.5 truncate text-[13.5px] font-normal text-[#6b7280]">
+              <p className="mt-0.5 truncate text-[13px] font-normal text-gray-500">
                 {t("subtitle", { name: user.name, role: tRoles(user.role), when: today })}
               </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 lg:flex-nowrap">
             {receipt && (
-              <Button asChild variant="outline" className="h-[52px] shrink-0 rounded-lg border-[#e5e7eb] px-4 font-medium">
+              <Button asChild variant="outline" className="h-11 shrink-0 rounded-lg border-[#e5e7eb] px-4 font-medium">
                 <Link href={orderHref(receipt, "receipt")}>
                   <Icon name="printer" />
                   {t("printLast")}
                 </Link>
               </Button>
             )}
+            <div className="flex h-11 max-w-full min-w-0 items-stretch rounded-lg border border-[#e5e7eb] bg-white *:not-first:border-l *:not-first:border-[#e5e7eb]">
             {clock}
             <SessionPill
               session={session.session}
@@ -89,6 +90,7 @@ export function FloorDashboard({
               onStart={() => void session.start()}
             />
             <LiveClock timeZone={zone} label={t("clock")} />
+            </div>
           </div>
         </header>
 

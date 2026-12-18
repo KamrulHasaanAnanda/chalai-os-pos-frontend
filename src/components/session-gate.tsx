@@ -58,15 +58,15 @@ export function SessionGate({
             role="dialog"
             aria-modal="true"
             aria-labelledby="session-lock-title"
-            className="max-h-[min(100%,720px)] w-full max-w-[400px] overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-[0_24px_48px_-20px_rgb(0_0_0/0.4)]"
+            className="max-h-[min(100%,720px)] w-full max-w-[400px] overflow-y-auto rounded-[10px] bg-white p-5 shadow-[0_10px_30px_-10px_rgba(0,0,0,.25)] ring-1 ring-[#e5e7eb]"
           >
-            <h2 id="session-lock-title" className="text-[22px] leading-tight font-semibold tracking-tight">
+            <h2 id="session-lock-title" className="text-[17px] leading-snug font-medium tracking-tight text-[#111827]">
               {stale ? t("staleTitle") : t("lockTitle")}
             </h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-zinc-500">
+            <p className="mt-1.5 text-[13px] leading-relaxed text-gray-500">
               {stale ? t("staleBody") : t("lockBody")}
             </p>
-            <div className="mt-5">
+            <div className="mt-4">
               <SessionBar userId={userId} userName={userName} inGate />
             </div>
           </section>

@@ -9,7 +9,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { saveReservationAction, setReservationStatusAction } from "@/actions/reservations";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Reservation, ReservationDay, ReservationStatus } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
@@ -107,7 +107,7 @@ export function ReservationsView({
         type="button"
         disabled={pending}
         onClick={() => setStatus(r, "seated")}
-        className="ml-auto inline-flex h-[38px] shrink-0 items-center gap-1.5 rounded-[11px] border border-[#ececef] bg-white px-3 text-[13.5px] font-semibold text-zinc-800 hover:border-[#e2531f] hover:bg-[#fff7f3] hover:text-[#e2531f] focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none disabled:opacity-50"
+        className="ml-auto inline-flex h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[#e5e7eb] bg-white px-3 text-[13.5px] font-medium text-[#111827] hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none disabled:opacity-50"
       >
         <Icon name="check" className="size-4" />
         {t("seat")}
@@ -120,13 +120,13 @@ export function ReservationsView({
       disabled={!canManage || r.status !== "booked"}
       onClick={() => setEditing(r)}
       className={cn(
-        "flex min-w-0 flex-1 items-center gap-2.5 rounded-xl py-1 text-left focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none enabled:hover:bg-zinc-50 disabled:cursor-default",
+        "flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-1 text-left focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none enabled:hover:bg-gray-50 disabled:cursor-default",
         wide && "w-full basis-full flex-none",
       )}
     >
-      <span className="shrink-0 rounded-[10px] bg-[#f6f6f8] px-2.5 py-2 text-[14px] font-semibold text-zinc-900 tabular-nums">{time(r.startsAt)}</span>
+      <span className="shrink-0 rounded-md bg-[#f4f5f7] px-2.5 py-2 text-[14px] font-medium text-[#111827] tabular-nums">{time(r.startsAt)}</span>
       <span className="min-w-0">
-        <span className="block text-[15px] font-semibold text-zinc-950 capitalize">{r.name}</span>
+        <span className="block text-[15px] font-medium text-[#111827] capitalize">{r.name}</span>
         <span className="block text-[13px] text-zinc-500 tabular-nums">
           {r.partySize} · {r.phone}
         </span>
@@ -135,41 +135,41 @@ export function ReservationsView({
   );
 
   const navBtn =
-    "inline-flex h-9 items-center justify-center rounded-[10px] border border-[#ececef] bg-white px-3 text-[13px] font-semibold text-zinc-800 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none";
+    "inline-flex h-8 items-center justify-center rounded-md border border-[#e5e7eb] bg-white px-3 text-[13px] font-normal text-[#111827] hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none";
 
   return (
     <>
-    <div className="-mx-4 -mt-6 min-h-full bg-[#f7f7f8] px-4 pt-6 pb-28 sm:-mx-6 sm:px-6 md:pb-10 lg:-mx-8 lg:px-8">
+    <div className="-mx-4 -mt-6 min-h-[calc(100dvh-56px)] bg-[#f4f5f7] px-4 pt-6 pb-28 sm:-mx-6 sm:px-6 md:pb-10 lg:-mx-8 lg:px-8">
       <div className="mx-auto w-full max-w-5xl">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-[28px] leading-tight font-[750] tracking-[-0.025em] text-zinc-950">{t("title")}</h1>
-          <p className="mt-1 text-[14px] text-zinc-500">{canManage ? t("lead") : t("leadReadOnly")}</p>
+          <h1 className="text-2xl leading-tight font-medium tracking-tight text-[#111827]">{t("title")}</h1>
+          <p className="mt-1 text-[13.5px] text-gray-500">{canManage ? t("lead") : t("leadReadOnly")}</p>
         </div>
         {canManage && (
-          <Button onClick={() => setEditing("new")} className="shrink-0 rounded-xl">
+          <Button onClick={() => setEditing("new")} className="h-10 shrink-0 rounded-lg bg-[#e2531f] text-[13.5px] font-medium shadow-none hover:bg-[#c94617]">
             <Icon name="plus" className="size-4" />
             {t("add")}
           </Button>
         )}
       </header>
 
-      <section className="mt-5 rounded-[20px] border border-[#ececef] bg-white p-4 shadow-xs">
+      <section className="mt-5 rounded-lg border border-[#e5e7eb] bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[16px] font-semibold text-zinc-950">{monthYear}</p>
+          <p className="text-[14px] font-medium text-[#111827]">{monthYear}</p>
           <div className="flex items-center gap-1.5">
-            <Link href={href(shiftDay(date, -7))} aria-label={t("prevWeek")} className={cn(navBtn, "w-9 px-0 text-[16px]")}>
+            <Link href={href(shiftDay(date, -7))} aria-label={t("prevWeek")} className={cn(navBtn, "w-8 px-0 text-[16px]")}>
               ‹
             </Link>
             <Link href={href(today)} className={navBtn}>
               {t("today")}
             </Link>
-            <Link href={href(shiftDay(date, 7))} aria-label={t("nextWeek")} className={cn(navBtn, "w-9 px-0 text-[16px]")}>
+            <Link href={href(shiftDay(date, 7))} aria-label={t("nextWeek")} className={cn(navBtn, "w-8 px-0 text-[16px]")}>
               ›
             </Link>
           </div>
         </div>
-        <nav aria-label={t("weekLabel")} className="mt-3 grid grid-cols-7 gap-2">
+        <nav aria-label={t("weekLabel")} className="mt-3 grid grid-cols-7 gap-0 overflow-hidden rounded-lg border border-[#e5e7eb]">
           {week.map((d) => {
             const selected = d === date;
             const isToday = d === today;
@@ -181,34 +181,34 @@ export function ReservationsView({
                 aria-current={selected ? "date" : undefined}
                 aria-label={new Intl.DateTimeFormat(tag, { timeZone: TZ, weekday: "long", day: "numeric", month: "long" }).format(atNoon(d))}
                 className={cn(
-                  "flex min-h-11 flex-col items-center rounded-[14px] border border-transparent py-2.5 focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none",
-                  selected
-                    ? "bg-gradient-to-b from-[#ff7a3d] to-[#e2531f] text-white shadow-[0_10px_20px_-10px_rgba(226,83,31,0.7)]"
-                    : "bg-[#f7f7f8] hover:border-[#ececef] hover:bg-white hover:shadow-sm",
+                  "relative flex min-h-11 flex-col items-center rounded-none pt-2.5 pb-3 focus-visible:ring-2 focus-visible:ring-[#e2531f] focus-visible:outline-none focus-visible:ring-inset",
+                  d !== week[0] && "border-l border-[#e5e7eb]",
+                  selected ? "bg-[#111827]" : "bg-white hover:bg-gray-50",
                 )}
               >
-                <span className={cn("text-[11.5px] tracking-wide uppercase", selected ? "text-white/80" : "text-zinc-500")}>
+                <span className={cn("text-[12px] font-normal", selected ? "text-white/65" : "text-gray-500")}>
                   {weekdayLabel(d)}
                 </span>
-                <span className={cn("text-[20px] leading-tight font-semibold tabular-nums", past && !selected && "text-zinc-400")}>
+                <span
+                  className={cn(
+                    "text-[16px] leading-tight tabular-nums",
+                    selected ? "font-medium text-white" : past ? "font-normal text-gray-400" : "font-medium text-[#111827]",
+                  )}
+                >
                   {dayNumber(d)}
                 </span>
-                {isToday && <span aria-hidden className={cn("mt-1 size-[5px] rounded-full", selected ? "bg-white" : "bg-[#e2531f]")} />}
-                {selected && active.length > 0 && (
-                  <span className={cn("mt-1 rounded-full px-1.5 text-[10px] font-bold tabular-nums", selected ? "bg-white/20 text-white" : "bg-[#fff1ea] text-orange-700")}>
-                    {active.length}
-                  </span>
+                {isToday && (
+                  <span aria-hidden className="absolute bottom-[5px] left-1/2 size-1 -translate-x-1/2 rounded-full bg-[#e2531f]" />
                 )}
               </Link>
             );
           })}
         </nav>
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#f1f1f3] pt-3.5">
-          <p className="flex items-center gap-2 text-[14px] font-semibold text-zinc-950">
-            <span aria-hidden className="size-2 shrink-0 rounded-full bg-[#e2531f] ring-[3px] ring-[#e2531f]/15" />
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#f0f0f2] pt-3.5">
+          <p className="text-[13px] font-medium text-[#111827]">
             {dayName}
           </p>
-          <p className="rounded-full bg-zinc-100 px-3 py-1 text-[13px] font-medium text-zinc-700 tabular-nums">
+          <p className="rounded-md bg-gray-100 px-2.5 py-1 text-[12.5px] font-normal text-gray-700 tabular-nums">
             {t("summary", { bookings: active.length, guests })}
           </p>
         </div>
@@ -221,20 +221,20 @@ export function ReservationsView({
       )}
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <section className="overflow-hidden rounded-[20px] border border-[#ececef] bg-white shadow-xs">
-          <header className="flex items-center justify-between gap-2 border-b border-[#f1f1f3] px-4 py-3.5">
-            <h2 className="text-[15px] font-semibold text-zinc-950">{t("booked")}</h2>
-            <span className="rounded-full bg-[#fff1ea] px-2 py-0.5 text-[12px] font-semibold text-orange-700 tabular-nums">{booked.length}</span>
+        <section className="overflow-hidden rounded-lg border border-[#e5e7eb] bg-white">
+          <header className="flex items-center justify-between gap-2 border-b border-[#f0f0f2] px-4 py-3.5">
+            <h2 className="text-[14px] font-medium text-[#111827]">{t("booked")}</h2>
+            <span className="text-[12.5px] text-gray-500 tabular-nums">{booked.length}</span>
           </header>
           {booked.length === 0 ? (
-            <p className="px-4 py-7 text-center text-[12.5px] text-zinc-500">{t("noneBooked")}</p>
+            <p className="px-4 py-7 text-center text-[13px] text-gray-500">{t("noneBooked")}</p>
           ) : (
             <ul className="divide-y divide-[#f1f1f3]">
               {booked.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
                   {openBooking(r)}
                   {r.tableLabel && (
-                    <span className="shrink-0 rounded-lg bg-[#e2531f] px-2.5 py-1 text-[13px] font-bold text-white">{r.tableLabel}</span>
+                    <span className="shrink-0 rounded-md bg-[#e2531f] px-2.5 py-1 text-[13px] font-medium text-white">{r.tableLabel}</span>
                   )}
                   {seatButton(r)}
                 </li>
@@ -243,12 +243,12 @@ export function ReservationsView({
           )}
           {others.length > 0 && (
             <>
-              <h3 className="border-y border-[#f1f1f3] bg-[#fafafa] px-4 py-2 text-[12.5px] font-semibold text-zinc-500">{t("others")}</h3>
+              <h3 className="border-y border-[#f0f0f2] bg-[#fafafa] px-4 py-2 text-[12.5px] font-medium text-gray-500">{t("others")}</h3>
               <ul className="divide-y divide-[#f1f1f3]">
                 {others.map((r) => (
                   <li key={r.id} className="flex flex-wrap items-center gap-2 px-4 py-3 text-zinc-500">
                     {openBooking(r)}
-                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold ring-1 ring-inset", STATUS_TONE[r.status])}>
+                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[12px] font-medium ring-1 ring-inset", STATUS_TONE[r.status])}>
                       {t(`status.${r.status}`)}
                     </span>
                   </li>
@@ -258,20 +258,20 @@ export function ReservationsView({
           )}
         </section>
 
-        <section className="overflow-hidden rounded-[20px] border border-[#ececef] bg-white shadow-xs">
-          <header className="flex items-center justify-between gap-2 border-b border-[#f1f1f3] px-4 py-3.5">
-            <h2 className="text-[15px] font-semibold text-zinc-950">{t("waitlist")}</h2>
-            <span className="rounded-full bg-[#fff1ea] px-2 py-0.5 text-[12px] font-semibold text-orange-700 tabular-nums">{waiting.length}</span>
+        <section className="overflow-hidden rounded-lg border border-[#e5e7eb] bg-white">
+          <header className="flex items-center justify-between gap-2 border-b border-[#f0f0f2] px-4 py-3.5">
+            <h2 className="text-[14px] font-medium text-[#111827]">{t("waitlist")}</h2>
+            <span className="text-[12.5px] text-gray-500 tabular-nums">{waiting.length}</span>
           </header>
           {waiting.length === 0 ? (
-            <p className="px-4 py-7 text-center text-[12.5px] text-zinc-500">{t("noneWaiting")}</p>
+            <p className="px-4 py-7 text-center text-[13px] text-gray-500">{t("noneWaiting")}</p>
           ) : (
             <ul className="divide-y divide-[#f1f1f3]">
               {waiting.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center gap-2 px-3 py-3">
                   {openBooking(r, true)}
                   <div className="flex w-full items-center justify-between gap-2">
-                    <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-semibold text-amber-800 ring-1 ring-amber-200">
+                    <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-medium text-amber-800 ring-1 ring-amber-200">
                       {t("noTable")}
                     </span>
                     {seatButton(r)}
@@ -280,14 +280,14 @@ export function ReservationsView({
               ))}
             </ul>
           )}
-          <p className="border-t border-[#f1f1f3] bg-[#fafafa] px-4 py-2.5 text-[12.5px] text-zinc-500">{t("waitlistLead")}</p>
+          <p className="border-t border-[#f0f0f2] bg-[#fafafa] px-4 py-2.5 text-[13px] text-gray-500">{t("waitlistLead")}</p>
         </section>
       </div>
       </div>
     </div>
 
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[440px]">
           <DialogHeader>
             <DialogTitle>{editing === "new" ? t("newTitle") : t("editTitle")}</DialogTitle>
             <DialogDescription>{t("formLead")}</DialogDescription>
@@ -335,7 +335,7 @@ function ReservationForm({
   const [tableId, setTableId] = useState(initial?.tableId ?? "");
   const [saving, startSave] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const field = "h-12 w-full rounded-lg border border-input bg-white px-3 text-[15px] outline-none focus:border-zinc-500";
+  const field = "w-full min-w-0 px-3";
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -357,11 +357,11 @@ function ReservationForm({
 
   return (
     <form onSubmit={submit} className="grid gap-4">
-      <label className="grid gap-1.5 text-[13.5px] font-medium">
+      <label className="grid gap-1.5">
         {t("name")}
         <input required maxLength={80} autoFocus value={name} onChange={(e) => setName(e.target.value)} className={field} />
       </label>
-      <label className="grid gap-1.5 text-[13.5px] font-medium">
+      <label className="grid gap-1.5">
         {t("phone")}
         <input
           required
@@ -372,20 +372,20 @@ function ReservationForm({
           className={cn(field, "tabular-nums")}
         />
       </label>
-      <div className="grid grid-cols-[auto_1fr] gap-3">
-        <div className="grid gap-1.5 text-[13.5px] font-medium">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+        <div className="grid gap-1.5 text-[13px] font-medium text-[#111827]">
           <span id="res-party">{t("party")}</span>
-          <div role="group" aria-labelledby="res-party" className="flex h-12 items-center rounded-lg border border-input bg-white">
+          <div role="group" aria-labelledby="res-party" className="flex h-11 items-center rounded-lg bg-white shadow-[inset_0_0_0_1px_#d1d5db]">
             <button
               type="button"
               aria-label={t("fewer")}
               disabled={party <= 1}
               onClick={() => setParty((n) => Math.max(1, n - 1))}
-              className="flex size-12 items-center justify-center rounded-l-lg hover:bg-muted disabled:opacity-40"
+              className="flex size-11 items-center justify-center rounded-l-lg hover:bg-gray-100 disabled:opacity-40"
             >
               <Icon name="minus" className="size-4" />
             </button>
-            <span className="w-8 text-center text-[16px] font-bold tabular-nums" aria-live="polite">
+            <span className="w-8 text-center text-[15px] font-medium tabular-nums" aria-live="polite">
               {party}
             </span>
             <button
@@ -393,18 +393,18 @@ function ReservationForm({
               aria-label={t("more")}
               disabled={party >= 50}
               onClick={() => setParty((n) => Math.min(50, n + 1))}
-              className="flex size-12 items-center justify-center rounded-r-lg hover:bg-muted disabled:opacity-40"
+              className="flex size-11 items-center justify-center rounded-r-lg hover:bg-gray-100 disabled:opacity-40"
             >
               <Icon name="plus" className="size-4" />
             </button>
           </div>
         </div>
-        <label className="grid min-w-0 gap-1.5 text-[13.5px] font-medium">
+        <label className="grid min-w-0 gap-1.5">
           {t("time")}
           <input type="datetime-local" required value={when} onChange={(e) => setWhen(e.target.value)} className={field} />
         </label>
       </div>
-      <label className="grid gap-1.5 text-[13.5px] font-medium">
+      <label className="grid gap-1.5">
         {t("table")}
         <select value={tableId} onChange={(e) => setTableId(e.target.value)} className={field}>
           <option value="">{t("noTableOption")}</option>
@@ -420,26 +420,28 @@ function ReservationForm({
         </select>
       </label>
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13.5px] text-red-700">
+        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[12px] text-red-700">
           {error}
         </p>
       )}
-      <Button type="submit" disabled={saving || pending} className="w-full font-semibold">
-        {saving ? t("saving") : t("save")}
-      </Button>
-      {initial && (
-        <div className="grid grid-cols-3 gap-2 border-t pt-4">
-          <Button type="button" variant="success" size="sm" disabled={pending || saving} onClick={() => onStatus("seated")}>
-            {t("seat")}
-          </Button>
-          <Button type="button" variant="outline" size="sm" disabled={pending || saving} onClick={() => onStatus("no_show")}>
-            {t("noShow")}
-          </Button>
-          <Button type="button" variant="destructive" size="sm" disabled={pending || saving} onClick={() => onStatus("cancelled")}>
-            {t("cancel")}
-          </Button>
-        </div>
-      )}
+      <DialogFooter>
+        {initial && (
+          <div className="grid grid-cols-3 gap-2">
+            <Button type="button" variant="outline" size="dialog" className="px-2" disabled={pending || saving} onClick={() => onStatus("seated")}>
+              {t("seat")}
+            </Button>
+            <Button type="button" variant="outline" size="dialog" className="px-2" disabled={pending || saving} onClick={() => onStatus("no_show")}>
+              {t("noShow")}
+            </Button>
+            <Button type="button" variant="destructive" size="dialog" className="px-2" disabled={pending || saving} onClick={() => onStatus("cancelled")}>
+              {t("cancel")}
+            </Button>
+          </div>
+        )}
+        <Button type="submit" size="dialog" disabled={saving || pending}>
+          {saving ? t("saving") : t("save")}
+        </Button>
+      </DialogFooter>
     </form>
   );
 }

@@ -30,6 +30,8 @@ const buttonVariants = cva(
         xl: "h-16 gap-2.5 px-6 text-lg font-semibold [&_svg:not([class*='size-'])]:size-6",
         icon: "size-12 [&_svg:not([class*='size-'])]:size-5",
         "icon-sm": "size-9",
+        // Modals: one lower height for every dialog button (see the dialog block in globals.css).
+        dialog: "h-10 gap-2 px-4 text-[13.5px] [&_svg:not([class*='size-'])]:size-4",
         "icon-lg": "size-14 [&_svg:not([class*='size-'])]:size-6",
       },
     },

@@ -180,17 +180,17 @@ export function OrdersBoard({
 
   if (orders.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-xl border border-dashed px-6 py-14 text-center">
-        <span aria-hidden className="flex size-12 items-center justify-center rounded-xl bg-zinc-100 text-zinc-400">
+      <div className="flex flex-col items-center rounded-lg border border-dashed px-6 py-14 text-center">
+        <span aria-hidden className="flex size-12 items-center justify-center rounded-lg bg-zinc-100 text-zinc-400">
           <Icon name="receipt" className="size-6" />
         </span>
-        <p className="mt-3 text-[16px] font-bold">{isToday ? t("emptyToday") : t("emptyDay")}</p>
+        <p className="mt-3 text-[16px] font-medium">{isToday ? t("emptyToday") : t("emptyDay")}</p>
         {isToday && (
           <>
             <p className="mt-1 text-[13.5px] text-muted-foreground">{t("emptyTodayHint")}</p>
             <Link
               href="/floor"
-              className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-[14px] font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none"
+              className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-[14px] font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none"
             >
               <Icon name="plus" className="size-[18px]" />
               {t("newOrder")}
@@ -211,8 +211,8 @@ export function OrdersBoard({
             onKeyDown={stop}
             aria-label={t("billOrder", { number: orderNo(o.number) })}
             className={cn(
-              "inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-primary/30 focus-visible:outline-none",
-              size === "row" ? "h-9 text-[13px]" : "h-10 flex-1 text-[13.5px]",
+              "inline-flex items-center justify-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 text-[13px] font-medium text-[#111827] hover:border-gray-400 hover:bg-gray-50 focus-visible:ring-3 focus-visible:ring-slate-400/40 focus-visible:outline-none",
+              size === "row" ? "h-8" : "h-8 flex-1",
             )}
           >
             <Icon name="cash" className="size-4" />
@@ -244,7 +244,7 @@ export function OrdersBoard({
       </span>
     ) : (
       <span className="flex flex-col items-end leading-tight">
-        <span className="font-bold text-zinc-900">{formatTaka(o.status === "open" ? o.dueTaka : o.totalTaka)}</span>
+        <span className="font-medium text-zinc-900">{formatTaka(o.status === "open" ? o.dueTaka : o.totalTaka)}</span>
         <span className={cn("text-[11.5px] font-medium", o.status === "paid" ? "text-emerald-700" : "text-zinc-500")}>
           {o.status === "paid" ? t("paidSub") : t("dueSub")}
         </span>
@@ -260,7 +260,7 @@ export function OrdersBoard({
     >
       <div className="flex flex-wrap items-center gap-2">
         <nav aria-label={t("filter")} className="max-w-full overflow-x-auto">
-          <ul className="inline-flex gap-1 rounded-xl bg-muted p-1">
+          <ul className="inline-flex gap-1 rounded-lg bg-gray-100 p-1">
             {[undefined, ...STATUSES].map((s) => {
               const active = s === status;
               const n = s ? counts[s] : orders.length;
@@ -271,16 +271,16 @@ export function OrdersBoard({
                     onClick={() => pick(s)}
                     aria-pressed={active}
                     className={cn(
-                      "flex h-9 items-center gap-2 rounded-lg px-3.5 text-[13.5px] font-semibold whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none",
-                      active ? "bg-card text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-900",
+                      "flex h-8 items-center gap-2 rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none",
+                      active ? "bg-[#111827] text-white" : "text-gray-500 hover:text-[#111827]",
                     )}
                   >
                     {s && <span aria-hidden className={cn("size-2 rounded-full", DOT[s])} />}
                     {s ? tStatus(s) : t("all")}
                     <span
                       className={cn(
-                        "min-w-6 rounded-full px-1.5 text-[12px] font-bold tabular-nums",
-                        active ? "bg-zinc-900 text-white" : "bg-zinc-200 text-zinc-600",
+                        "text-[12px] font-normal tabular-nums",
+                        active ? "text-white/60" : "text-gray-400",
                       )}
                     >
                       {n}
@@ -301,7 +301,7 @@ export function OrdersBoard({
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
             placeholder={t("search")}
-            className="h-full w-full rounded-xl border border-input bg-card pr-10 pl-9 text-[14px] outline-none placeholder:text-zinc-400 focus:border-select focus:ring-3 focus:ring-select/20"
+            className="h-full w-full rounded-lg border border-[#e5e7eb] bg-white pr-10 pl-9 text-[13.5px] outline-none placeholder:text-gray-400 focus:border-[#111827] focus:ring-3 focus:ring-[#111827]/10"
           />
           <kbd
             aria-hidden
@@ -322,7 +322,7 @@ export function OrdersBoard({
         <div
           role="group"
           aria-label={t("layoutLabel")}
-          className="hidden items-center rounded-lg border bg-card p-0.5 lg:flex"
+          className="hidden items-center rounded-lg border border-[#e5e7eb] bg-white p-0.5 lg:flex"
         >
           {(["table", "cards"] as const).map((l) => (
             <button
@@ -333,8 +333,8 @@ export function OrdersBoard({
               aria-label={l === "table" ? t("layoutTable") : t("layoutCards")}
               title={l === "table" ? t("layoutTable") : t("layoutCards")}
               className={cn(
-                "flex size-9 items-center justify-center rounded-md focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none",
-                layout === l ? "bg-zinc-900 text-white" : "text-zinc-500 hover:bg-muted hover:text-zinc-900",
+                "flex size-8 items-center justify-center rounded-md focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none",
+                layout === l ? "bg-[#111827] text-white" : "text-gray-500 hover:bg-gray-100 hover:text-[#111827]",
               )}
             >
               <Icon name={l === "table" ? "list" : "grid"} className="size-4" />
@@ -345,7 +345,7 @@ export function OrdersBoard({
       </div>
 
       {shown.length === 0 ? (
-        <p className="flex items-center gap-3 rounded-xl border border-dashed px-4 py-6 text-[14px] text-muted-foreground">
+        <p className="flex items-center gap-3 rounded-lg border border-dashed px-4 py-6 text-[14px] text-muted-foreground">
           {query ? t("noMatch", { q: query.trim() }) : t("noneInTab", { status: status ? tStatus(status).toLowerCase() : "" })}
           {query && (
             <button
@@ -354,7 +354,7 @@ export function OrdersBoard({
                 setQuery("");
                 search.current?.focus();
               }}
-              className="rounded-md px-2 py-1 font-semibold text-zinc-900 underline-offset-2 hover:underline"
+              className="rounded-md px-2 py-1 font-medium text-zinc-900 underline-offset-2 hover:underline"
             >
               {t("clearSearch")}
             </button>
@@ -364,9 +364,9 @@ export function OrdersBoard({
         <>
           {/* Laptops: one dense table, full width. */}
           {!cardsOnly && (
-            <div className="hidden overflow-hidden rounded-xl border bg-card lg:block">
-              <table className="w-full text-[14px]">
-                <thead className="bg-zinc-50 text-left text-[12px] font-semibold text-zinc-500">
+            <div className="hidden overflow-hidden rounded-lg border border-[#e5e7eb] bg-white lg:block">
+              <table className="w-full text-[13.5px]">
+                <thead className="bg-neutral-50 text-left text-[12.5px] font-normal text-gray-500 [&_th]:font-normal">
                   <tr className="[&>th]:px-3 [&>th]:py-2.5">
                     <th scope="col" className="w-8">
                       <span className="sr-only">{t("colStatus")}</span>
@@ -383,7 +383,7 @@ export function OrdersBoard({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-[#f0f0f2]">
                   {shown.map((o) => (
                     <tr
                       key={o.id}
@@ -399,9 +399,9 @@ export function OrdersBoard({
                       <td>
                         <span aria-hidden className={cn("block size-2.5 rounded-full", DOT[o.status])} />
                       </td>
-                      <td className="font-semibold">{where(o)}</td>
+                      <td className="font-medium">{where(o)}</td>
                       <td>
-                        <span className="font-mono text-[14.5px] font-semibold text-zinc-900">{orderNo(o.number)}</span>
+                        <span className="font-mono text-[13.5px] font-medium text-[#111827]">{orderNo(o.number)}</span>
                         {o.offlineRef && <span className="ml-1.5 text-[11.5px] text-muted-foreground">{o.offlineRef}</span>}
                       </td>
                       <td className="text-zinc-600 tabular-nums">{formatTime(o.openedAt, timeZone)}</td>
@@ -430,7 +430,7 @@ export function OrdersBoard({
                   onClick={() => openDrawer(o.id)}
                   onKeyDown={rowKeys(o.id)}
                   className={cn(
-                    "flex h-full cursor-pointer flex-col gap-3 rounded-xl border bg-card p-3.5 transition-colors outline-none hover:border-zinc-400 focus-visible:ring-3 focus-visible:ring-select/30",
+                    "flex h-full cursor-pointer flex-col gap-3 rounded-lg border bg-card p-3.5 transition-colors outline-none hover:border-zinc-400 focus-visible:ring-3 focus-visible:ring-select/30",
                     o.status === "cancelled" && "text-zinc-500",
                   )}
                 >
@@ -438,11 +438,11 @@ export function OrdersBoard({
                     <span className="min-w-0">
                       <span className="flex items-center gap-2">
                         <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", DOT[o.status])} />
-                        <span className="truncate text-[16px] font-bold">
+                        <span className="truncate text-[16px] font-medium">
                           {o.tableLabel ? t("table", { table: o.tableLabel }) : where(o)}
                         </span>
                       </span>
-                      <span className="mt-0.5 block font-mono text-[14px] font-semibold text-zinc-800">
+                      <span className="mt-0.5 block font-mono text-[14px] font-medium text-zinc-800">
                         {orderNo(o.number)}
                       </span>
                     </span>
@@ -498,7 +498,7 @@ export function OrdersBoard({
 }
 
 const TOOL_BUTTON =
-  "inline-flex h-10 items-center gap-2 rounded-[11px] border border-zinc-200 bg-white px-3 text-[13px] font-medium whitespace-nowrap text-zinc-800 transition-colors hover:bg-[#f6f6f8] focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none";
+  "inline-flex h-10 items-center gap-2 rounded-lg border border-[#e5e7eb] bg-white px-3 text-[13px] font-medium whitespace-nowrap text-[#111827] transition-colors hover:bg-gray-50 focus-visible:ring-3 focus-visible:ring-select/30 focus-visible:outline-none";
 
 /** The A4 report. Hidden on screen; globals.css prints only this (see #orders-print-root). */
 function PrintReport({
@@ -534,14 +534,14 @@ function PrintReport({
           {totals.map((x) => (
             <div key={x.label}>
               <dt className="text-[10px] text-zinc-600">{x.label}</dt>
-              <dd className="text-[14px] font-semibold tabular-nums">{x.value}</dd>
+              <dd className="text-[14px] font-medium tabular-nums">{x.value}</dd>
             </div>
           ))}
         </dl>
       </header>
       <table className="mt-3 w-full border-collapse text-[11px]">
         <thead>
-          <tr className="bg-zinc-100 text-left [print-color-adjust:exact] [&>th]:px-2 [&>th]:py-1.5 [&>th]:font-semibold">
+          <tr className="bg-zinc-100 text-left [print-color-adjust:exact] [&>th]:px-2 [&>th]:py-1.5 [&>th]:font-medium">
             {head.map((h, i) => (
               <th key={h} scope="col" className={i === 4 || i === 7 ? "text-right" : undefined}>
                 {h}
@@ -561,7 +561,7 @@ function PrintReport({
           ))}
         </tbody>
         <tfoot>
-          <tr className="border-t-2 border-zinc-900 font-semibold [&>td]:px-2 [&>td]:py-1.5">
+          <tr className="border-t-2 border-zinc-900 font-medium [&>td]:px-2 [&>td]:py-1.5">
             <td colSpan={4}>{count}</td>
             <td className="text-right tabular-nums">{items}</td>
             <td colSpan={3} className="text-right tabular-nums">
@@ -586,16 +586,16 @@ function Duration({ order }: { order: OrderSummary }) {
   const tone = !open
     ? "text-zinc-500"
     : minutes >= RED_MIN
-      ? "bg-red-50 text-red-700 ring-1 ring-red-200"
+      ? "font-normal text-red-700"
       : minutes >= AMBER_MIN
-        ? "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
+        ? "font-normal text-amber-700"
         : "text-zinc-700";
   return (
     <span
       title={open && minutes >= AMBER_MIN ? (minutes >= RED_MIN ? t("late") : t("overdue")) : undefined}
-      className={cn("inline-flex items-center gap-1 rounded-full font-medium tabular-nums", open && minutes >= AMBER_MIN && "px-2 py-0.5", tone)}
+      className={cn("inline-flex items-center gap-1 tabular-nums", tone)}
     >
-      {open && <Icon name="clock" className="size-3.5" />}
+      {open && <Icon name="clock" className="size-[13px]" />}
       {text}
     </span>
   );

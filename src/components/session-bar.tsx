@@ -250,7 +250,7 @@ export function SessionBar({
               variant="outline"
               onClick={openCash}
               size="sm"
-              className={cn(actionBtn, inGate && "w-full")}
+              className={cn(actionBtn, inGate && "h-10 w-full rounded-lg text-[13.5px] font-medium shadow-none")}
             >
               <Icon name="swap" />
               {t("moveCash")}
@@ -259,7 +259,7 @@ export function SessionBar({
               variant="outline"
               onClick={() => void showSoFar()}
               size="sm"
-              className={cn(actionBtn, inGate && "w-full")}
+              className={cn(actionBtn, inGate && "h-10 w-full rounded-lg text-[13.5px] font-medium shadow-none")}
             >
               <Icon name="chart" />
               {t("soFar")}
@@ -268,7 +268,7 @@ export function SessionBar({
               variant="destructive"
               size="sm"
               onClick={openEnd}
-              className={cn(actionBtn, inGate && "w-full")}
+              className={cn(actionBtn, inGate && "h-10 w-full rounded-lg text-[13.5px] font-medium shadow-none")}
             >
               <Icon name="power" />
               {t("end")}
@@ -286,7 +286,7 @@ export function SessionBar({
             )}
           >
             <label
-              className={cn("text-[13.5px] font-medium text-zinc-700", !inGate && "sr-only")}
+              className={cn("text-[13px] font-medium text-[#111827]", !inGate && "sr-only")}
               htmlFor="opening-cash"
             >
               {t("openingLabel")}
@@ -302,12 +302,14 @@ export function SessionBar({
               aria-invalid={openingInvalid || undefined}
               aria-describedby={startError ? "opening-cash-error" : undefined}
               className={cn(
-                "h-11 min-w-0 rounded-lg bg-white px-3 text-[15px] tabular-nums ring-1 ring-zinc-200 outline-none placeholder:text-zinc-400 focus:ring-2 focus:ring-zinc-400 aria-invalid:ring-red-400",
-                inGate ? "w-full" : "h-10 w-40 text-[14px] ring-zinc-300 focus:ring-amber-400 sm:w-56",
+                "min-w-0 rounded-lg bg-white px-3 tabular-nums outline-none placeholder:text-gray-300 aria-invalid:shadow-[inset_0_0_0_1px_#dc2626]",
+                inGate
+                  ? "h-11 w-full text-[15px] text-[#111827] shadow-[inset_0_0_0_1px_#d1d5db] focus:shadow-[inset_0_0_0_1px_#111827,0_0_0_3px_rgba(17,24,39,.08)]"
+                  : "h-10 w-40 text-[14px] ring-1 ring-zinc-300 focus:ring-2 focus:ring-amber-400 sm:w-56",
               )}
             />
             {inGate && startError && (
-              <p id="opening-cash-error" className="text-[13px] text-red-700">
+              <p id="opening-cash-error" className="text-[12px] text-red-700">
                 {t("startFailed")}
               </p>
             )}
@@ -316,7 +318,9 @@ export function SessionBar({
               disabled={starting || openingInvalid}
               className={cn(
                 "cursor-pointer rounded-lg bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90 disabled:cursor-wait",
-                inGate ? "h-12 w-full" : "h-10",
+                inGate
+                  ? "h-10 w-full bg-[#e2531f] text-[13.5px] font-medium shadow-none hover:bg-[#c94617]"
+                  : "h-10",
               )}
             >
               {starting ? (
@@ -394,14 +398,10 @@ function CashMoveDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !busy && onClose()}>
-      <DialogContent className="sm:max-w-[420px]">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-[22px] font-bold">
-            {t("moveTitle")}
-          </DialogTitle>
-          <DialogDescription className="text-[14.5px]">
-            {t("moveBody")}
-          </DialogDescription>
+          <DialogTitle>{t("moveTitle")}</DialogTitle>
+          <DialogDescription>{t("moveBody")}</DialogDescription>
         </DialogHeader>
         <form
           id="cash-move-form"
@@ -420,10 +420,10 @@ function CashMoveDialog({
                 aria-checked={direction === d}
                 onClick={() => setDirection(d)}
                 className={cn(
-                  "h-11 rounded-lg text-[14.5px] font-semibold ring-1",
+                  "h-10 rounded-lg text-[13.5px] font-medium ring-1",
                   direction === d
-                    ? "bg-select text-white ring-select"
-                    : "bg-background ring-border hover:bg-muted",
+                    ? "bg-[#111827] text-white ring-[#111827]"
+                    : "bg-white text-[#111827] ring-[#e5e7eb] hover:bg-gray-50",
                 )}
               >
                 {d === "in" ? t("moveIn") : t("moveOut")}
@@ -431,14 +431,9 @@ function CashMoveDialog({
             ))}
           </div>
           <div className="grid gap-1.5">
-            <label htmlFor="move-amount" className="text-[14px] font-semibold">
-              {t("moveAmount")}
-            </label>
-            <div className="flex h-11 items-center overflow-hidden rounded-lg ring-1 ring-input focus-within:ring-2 focus-within:ring-ring">
-              <span
-                aria-hidden
-                className="flex h-full items-center bg-muted px-3 text-[15px] font-semibold text-muted-foreground"
-              >
+            <label htmlFor="move-amount">{t("moveAmount")}</label>
+            <div className="dlg-group">
+              <span aria-hidden className="dlg-prefix">
                 ৳
               </span>
               <Input
@@ -448,14 +443,11 @@ function CashMoveDialog({
                 placeholder="0"
                 value={amount}
                 onChange={(ev) => setAmount(ev.target.value)}
-                className="h-full flex-1 rounded-none border-0 text-[16px] shadow-none ring-0 focus-visible:ring-0 tabular-nums"
               />
             </div>
           </div>
           <div className="grid gap-1.5">
-            <label htmlFor="move-reason" className="text-[14px] font-semibold">
-              {t("moveReason")}
-            </label>
+            <label htmlFor="move-reason">{t("moveReason")}</label>
             <Input
               id="move-reason"
               maxLength={120}
@@ -463,19 +455,16 @@ function CashMoveDialog({
               placeholder={t("moveReasonPlaceholder")}
               value={reason}
               onChange={(ev) => setReason(ev.target.value)}
-              className="h-11 text-[15px]"
             />
           </div>
           {canRecordExpense && direction === "out" && (
             <div className="grid gap-1.5">
-              <label htmlFor="move-expense" className="text-[14px] font-semibold">
-                {t("moveExpense")}
-              </label>
+              <label htmlFor="move-expense">{t("moveExpense")}</label>
               <select
                 id="move-expense"
                 value={category}
                 onChange={(ev) => setCategory(ev.target.value)}
-                className="h-11 rounded-lg bg-background px-3 text-[15px] ring-1 ring-input outline-none focus:ring-2 focus:ring-ring"
+                className="px-3"
               >
                 <option value="">{t("moveNotExpense")}</option>
                 {EXPENSE_CATEGORIES.map((c) => (
@@ -487,23 +476,17 @@ function CashMoveDialog({
             </div>
           )}
           <p
-            className="min-h-5 text-[12.5px] text-red-600"
+            className="text-[12px] text-red-600 empty:hidden"
             role={error ? "alert" : undefined}
           >
             {error}
           </p>
         </form>
         <DialogFooter>
-          <Button variant="outline" size="lg" onClick={onClose} disabled={busy}>
+          <Button variant="outline" size="dialog" onClick={onClose} disabled={busy}>
             {t("keepOpen")}
           </Button>
-          <Button
-            type="submit"
-            form="cash-move-form"
-            size="lg"
-            disabled={busy}
-            className="bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
-          >
+          <Button type="submit" form="cash-move-form" size="dialog" disabled={busy}>
             {t("moveSave")}
           </Button>
         </DialogFooter>
@@ -559,31 +542,22 @@ export function EndSessionDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !busy && onCancel()}>
-      <DialogContent className="max-h-[min(90dvh,640px)] overflow-y-auto sm:max-w-[400px]">
+      <DialogContent className="max-h-[min(90dvh,640px)] overflow-y-auto">
         <DialogHeader>
-          <span
-            aria-hidden
-            className="mb-1 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"
-          >
-            <Icon name="stop" className="size-5" />
-          </span>
-          <DialogTitle className="pr-8 text-[20px] font-bold sm:text-[22px]">
-            {title}
-          </DialogTitle>
-          <DialogDescription className="text-[14px] sm:text-[14.5px]">
-            {body}
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{body}</DialogDescription>
         </DialogHeader>
-        <dl className="grid grid-cols-2 gap-2">
+        <dl className="grid grid-cols-2 gap-0 overflow-hidden rounded-lg border border-[#e5e7eb]">
           {[
             [t("startedAt"), clockTime(session.startedAt)],
             [t("length"), duration(minutes)],
-          ].map(([label, value]) => (
-            <div key={label} className="rounded-lg bg-muted p-3">
-              <dt className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                {label}
-              </dt>
-              <dd className="mt-0.5 text-[17px] font-bold tabular-nums sm:text-[18px]">
+          ].map(([label, value], i) => (
+            <div
+              key={label}
+              className={cn("bg-white px-3 py-2.5", i === 1 && "border-l border-[#e5e7eb]")}
+            >
+              <dt className="text-[12px] font-normal text-gray-500">{label}</dt>
+              <dd className="mt-0.5 text-[15px] font-medium tabular-nums">
                 {value}
               </dd>
             </div>
@@ -597,15 +571,10 @@ export function EndSessionDialog({
           }}
           className="grid gap-1.5"
         >
-          <label htmlFor="counted-cash" className="text-[14px] font-semibold">
-            {t("countLabel")}
-          </label>
+          <label htmlFor="counted-cash">{t("countLabel")}</label>
           {/* ৳ sits outside the field: Poppins draws the sign poorly as a placeholder. */}
-          <div className="flex h-11 items-center overflow-hidden rounded-lg ring-1 ring-input focus-within:ring-2 focus-within:ring-ring">
-            <span
-              aria-hidden
-              className="flex h-full items-center bg-muted px-3 text-[15px] font-semibold text-muted-foreground"
-            >
+          <div className="dlg-group">
+            <span aria-hidden className="dlg-prefix">
               ৳
             </span>
             <Input
@@ -617,39 +586,36 @@ export function EndSessionDialog({
               onChange={(ev) => setCash(ev.target.value)}
               aria-invalid={invalid || undefined}
               aria-describedby="counted-cash-hint"
-              className="h-full flex-1 rounded-none border-0 text-[16px] shadow-none ring-0 focus-visible:ring-0 tabular-nums"
             />
           </div>
           <p
             id="counted-cash-hint"
             className={cn(
-              "text-[12.5px]",
-              invalid || error ? "text-red-600" : "text-muted-foreground",
+              "dlg-help",
+              (invalid || error) && "!text-red-600",
             )}
             role={invalid || error ? "alert" : undefined}
           >
             {invalid ? t("countInvalid") : (error ?? t("countHint"))}
           </p>
         </form>
-        <DialogFooter className="!flex-col-reverse sm:!flex-col-reverse">
+        <DialogFooter>
+          <Button
+            variant="outline"
+            size="dialog"
+            onClick={onCancel}
+            disabled={busy}
+          >
+            {t("keepOpen")}
+          </Button>
           <Button
             type="submit"
             form="end-session-form"
-            size="lg"
+            size="dialog"
             disabled={busy || invalid}
-            className="h-11 w-full bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
           >
             <Icon name="stop" />
             {confirm}
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={onCancel}
-            disabled={busy}
-            className="h-11 w-full"
-          >
-            {t("keepOpen")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -682,15 +648,13 @@ export function ShiftReportDialog({
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle className="text-[22px] font-bold">
-            {soFar ? t("soFarTitle") : t("reportTitle")}
-          </DialogTitle>
+          <DialogTitle>{soFar ? t("soFarTitle") : t("reportTitle")}</DialogTitle>
           {soFar && (
-            <p className="rounded-md bg-amber-50 px-2.5 py-1.5 text-[13px] font-medium text-amber-800">
+            <p className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-[12px] text-amber-800">
               {t("soFarNote")}
             </p>
           )}
-          <DialogDescription className="text-[14px]">
+          <DialogDescription>
             {t("reportFor", {
               who: report.branchName
                 ? `${report.staffName}, ${report.branchName}`
@@ -704,26 +668,26 @@ export function ShiftReportDialog({
 
         <section aria-labelledby="report-money" className="grid gap-2">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 id="report-money" className="text-[14px] font-semibold">
+            <h3 id="report-money" className="text-[13px] font-medium">
               {t("moneyTaken")}
             </h3>
-            <span className="text-[24px] font-bold tabular-nums">
+            <span className="text-[20px] font-medium tabular-nums">
               {money(report.payments.totalTaka)}
             </span>
           </div>
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#e5e7eb] bg-[#e5e7eb] sm:grid-cols-4">
             {METHODS.map((m) => (
-              <div key={m} className="rounded-lg bg-muted p-2.5">
-                <dt className="text-[12px] font-medium text-muted-foreground">
+              <div key={m} className="bg-white px-3 py-2.5">
+                <dt className="text-[12px] font-normal text-gray-500">
                   {tMethod(m)}
                 </dt>
-                <dd className="mt-0.5 text-[15px] font-bold tabular-nums">
+                <dd className="mt-0.5 text-[15px] font-medium tabular-nums">
                   {money(report.payments.byMethod[m])}
                 </dd>
               </div>
             ))}
           </dl>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-[12px] text-gray-500">
             {t("paymentsCount", {
               n: report.payments.count,
               orders: report.ordersClosed,
@@ -733,9 +697,9 @@ export function ShiftReportDialog({
 
         <section
           aria-labelledby="report-cash"
-          className="grid gap-1.5 rounded-lg border p-3"
+          className="grid gap-1.5 rounded-lg border border-[#e5e7eb] p-3"
         >
-          <h3 id="report-cash" className="text-[14px] font-semibold">
+          <h3 id="report-cash" className="text-[13px] font-medium">
             {t("cashDrawer")}
           </h3>
           {report.cash.openingTaka !== undefined && (
@@ -766,7 +730,7 @@ export function ShiftReportDialog({
           {diff !== null && (
             <p
               className={cn(
-                "mt-1 rounded-md px-2.5 py-1.5 text-[14px] font-semibold",
+                "mt-1 rounded-lg px-2.5 py-1.5 text-[13px] font-medium",
                 diff === 0
                   ? "bg-emerald-50 text-emerald-800"
                   : "bg-red-50 text-red-700",
@@ -784,7 +748,7 @@ export function ShiftReportDialog({
         {(report.cancelled.orders.length > 0 ||
           report.cancelled.dishes.length > 0) && (
           <section aria-labelledby="report-cancelled" className="grid gap-1.5">
-            <h3 id="report-cancelled" className="text-[14px] font-semibold">
+            <h3 id="report-cancelled" className="text-[13px] font-medium">
               {t("cancelledTitle")}
             </h3>
             <ul className="grid gap-1 text-[13.5px]">
@@ -809,7 +773,7 @@ export function ShiftReportDialog({
         )}
 
         <section aria-labelledby="report-open" className="grid gap-1.5">
-          <h3 id="report-open" className="text-[14px] font-semibold">
+          <h3 id="report-open" className="text-[13px] font-medium">
             {t("openTablesTitle")}
           </h3>
           {report.openTables.length === 0 ? (
@@ -833,7 +797,7 @@ export function ShiftReportDialog({
                           )
                         : t("orderNo", { n: o.number })}
                   </span>
-                  <span className="font-semibold tabular-nums">
+                  <span className="font-medium tabular-nums">
                     {t("due", { amount: money(o.dueTaka) })}
                   </span>
                 </li>
@@ -843,11 +807,7 @@ export function ShiftReportDialog({
         </section>
 
         <DialogFooter>
-          <Button
-            size="lg"
-            onClick={onClose}
-            className="bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
-          >
+          <Button size="dialog" onClick={onClose}>
             {closeLabel}
           </Button>
         </DialogFooter>
@@ -858,9 +818,9 @@ export function ShiftReportDialog({
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-3 text-[14px]">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-semibold tabular-nums">{value}</span>
+    <div className="flex justify-between gap-3 text-[13px]">
+      <span className="text-gray-500">{label}</span>
+      <span className="font-medium tabular-nums">{value}</span>
     </div>
   );
 }
