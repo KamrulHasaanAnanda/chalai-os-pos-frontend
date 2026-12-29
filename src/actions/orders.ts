@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { ApiError } from "@/lib/api/client";
 import type { DiscountInput, PaymentMethod, Restaurant } from "@/lib/api/types";
 import { int, readOverride, readRoundItems, str } from "@/lib/form-data";
+import { isPaymentMethod } from "@/lib/payment-methods";
 import { act, billRoles, floorRoles, requireStaff } from "@/lib/session";
 
 const orderPath = (formData: FormData) =>
@@ -230,18 +231,16 @@ const couponPath = (formData: FormData) =>
     ? `${orderPath(formData)}/bill`
     : orderPath(formData);
 
-const methods: PaymentMethod[] = ["cash", "bkash", "nagad", "card", "credit"];
-
 export async function recordPayment(formData: FormData) {
   await requireStaff({ roles: billRoles });
   const path = `${orderPath(formData)}/bill`;
-  const method = str(formData, "method", 10) as PaymentMethod;
+  const method = str(formData, "method", 10);
   const amountTaka = int(formData, "amount");
   const tendered = int(formData, "tendered");
   const reference = str(formData, "reference", 100);
   const guestName = str(formData, "guestName", 80);
   const guestPhone = str(formData, "guestPhone", 20);
-  if (!methods.includes(method)) fail(path, "payment_method", "payment");
+  if (!isPaymentMethod(method)) fail(path, "payment_method", "payment");
   if (Number.isNaN(amountTaka) || amountTaka < 1)
     fail(path, "payment_amount", "payment");
   if (method === "cash" && !Number.isNaN(tendered) && tendered < amountTaka)

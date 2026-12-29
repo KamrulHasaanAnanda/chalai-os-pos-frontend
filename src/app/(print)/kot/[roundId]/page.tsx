@@ -38,7 +38,7 @@ export default async function KotPage({ params, searchParams }: PageProps<"/kot/
     <div className={cn("min-h-dvh bg-gray py-6 print:bg-white print:py-0", frame && "bg-white py-0")}>
       <style>{`@page { size: ${width}mm auto; margin: 0; } @media print { html, body { background: #fff !important; } }`}</style>
       {frame ? (
-        <KotFramePrint roundId={kot.roundId} fallback={query.fallback === "1"} token={token} />
+        <KotFramePrint roundId={kot.roundId} fallback={query.fallback === "1"} token={token} autoPrint={query.autoprint === "1"} />
       ) : (
         <div className="mx-auto mb-4 flex max-w-full gap-2 px-2 print:hidden" style={{ width: `${width}mm` }}>
           <PrintKotNow roundId={kot.roundId} token={token} className={cn(buttonVariants({ variant: "default" }), "flex-1")}>

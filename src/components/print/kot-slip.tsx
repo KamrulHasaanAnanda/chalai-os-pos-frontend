@@ -48,7 +48,7 @@ export function KotSlip({
           {t("order", { number: kot.orderNumber })} · {t("round", { n: kot.roundNumber })}
         </p>
         <p>{formatDateTime(kot.sentAt, timeZone)}</p>
-        <p>{kot.source === "pos" ? t("sentBy", { name: kot.sentBy ?? "" }) : [t(kot.source === "web" ? "fromWeb" : "fromQr"), kot.sentBy].filter(Boolean).join(" · ")}</p>
+        <p>{kot.source === "pos" ? t("sentBy", { name: kot.sentBy ?? "" }) : [t(kot.source === "web" || kot.type === "pickup" || kot.type === "delivery" ? "fromWeb" : "fromQr"), kot.sentBy].filter(Boolean).join(" · ")}</p>
         {reprint && <p className="mt-1 font-bold">{t("reprint")}</p>}
       </header>
       <hr className="my-2 border-dashed border-black" />

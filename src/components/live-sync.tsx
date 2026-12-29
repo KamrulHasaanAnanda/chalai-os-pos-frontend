@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import { LiveStatus, type LiveLabels } from "@/components/live-status";
 import Link from "next/link";
+import { PRINTING_EVENT } from "@/components/print/kot-print";
 import { KITCHEN_CHANGED_EVENT } from "@/components/print/kot-printer";
 import { markOnline, probe, startOffline, useOutbox } from "@/lib/offline/outbox";
 
@@ -79,6 +80,7 @@ export function LiveSync({
   const ruleRef = useRef<Rule | null>(null);
   const routerRef = useRef(router);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const printing = useRef(false);
   useEffect(() => {
     ruleRef.current = ruleFor(path);
     routerRef.current = router;
@@ -125,13 +127,14 @@ export function LiveSync({
       wasLive = true;
     });
     socket.on("disconnect", (reason) => {
-      setStatus("offline");
+      // The print dialog can pause the tab long enough for the socket to drop; that is not a kitchen outage.
+      if (!printing.current) setStatus("offline");
       // A server-side disconnect isn't retried automatically by socket.io.
       if (reason === "io server disconnect" && !stopped)
         setTimeout(() => socket.connect(), 3_000);
     });
     socket.on("connect_error", () => {
-      setStatus("offline");
+      if (!printing.current) setStatus("offline");
       // A rejected ticket (middleware error) isn't retried automatically either.
       if (!socket.active && !stopped) setTimeout(() => socket.connect(), 5_000);
     });
@@ -159,12 +162,17 @@ export function LiveSync({
     const onVisible = () => {
       if (document.visibilityState === "visible") refresh();
     };
+    const onPrinting = (event: Event) => {
+      printing.current = (event as CustomEvent<boolean>).detail === true;
+    };
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener(PRINTING_EVENT, onPrinting);
 
     return () => {
       stopped = true;
       clearTimeout(timer.current);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener(PRINTING_EVENT, onPrinting);
       socket.disconnect();
     };
   }, []);

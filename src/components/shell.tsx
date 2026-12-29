@@ -315,7 +315,13 @@ export function PosShell({
                   billRoles.includes(user.role) &&
                   staff.restaurant.printerFallback !== false
                 }
-                printingLabel={tKot("printing")}
+                labels={{
+                  printing: tKot("printing"),
+                  print: tKot("print"),
+                  skip: tKot("skipPrint"),
+                  ready: tKot("printReady"),
+                  fallback: tKot("printFallback"),
+                }}
               />
             </Suspense>
           )}

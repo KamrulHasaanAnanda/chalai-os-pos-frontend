@@ -127,7 +127,7 @@ export function OrderCartProvider({
   const [state, formAction, pending] = useActionState<AddRoundState, FormData>(async (prev, formData) => {
     const result = await addRound(prev, formData);
     if (result?.ok) {
-      if (result.printRoundId) requestKotPrint(result.printRoundId);
+      if (result.printRoundId) requestKotPrint(result.printRoundId, { prompt: true });
       change(() => [], "");
     }
     return result;
