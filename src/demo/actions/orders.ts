@@ -1,6 +1,7 @@
 // Frontend-only demo: browser version of src/actions/orders.ts (next.config.ts aliases it). Same form fields, checks
 // and redirects; the API calls go to the demo store (src/demo/api.ts).
 import type { DiscountInput, PaymentMethod } from "@/lib/api/types";
+import { isPaymentMethod } from "@/lib/payment-methods";
 import { act, demoApi, type DemoApiError } from "@/demo/api";
 import { go } from "@/demo/navigation";
 import { int, readOverride, readRoundItems, str } from "@/lib/form-data";
@@ -146,17 +147,15 @@ export async function returnPoints(formData: FormData) {
   fail(orderPath(formData, "bill"), "not_found", "loyalty");
 }
 
-const methods: PaymentMethod[] = ["cash", "bkash", "nagad", "card"];
-
 export async function recordPayment(formData: FormData) {
   const path = orderPath(formData, "bill");
-  const method = str(formData, "method", 10) as PaymentMethod;
+  const method = str(formData, "method", 10);
   const amountTaka = int(formData, "amount");
   const tendered = int(formData, "tendered");
   const reference = str(formData, "reference", 100);
   const guestName = str(formData, "guestName", 80);
   const guestPhone = str(formData, "guestPhone", 20);
-  if (!methods.includes(method)) return fail(path, "payment_method", "payment");
+  if (!isPaymentMethod(method)) return fail(path, "payment_method", "payment");
   if (Number.isNaN(amountTaka) || amountTaka < 1)
     return fail(path, "payment_amount", "payment");
   if (method === "cash" && !Number.isNaN(tendered) && tendered < amountTaka)
@@ -164,7 +163,7 @@ export async function recordPayment(formData: FormData) {
 
   const result = act(() =>
     demoApi.pay(str(formData, "orderId", 64), {
-      method,
+      method: method as PaymentMethod,
       amountTaka,
       ...(method === "cash" && !Number.isNaN(tendered)
         ? { tenderedTaka: tendered }

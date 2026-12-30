@@ -1,26 +1,34 @@
 "use client";
-// Client component: the POS's KOT print queue. Slips print one at a time in a hidden frame (the browser print dialog),
-// so staff stay on the screen they are using. Three things fill the queue: a hand print (Print KOT button), a round
-// just sent or approved when the restaurant prints KOTs (?print=<roundId>), and the kitchen-printer fallback, which
-// asks the API every 15 s, and whenever the kitchen changes, for rounds the silent kitchen screen hasn't picked up.
+// Client component: the POS's KOT print queue. Automatic tickets (after send/approve, or the kitchen-printer fallback)
+// wait on a non-blocking bar so the browser print dialog never freezes the till. A hand print still opens the dialog
+// at once. Fallback rounds are offered only while the API says the kitchen screen has been silent.
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { KOT_DONE } from "@/components/print/kot-print";
+import { KOT_DONE, KOT_START } from "@/components/print/kot-print";
 import type { PrintPending } from "@/lib/api/types";
+import { fallbackPrintRounds } from "@/lib/print-pending";
 
 const PRINT_EVENT = "chalai:print-kot";
 /** Sent by LiveSync when the server says `kitchen.changed`. */
 export const KITCHEN_CHANGED_EVENT = "chalai:kitchen-changed";
 const POLL_MS = 15_000;
-/** A frame that never answers (dialog left open, page error) stops blocking the queue after this. */
-const FRAME_TIMEOUT_MS = 90_000;
+/** A frame that never answers (dialog left open, page error) stops holding the queue after this. */
+const FRAME_TIMEOUT_MS = 120_000;
 
-type Job = { roundId: string; fallback: boolean; token?: boolean };
+type Job = { roundId: string; fallback: boolean; token?: boolean; prompt?: boolean };
 
-/** Asks this page's KOT printer to print a round (a hand print). */
-export function requestKotPrint(roundId: string) {
-  window.dispatchEvent(new CustomEvent<Job>(PRINT_EVENT, { detail: { roundId, fallback: false } }));
+export type KotPrinterLabels = {
+  printing: string;
+  print: string;
+  skip: string;
+  ready: string;
+  fallback: string;
+};
+
+/** Asks this page's KOT printer to print a round. `prompt` waits for a tap so Send never opens the dialog. */
+export function requestKotPrint(roundId: string, opts?: { prompt?: boolean }) {
+  window.dispatchEvent(new CustomEvent<Job>(PRINT_EVENT, { detail: { roundId, fallback: false, prompt: opts?.prompt } }));
 }
 
 export function PrintKotButton({ roundId, className, children }: { roundId: string; className?: string; children: ReactNode }) {
@@ -40,16 +48,19 @@ export function PrintTokenButton({ roundId, className, children }: { roundId: st
   );
 }
 
-export function KotPrinter({ fallback, printingLabel }: { fallback: boolean; printingLabel: string }) {
+export function KotPrinter({ fallback, labels }: { fallback: boolean; labels: KotPrinterLabels }) {
   const [current, setCurrent] = useState<Job | null>(null);
+  const [printing, setPrinting] = useState(false);
   const queue = useRef<Job[]>([]);
   const busy = useRef<Job | null>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   /** Fallback rounds already tried on this device: a failed or cancelled print is not retried in a loop. */
   const triedFallback = useRef(new Set<string>());
   const searchParams = useSearchParams();
 
   const next = useCallback(() => {
     busy.current = queue.current.shift() ?? null;
+    setPrinting(false);
     setCurrent(busy.current);
   }, []);
 
@@ -75,12 +86,12 @@ export function KotPrinter({ fallback, printingLabel }: { fallback: boolean; pri
     return () => window.removeEventListener(PRINT_EVENT, onPrint);
   }, [enqueue]);
 
-  // A round the server action just sent or approved (?print=<roundId>). The param is removed so a reload or Back
-  // doesn't print it again.
+  // A round the server action just sent or approved (?print=<roundId>). Prompt instead of opening the dialog, so
+  // Send to kitchen never freezes the POS. The param is removed so a reload or Back doesn't offer it again.
   const printParam = searchParams.get("print");
   useEffect(() => {
     if (!printParam) return;
-    enqueue({ roundId: printParam, fallback: false });
+    enqueue({ roundId: printParam, fallback: false, prompt: true });
     const url = new URL(window.location.href);
     url.searchParams.delete("print");
     window.history.replaceState(window.history.state, "", url);
@@ -98,10 +109,10 @@ export function KotPrinter({ fallback, printingLabel }: { fallback: boolean; pri
   }, [next]);
 
   useEffect(() => {
-    if (!current) return;
+    if (!current || (current.prompt && !printing)) return;
     const id = setTimeout(next, FRAME_TIMEOUT_MS);
     return () => clearTimeout(id);
-  }, [current, next]);
+  }, [current, printing, next]);
 
   // The fallback: ask the API what the silent kitchen hasn't picked up.
   useEffect(() => {
@@ -112,8 +123,7 @@ export function KotPrinter({ fallback, printingLabel }: { fallback: boolean; pri
         const response = await fetch("/api/print/pending", { cache: "no-store" });
         if (!response.ok) return;
         const pending = (await response.json()) as PrintPending;
-        if (!pending.settings.printerFallback) return;
-        for (const round of pending.rounds) enqueue({ roundId: round.roundId, fallback: true });
+        for (const round of fallbackPrintRounds(pending)) enqueue({ roundId: round.roundId, fallback: true, prompt: true });
       } catch {
         // Offline: the next poll tries again.
       }
@@ -132,24 +142,55 @@ export function KotPrinter({ fallback, printingLabel }: { fallback: boolean; pri
     };
   }, [fallback, enqueue]);
 
+  const askFrameToPrint = () => {
+    if (!current) return;
+    frameRef.current?.contentWindow?.postMessage({ type: KOT_START, roundId: current.roundId }, window.location.origin);
+  };
+
+  const startPrint = () => {
+    if (!current) return;
+    setPrinting(true);
+    askFrameToPrint();
+  };
+
   if (!current) return null;
-  const src = `/kot/${encodeURIComponent(current.roundId)}?frame=1${current.fallback ? "&fallback=1" : ""}${current.token ? "&token=1" : ""}`;
+  const auto = current.prompt === true && !printing;
+  const src = `/kot/${encodeURIComponent(current.roundId)}?frame=1${current.fallback ? "&fallback=1" : ""}${current.token ? "&token=1" : ""}${current.prompt ? "" : "&autoprint=1"}`;
   return (
     <>
       <iframe
+        ref={frameRef}
         key={`${current.roundId}-${current.token ? "token" : "kot"}`}
         src={src}
-        title={printingLabel}
+        title={labels.printing}
         aria-hidden
         tabIndex={-1}
+        onLoad={() => {
+          if (printing) askFrameToPrint();
+        }}
         className="pointer-events-none fixed top-0 -left-[10000px] h-[800px] w-[420px] border-0"
       />
-      <p
-        role="status"
-        className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-zinc-900 px-4 py-2 text-[13px] font-semibold text-white shadow-lg print:hidden"
-      >
-        {printingLabel}
-      </p>
+      {auto ? (
+        <div
+          role="status"
+          className="fixed bottom-4 left-1/2 z-50 flex w-[min(92vw,420px)] -translate-x-1/2 items-center gap-2 rounded-xl bg-zinc-900 px-3 py-2 text-[13px] font-medium text-white shadow-lg print:hidden"
+        >
+          <p className="min-w-0 flex-1">{current.fallback ? labels.fallback : labels.ready}</p>
+          <button type="button" onClick={startPrint} className="h-9 shrink-0 rounded-lg bg-white px-3 text-[13px] font-medium text-zinc-900">
+            {labels.print}
+          </button>
+          <button type="button" onClick={next} className="h-9 shrink-0 rounded-lg px-2 text-[13px] text-zinc-300 hover:text-white">
+            {labels.skip}
+          </button>
+        </div>
+      ) : (
+        <p
+          role="status"
+          className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-zinc-900 px-4 py-2 text-[13px] font-semibold text-white shadow-lg print:hidden"
+        >
+          {labels.printing}
+        </p>
+      )}
     </>
   );
 }

@@ -30,6 +30,7 @@ import { formatTaka, formatTime } from "@/lib/format";
 import { nestToppings } from "@/lib/modifiers";
 import { orderHref } from "@/lib/paths";
 import { billRoles, managerRoles } from "@/lib/roles";
+import { isWebsiteOrder, roundSourceKey } from "@/lib/order-source";
 import { tokenKind } from "@/lib/token-label";
 import { cn } from "@/lib/utils";
 
@@ -181,10 +182,10 @@ export function OrderView({
           <article key={round.id} className="overflow-hidden rounded-lg border border-[#f3d2bf] bg-card">
             <p className="flex items-center gap-2 bg-orange-500 px-3 py-1.5 text-[13px] font-medium text-white">
               <Icon name="bell" className="size-4 animate-pulse motion-reduce:animate-none" />
-              {t(round.source === "web" ? "pendingWeb" : "pendingTitle", { n: 1 })}
+              {t(isWebsiteOrder(order, round) ? "pendingWeb" : "pendingTitle", { n: 1 })}
             </p>
             <div className="p-3 [&_[data-slot=badge]]:font-normal">
-              <RoundHeader round={round} index={roundNumber.get(round.id) ?? 0} tz={tz} />
+              <RoundHeader order={order} round={round} index={roundNumber.get(round.id) ?? 0} tz={tz} />
               <ItemList order={order} round={round} role={user.role} error={error} />
               {open && (
                 <div className="mt-2 space-y-2">
@@ -233,7 +234,7 @@ export function OrderView({
               ((round.status === "queued" || round.status === "preparing") && managerRoles.includes(user.role)));
           return (
             <section key={round.id} aria-label={t("sentRound", { n: roundNumber.get(round.id) ?? 0 })}>
-              <RoundHeader round={round} index={roundNumber.get(round.id) ?? 0} tz={tz} />
+              <RoundHeader order={order} round={round} index={roundNumber.get(round.id) ?? 0} tz={tz} />
               {round.rejectedReason && (
                 <p className="mt-1 text-[13.5px] text-late">{t("rejectedBecause", { reason: round.rejectedReason })}</p>
               )}
@@ -405,14 +406,14 @@ function CancelOrderForm({ order, role, error }: { order: Order; role: Role; err
 }
 
 /** A divider above each sent round: its number, where it came from, when, and where it is in the kitchen. */
-function RoundHeader({ round, index, tz }: { round: Round; index: number; tz: string }) {
+function RoundHeader({ order, round, index, tz }: { order: Order; round: Round; index: number; tz: string }) {
   const t = useTranslations("order");
   return (
     <div>
       <div className="flex items-center gap-2">
         <h3 className="shrink-0 text-[12px] font-medium text-zinc-800">{t("round", { n: index })}</h3>
         <span className="min-w-0 truncate text-[11.5px] text-muted-foreground">
-          {[round.source === "qr" ? t("fromQr") : round.source === "web" ? t("fromWeb") : t("fromPos"), formatTime(round.createdAt, tz), round.createdBy?.name]
+          {[t(roundSourceKey(order, round)), formatTime(round.createdAt, tz), round.createdBy?.name]
             .filter(Boolean)
             .join(" · ")}
         </span>

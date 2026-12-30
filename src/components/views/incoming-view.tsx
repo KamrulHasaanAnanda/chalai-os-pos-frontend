@@ -13,6 +13,7 @@ import { formatTaka, formatTime } from "@/lib/format";
 import type { Incoming, IncomingRound } from "@/lib/incoming";
 import { orderHref } from "@/lib/paths";
 import { billRoles } from "@/lib/roles";
+import { incomingRoundTotalTaka, isWebsiteOrder, roundSourceKey } from "@/lib/order-source";
 import { tokenKind } from "@/lib/token-label";
 import { cn } from "@/lib/utils";
 
@@ -140,7 +141,7 @@ function RoundCard({
   const t = useTranslations("incoming");
   const tOrder = useTranslations("order");
   const live = round.items.filter((i) => !i.cancelledAt);
-  const total = live.reduce((sum, i) => sum + i.lineTotalTaka, 0);
+  const total = incomingRoundTotalTaka(order, round);
   const rejectForm = `reject-${round.id}`;
   const rejectError = error.forForm(rejectForm);
   const firstRound = order.rounds[0]?.id === round.id;
@@ -148,8 +149,9 @@ function RoundCard({
   const timed =
     (order.type === "pickup" || order.type === "delivery") && order.pickupAt;
   const delivery = order.type === "delivery" ? order.delivery : null;
-  const online = order.type === "pickup" || order.type === "delivery";
+  const online = isWebsiteOrder(order, round);
   const meta = [
+    tOrder(roundSourceKey(order, round)),
     order.areaName,
     order.guestName,
     order.guestPhone,
@@ -237,7 +239,7 @@ function RoundCard({
             </td>
             <td className="py-3 pr-4 text-right text-[15px] font-medium text-[#111827] tabular-nums sm:pr-5">
               {/* A website order was quoted the whole bill (VAT, charges, coupon), so show that. */}
-              {formatTaka(online ? order.totalTaka : total)}
+              {formatTaka(total)}
             </td>
           </tr>
         </tbody>

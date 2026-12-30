@@ -98,7 +98,8 @@ export function PaymentForm({
   const validCash =
     method !== "cash" || (tendered.length > 0 && change !== null && change >= 0);
   const validAmount = payNow >= 1 && payNow <= dueTaka;
-  const canPay = validAmount && (method !== "cash" || validCash);
+  const creditReady = method !== "credit" || Boolean(credit?.customerName);
+  const canPay = validAmount && (method !== "cash" || validCash) && creditReady;
 
   // A new amount due (an item added or paid elsewhere) resets what to collect now. Adjusted during render, not in an effect.
   const [dueSeen, setDueSeen] = useState(dueTaka);
